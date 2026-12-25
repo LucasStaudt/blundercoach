@@ -1,0 +1,70 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { gameFrom, type Color, type Game, type Outcome } from "@/core/chess/game";
+import { LEVELS, type LevelId } from "@/core/engine/levels";
+
+/** As últimas partidas terminadas no Play, para o treinador poder olhar. */
+export interface FinishedGame {
+  at: number;
+  level: LevelId;
+  player: Color;
+  outcome: Outcome;
+  game: Game;
+}
+
+const KEY = "blundercoach.finished";
+const MAX_GAMES = 10;
+const NONE: readonly FinishedGame[] = [];
+const listeners = new Set<() => void>();
+let current: readonly FinishedGame[] | null = null;
+
+function read(): readonly FinishedGame[] {
+  if (current) return current;
+  try {
+    const saved: FinishedGame[] = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    current = saved.flatMap((entry) => {
+      const game = gameFrom(entry.game.moves);
+      const known = LEVELS.some(({ id }) => id === entry.level);
+      return game && known ? [{ ...entry, game }] : [];
+    });
+  } catch {
+    current = NONE;
+  }
+  return current;
+}
+
+function publish(next: readonly FinishedGame[]) {
+  current = next;
+  for (const listener of listeners) listener();
+}
+
+export function keepFinishedGame(game: FinishedGame) {
+  const next = [game, ...read()].slice(0, MAX_GAMES);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Sem armazenamento, vale só até fechar a página.
+  }
+  publish(next);
+}
+
+export function forgetFinishedGames() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nada foi salvo, então não há o que apagar.
+  }
+  publish(NONE);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useFinishedGames() {
+  return useSyncExternalStore(subscribe, read, () => NONE);
+}

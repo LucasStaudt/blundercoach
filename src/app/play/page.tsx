@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { PlayGame } from "@/components/board/PlayGame";
+
+export const metadata: Metadata = { title: "Play" };
+
+export default function PlayPage() {
+  return <PlayGame />;
+}

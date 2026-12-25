@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { Panel } from "@/components/ui/Panel";
+import { LEVELS } from "@/core/engine/levels";
+import { describeGame } from "./gameText";
+import { Marks } from "./Marks";
+import { PlayerRating } from "./PlayerRating";
+import { RatingChart } from "./RatingChart";
+import { useProgress } from "./useProgress";
+
+const RECENT = 10;
+
+/** Como a pessoa vem evoluindo no Play: rating, partidas e marcas. */
+export function PlayProgress() {
+  const progress = useProgress();
+  if (!progress) return <Panel className="min-h-96 p-5">{null}</Panel>;
+  const { games, marks } = progress;
+  const total = Object.values(marks).reduce((sum, count) => sum + count, 0);
+  return (
+    <Panel className="p-5">
+      <h2 className="font-display text-2xl">Play</h2>
+      {progress.rating && <PlayerRating progress={progress} />}
+      {games.length > 1 && (
+        <div className="mt-4">
+          <RatingChart games={games} />
+        </div>
+      )}
+      {games.length === 0 ? (
+        <p className="mt-4">
+          Play a game to get your rating.{" "}
+          <Link href="/play" className="font-bold underline">
+            Choose an opponent
+          </Link>
+        </p>
+      ) : (
+        <>
+          <h3 className="mt-5 font-bold">Latest games</h3>
+          <ol className="mt-2 border-2 border-ink">
+            {games
+              .slice(-RECENT)
+              .reverse()
+              .map((game) => (
+                <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-board-light">
+                  <span className="first-letter:uppercase">{describeGame(game)}</span>
+                  <span>{game.rating}</span>
+                </li>
+              ))}
+          </ol>
+        </>
+      )}
+      <h3 className="mt-5 font-bold">
+        Pawns won: {total} of {LEVELS.length * 3}
+      </h3>
+      <ul className="mt-2 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+        {LEVELS.map(({ id, name }) => (
+          <li key={id} className="flex items-center justify-between gap-3">
+            {name}
+            <Marks count={marks[id]} />
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
