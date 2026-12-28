@@ -1,18 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ActionButton } from "@/components/board/MatchPanel";
-import { useFinishedGames } from "@/components/play/finishedGames";
+import { useFinishedGames, type FinishedGame } from "@/components/play/finishedGames";
 import { describeGame } from "@/components/play/gameText";
-import type { Color, Game } from "@/core/chess/game";
+import type { Color, Game, Outcome } from "@/core/chess/game";
+import { gameId } from "@/core/coach/habits";
+import { keepOwnGames, ownGame, type OwnGame } from "@/core/coach/notebook";
 import { readPgn, type ImportedGame } from "@/core/coach/pgn";
-import { PlayerNotFound, recentGames, type ChessComGame } from "@/lib/chesscom";
+import { chessComEnabled, PlayerNotFound, recentGames, type ChessComGame } from "@/lib/chesscom";
+import { updateNotebook } from "./notebookStore";
 
 export interface PickedGame {
   game: Game;
   player: Color;
   title: string;
+  /** Partida jogada aqui com dica ou lance de volta. */
+  helped?: boolean;
+  /** Como terminou para a pessoa e quando, se a partida disser. */
+  outcome?: Outcome | null;
+  at?: number;
+}
+
+/** Uma partida terminada no Play, pronta para o treinador. */
+export function pickFinished({ level, outcome, player, helped, game, at }: FinishedGame): PickedGame {
+  return {
+    game,
+    player,
+    outcome,
+    at,
+    // As partidas mais antigas não diziam se houve ajuda. Na dúvida, elas não entram na estimativa.
+    helped: helped ?? true,
+    title: `You ${describeGame({ level, outcome })}`,
+  };
 }
 
 interface GamePickerProps {
@@ -27,6 +48,8 @@ const SOURCES: { id: Source; name: string }[] = [
   { id: "chesscom", name: "Chess.com" },
   { id: "pgn", name: "Paste PGN" },
 ];
+/** Quantas partidas do Chess.com aparecem na lista. */
+const SHOWN = 10;
 const FIELD = "mt-1 block w-full border-2 border-ink bg-paper px-3";
 
 /** De onde vem a partida que o treinador vai olhar. */
@@ -34,13 +57,13 @@ export function GamePicker({ onPick, onPickAll }: GamePickerProps) {
   const played = useFinishedGames().length > 0;
   const [chosen, setSource] = useState<Source | null>(null);
   // Quem ainda não jogou aqui não precisa começar numa lista vazia.
-  const source = chosen ?? (played ? "here" : "chesscom");
+  const source = chosen ?? (played ? "here" : chessComEnabled ? "chesscom" : "pgn");
   return (
-    <section>
+    <section id="review" className="scroll-mt-4">
       <h2 className="font-display text-xl">Fix your mistakes</h2>
-      <p className="mt-1">Choose a game, and go back to the moves that cost you the most.</p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-        {SOURCES.map(({ id, name }) => (
+      <p className="mt-1">Bring a finished game you have permission to use. Analysis runs in this browser.</p>
+      <div className="mt-2 grid auto-cols-fr grid-flow-col gap-2">
+        {SOURCES.filter(({id}) => chessComEnabled || id !== "chesscom").map(({ id, name }) => (
           <button
             key={id}
             type="button"
@@ -75,11 +98,7 @@ function PlayedHere({ onPick, onPickAll }: GamePickerProps) {
       </p>
     );
   }
-  const picks = games.map(({ level, outcome, player, game }) => ({
-    game,
-    player,
-    title: `You ${describeGame({ level, outcome })}`,
-  }));
+  const picks = games.map(pickFinished);
   return (
     <>
       <AllGames picks={picks} onPickAll={onPickAll} />
@@ -110,10 +129,18 @@ function FromChessCom({ onPick, onPickAll }: GamePickerProps) {
     );
   }
 
-  function prepare({ pgn, white, black }: ChessComGame): PickedGame | null {
+  function prepare({ pgn, white, black, endTime }: ChessComGame): PickedGame | null {
     const found = readPgn(pgn);
     const player = white.username.toLowerCase() === username.trim().toLowerCase() ? "white" : "black";
-    return found && { game: found.game, player, title: `${white.username} vs ${black.username}` };
+    return (
+      found && {
+        game: found.game,
+        player,
+        title: `${white.username} vs ${black.username}`,
+        outcome: outcomeFor(found, player),
+        at: endTime * 1000,
+      }
+    );
   }
 
   function pick(game: ChessComGame) {
@@ -140,7 +167,8 @@ function FromChessCom({ onPick, onPickAll }: GamePickerProps) {
         />
       </label>
       <p className="mt-1 text-base text-ink-soft">
-        We only read public games. BlunderCoach is not affiliated with Chess.com.
+        Your browser asks Chess.com for public games, so Chess.com sees this username and your IP address. BlunderCoach
+        is not affiliated with Chess.com.
       </p>
       <button type="submit" className="mt-3 min-h-12 w-full border-2 border-ink bg-sun px-4 font-display hover:bg-gold">
         Find my games
@@ -151,11 +179,12 @@ function FromChessCom({ onPick, onPickAll }: GamePickerProps) {
         {state === "failed" && "We couldn't get your games from Chess.com. Try again, or paste the PGN."}
         {Array.isArray(state) && state.length === 0 && "No recent games found for this player."}
         {Array.isArray(state) && (
-          <AllGames picks={state.map(prepare).filter((picked) => picked !== null)} onPickAll={onPickAll} />
+          <AllGames picks={state.slice(0, SHOWN).map(prepare).filter((picked) => picked !== null)} onPickAll={onPickAll} />
         )}
+        {Array.isArray(state) && state.length > 0 && <LearnOpenings key={state[0].url} games={state} prepare={prepare} />}
         {Array.isArray(state) && (
           <ul className="flex flex-col gap-1.5">
-            {state.map((game) => (
+            {state.slice(0, SHOWN).map((game) => (
               <GameRow
                 key={game.url}
                 onClick={() => pick(game)}
@@ -171,13 +200,74 @@ function FromChessCom({ onPick, onPickAll }: GamePickerProps) {
   );
 }
 
+function outcomeFor({ result }: ImportedGame, player: Color): Outcome | null {
+  if (!result) return null;
+  return result === "draw" ? "draw" : result === player ? "win" : "loss";
+}
+
+/** Quantas partidas ler antes de deixar a tela respirar. */
+const BATCH = 5;
+
+/** Guarda só o começo e o resultado de cada partida, para o treino de aberturas. Não precisa do Stockfish. */
+function LearnOpenings({ games, prepare }: { games: ChessComGame[]; prepare: (game: ChessComGame) => PickedGame | null }) {
+  const [read, setRead] = useState<number | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  async function learn() {
+    const own: OwnGame[] = [];
+    for (const [index, raw] of games.entries()) {
+      if (index % BATCH === 0) {
+        setRead(index);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (!alive.current) return;
+      }
+      const picked = prepare(raw);
+      if (picked?.outcome) own.push(ownGame(gameId(picked.game, picked.player), picked.game, picked.player, picked.outcome, picked.at!));
+    }
+    updateNotebook((notebook) => keepOwnGames(notebook, own));
+    setRead(games.length);
+  }
+
+  if (read === games.length) {
+    return (
+      <p className="mb-3 border-2 border-ink bg-board-light p-3">
+        Your coach now knows how your openings go.{" "}
+        <Link href="/coach/openings" className="font-bold underline">
+          See them
+        </Link>
+      </p>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => void learn()}
+      disabled={read !== null}
+      className="mb-3 min-h-12 w-full border-2 border-ink px-4 py-1 font-bold leading-tight hover:bg-board-light"
+    >
+      {read === null ? `Learn my openings from all ${games.length} games` : `Reading game ${read + 1} of ${games.length}…`}
+    </button>
+  );
+}
+
 function FromPgn({ onPick }: { onPick: (picked: PickedGame) => void }) {
   const [text, setText] = useState("");
   const [found, setFound] = useState<ImportedGame | "invalid" | null>(null);
 
   function pick(player: Color) {
     if (found && found !== "invalid") {
-      onPick({ game: found.game, player, title: `${found.white} vs ${found.black}` });
+      onPick({
+        game: found.game,
+        player,
+        title: `${found.white} vs ${found.black}`,
+        outcome: outcomeFor(found, player),
+      });
     }
   }
 

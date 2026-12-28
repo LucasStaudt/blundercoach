@@ -122,7 +122,7 @@ export function readInstincts(fen: string, moves: readonly string[], last?: stri
     after[from] = ".";
     const files = Math.abs((to % 8) - (from % 8));
     const ranks = (to >> 3) - (from >> 3);
-    const castle = kind === "k" && files === 2;
+    const castle = kind === "k" && files === 2 && ranks === 0 && move.startsWith(white ? "e1" : "e8");
     if (castle) {
       const [corner, landing] = to > from ? [to + 1, to - 1] : [to - 2, to + 1];
       after[landing] = after[corner];

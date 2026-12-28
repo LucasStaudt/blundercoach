@@ -1,5 +1,7 @@
 import type { Color } from "../chess/game";
+import { isCount, isTime } from "../progress/limits";
 import { commonMoves, type Book } from "./book";
+import type { Tally } from "./own";
 
 /** O que a pessoa quer treinar: o primeiro lance e de que lado ela joga. */
 export interface Course {
@@ -7,6 +9,8 @@ export interface Course {
   side: Color;
   first: string;
   name: string;
+  /** Treino de uma linha só. Os lances vão até o do treinador, na vez da pessoa. */
+  line?: readonly string[];
 }
 
 export const COURSES: readonly Course[] = [
@@ -17,6 +21,11 @@ export const COURSES: readonly Course[] = [
   { id: "vs-e4", side: "black", first: "e4", name: "Facing e4" },
   { id: "vs-d4", side: "black", first: "d4", name: "Facing d4" },
 ];
+
+/** O que cabe em uma resposta salva. O treino para bem antes disso. */
+const LONGEST_PATH = 200;
+const LONGEST_MOVE = 10;
+const MAX_STREAK = 10_000;
 
 /** A última resposta da pessoa a uma posição. */
 export interface OpeningAnswer {
@@ -42,8 +51,9 @@ const BREADTH = [8, 5, 3];
 const MAX_ANSWERS = 600;
 
 /** Os lances desta resposta pertencem a este treino? */
-export function belongsTo({ path }: OpeningAnswer, { side, first }: Course) {
+export function belongsTo({ path }: OpeningAnswer, { side, first, line = [] }: Course) {
   const moves = path.split(" ");
+  if (!line.every((move, index) => moves[index] === move)) return false;
   return moves[0] === first && moves.length % 2 === (side === "white" ? 0 : 1);
 }
 
@@ -54,27 +64,33 @@ function isDue({ streak, at }: OpeningAnswer, now: number) {
 /**
  * A próxima posição do treino. Primeiro vem o que está na hora de rever. Depois o treinador volta
  * ao começo e tenta cada lance conhecido, e só então segue adiante pelas respostas da pessoa.
- * O que ela responde nesta rodada só volta em outra.
+ * O que ela responde nesta rodada só volta em outra. `own` diz como foi cada resposta nas partidas
+ * dela: as que mais aparecem e mais dão derrota vêm primeiro.
  */
 export function nextQuestion(
   book: Book,
   answers: readonly OpeningAnswer[],
   course: Course,
   roundStart: number,
+  own: (path: readonly string[]) => ReadonlyMap<string, Tally> = () => NOTHING,
 ): Question | null {
   const mine = answers.filter((answer) => belongsTo(answer, course));
   const [due] = mine.filter((answer) => isDue(answer, roundStart)).sort((a, b) => a.at - b.at);
   if (due) return { path: due.path.split(" "), review: true };
 
   const known = new Map(mine.map((answer) => [answer.path, answer]));
-  let level: string[][] = course.side === "white" ? [[course.first]] : [[]];
+  let level: string[][] = course.line
+    ? [course.line.slice(0, -1)]
+    : course.side === "white" ? [[course.first]] : [[]];
   for (let depth = 0; level.length > 0; depth++) {
     const deeper: string[][] = [];
     for (const before of level) {
       const replies =
-        before.length === 0
-          ? [course.first]
-          : commonMoves(book, before, BREADTH[Math.min(depth, BREADTH.length - 1)]);
+        course.line && depth === 0
+          ? course.line.slice(-1)
+          : before.length === 0
+            ? [course.first]
+            : troubleFirst(commonMoves(book, before), own(before)).slice(0, BREADTH[Math.min(depth, BREADTH.length - 1)]);
       for (const reply of replies) {
         const path = [...before, reply];
         const answer = known.get(path.join(" "));
@@ -85,6 +101,17 @@ export function nextQuestion(
     level = deeper;
   }
   return null;
+}
+
+const NOTHING: ReadonlyMap<string, Tally> = new Map();
+
+/** Uma derrota pesa como duas partidas a mais. Sem partidas da pessoa, a ordem é a mais comum. */
+function troubleFirst(moves: readonly string[], own: ReadonlyMap<string, Tally>) {
+  const trouble = (move: string) => {
+    const { games, wins, draws } = own.get(move) ?? { games: 0, wins: 0, draws: 0 };
+    return games + 2 * (games - wins - draws);
+  };
+  return [...moves].sort((a, b) => trouble(b) - trouble(a));
 }
 
 export function recordOpening(
@@ -121,9 +148,11 @@ export function parseAnswers(saved: unknown): OpeningAnswer[] {
       .filter(
         (answer) =>
           typeof answer?.path === "string" &&
+          answer.path.length <= LONGEST_PATH &&
           typeof answer.move === "string" &&
-          Number.isInteger(answer.streak) &&
-          Number.isFinite(answer.at),
+          answer.move.length <= LONGEST_MOVE &&
+          isCount(answer.streak, MAX_STREAK) &&
+          isTime(answer.at),
       )
       .map(({ path, move, streak, at }) => ({ path, move, streak, at })),
   );

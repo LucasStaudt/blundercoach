@@ -10,6 +10,8 @@ export interface FinishedGame {
   level: LevelId;
   player: Color;
   outcome: Outcome;
+  /** Teve dica ou lance de volta. */
+  helped?: boolean;
   game: Game;
 }
 
@@ -19,7 +21,7 @@ const NONE: readonly FinishedGame[] = [];
 const listeners = new Set<() => void>();
 let current: readonly FinishedGame[] | null = null;
 
-function read(): readonly FinishedGame[] {
+export function readFinishedGames(): readonly FinishedGame[] {
   if (current) return current;
   try {
     const saved: FinishedGame[] = JSON.parse(localStorage.getItem(KEY) ?? "[]");
@@ -40,13 +42,27 @@ function publish(next: readonly FinishedGame[]) {
 }
 
 export function keepFinishedGame(game: FinishedGame) {
-  const next = [game, ...read()].slice(0, MAX_GAMES);
+  const next = [game, ...readFinishedGames()].slice(0, MAX_GAMES);
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     // Sem armazenamento, vale só até fechar a página.
   }
   publish(next);
+}
+
+let wanted = false;
+
+/** Pede ao treinador que abra a última partida, em vez da lista. */
+export function askForReview() {
+  wanted = true;
+}
+
+/** A partida que a pessoa pediu para rever, uma vez só. */
+export function takeReview(): FinishedGame | null {
+  const game = wanted ? readFinishedGames()[0] : undefined;
+  wanted = false;
+  return game ?? null;
 }
 
 export function forgetFinishedGames() {
@@ -66,5 +82,5 @@ function subscribe(listener: () => void) {
 }
 
 export function useFinishedGames() {
-  return useSyncExternalStore(subscribe, read, () => NONE);
+  return useSyncExternalStore(subscribe, readFinishedGames, () => NONE);
 }

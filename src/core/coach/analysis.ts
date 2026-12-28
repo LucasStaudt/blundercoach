@@ -1,8 +1,9 @@
 import type { Color, Game } from "../chess/game";
-import { scorePositions, type ScoredPosition } from "../engine/scoring";
+import { scorePositions } from "../engine/scoring";
 import type { Stockfish } from "../engine/stockfish";
 import type { Candidate } from "../engine/sight";
-import { winChance } from "../progress/marks";
+import { measureForm } from "../progress/form";
+import { countSeriousMistakes, winChance } from "../progress/marks";
 import { describeMistake, type Fact } from "./facts";
 
 export interface Mistake {
@@ -18,15 +19,15 @@ export interface Mistake {
   difficulty: number;
 }
 
-const SCAN_DEPTH = 12;
+export const SCAN_DEPTH = 12;
 const DETAIL_DEPTH = 12;
 /** Quanto da chance de vencer um lance precisa jogar fora para virar lição. */
-const LESSON_LOSS = 0.1;
+export const LESSON_LOSS = 0.1;
 /** Diferença que ainda conta como lance bom na nova tentativa. */
 const GOOD_LOSS = 0.04;
 /** Erros que só aparecem mais fundo do que isso ensinam pouco a este público. */
 const TEACHABLE_DEPTH = 7;
-const LESSONS = 3;
+export const LESSONS = 3;
 /**
  * Dificuldade de achar um lance bom, em rating. Sobe com o quanto é preciso ver à frente e com
  * a falta de alternativas boas. É uma estimativa nossa, ainda sem medir com pessoas.
@@ -51,41 +52,68 @@ export function findSlips(scores: readonly number[], movesFirst: boolean): Slip[
   return slips.sort((a, b) => b.loss - a.loss);
 }
 
-/** Acha até três lições na partida. Vêm na ordem em que aconteceram. */
+/** O que o treinador tira de uma partida. */
+export interface Reading {
+  /** Até três lições, na ordem em que aconteceram. */
+  mistakes: Mistake[];
+  form: ReturnType<typeof measureForm>;
+  /** Quantos erros graves houve na partida toda. */
+  serious: number;
+}
+
 export async function findLessons(
   engine: Stockfish,
   game: Game,
   player: Color,
   onProgress?: (share: number) => void,
-): Promise<Mistake[]> {
+  onScored?: (positions: Awaited<ReturnType<typeof scorePositions>>) => void,
+): Promise<Reading> {
   const scored = await scorePositions(engine, game, player, SCAN_DEPTH, (done, total) =>
     onProgress?.((done / total) * 0.9),
   );
+  onScored?.(scored);
   const movesFirst = scored[0].fen.split(" ")[1] === player[0];
-  const slips = findSlips(
-    scored.map(({ score }) => score),
-    movesFirst,
-  );
+  const scores = scored.map(({ score }) => score);
+  const slips = findSlips(scores, movesFirst);
   const easy: Mistake[] = [];
   const hard: Mistake[] = [];
   for (const { ply } of slips) {
     if (easy.length === LESSONS) break;
     const candidates = await engine.candidates(scored[ply].fen, DETAIL_DEPTH);
-    const lesson = lessonAt(game, scored, ply, candidates);
+    const lesson = studyMove(scored[ply].fen, ply, game.moves[ply], candidates, scored[ply + 1]);
     if (!lesson) continue;
     (lesson.teachable ? easy : hard).push(lesson.mistake);
   }
   onProgress?.(1);
-  return [...easy, ...hard].slice(0, LESSONS).sort((a, b) => a.ply - b.ply);
+  return {
+    mistakes: [...easy, ...hard].slice(0, LESSONS).sort((a, b) => a.ply - b.ply),
+    form: measureForm(scores, movesFirst),
+    serious: countSeriousMistakes(scores, movesFirst),
+  };
 }
 
-export function lessonAt(
-  game: Game,
-  scored: readonly ScoredPosition[],
+/** Um lance olhado de perto. */
+export interface Study {
+  mistake: Mistake;
+  /** Se dá para ver o erro sem calcular fundo demais para este público. */
+  teachable: boolean;
+  /** Quanto da chance de vencer o lance jogou fora. */
+  loss: number;
+  /** A resposta que mostra o erro, como "e5d4". Null quando o lance acaba a partida. */
+  reply: string | null;
+}
+
+/**
+ * Compara o lance jogado com os outros da posição, ou devolve null se ele era bom. `after` é o que
+ * se sabe da posição depois dele, do lado de quem jogou. Sem isso, vale o que os candidatos dizem.
+ */
+export function studyMove(
+  fen: string,
   ply: number,
+  { from, to, promotion = "", notation }: { from: string; to: string; promotion?: string; notation: string },
   candidates: readonly Candidate[],
-): { mistake: Mistake; teachable: boolean } | null {
-  const { from, to, promotion = "", notation } = game.moves[ply];
+  after?: { score: number; line: readonly string[] },
+): Study | null {
   const played = `${from}${to}${promotion}`;
   const last = (candidate: Candidate) => candidate.scores.at(-1) ?? 0;
   const ranked = [...candidates].sort((a, b) => last(b) - last(a));
@@ -103,22 +131,25 @@ export function lessonAt(
   let seen = best.scores.length;
   while (seen > 1 && gap(seen - 1) >= LESSON_LOSS / 2) seen--;
   const good = ranked.filter(isGood).map(({ move }) => move);
+  const replyLine = after?.line ?? mine.line.slice(1);
   return {
+    reply: replyLine[0] ?? null,
+    loss: winChance(last(best)) - winChance(last(mine)),
     teachable: gap(TEACHABLE_DEPTH) >= LESSON_LOSS / 2,
     mistake: {
       ply,
-      fen: scored[ply].fen,
+      fen,
       played: { from, to, notation },
       difficulty:
         EASIEST + PER_DEPTH * (seen - 1) + PER_MISSING_CHOICE * Math.max(MANY_CHOICES - good.length, 0),
       good,
       fact: describeMistake({
-        fen: scored[ply].fen,
+        fen,
         played,
         before: last(best),
-        after: scored[ply + 1].score,
+        after: after?.score ?? last(mine),
         bestLine: best.line,
-        replyLine: scored[ply + 1].line,
+        replyLine,
       }),
     },
   };

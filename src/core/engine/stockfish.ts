@@ -9,6 +9,8 @@ export interface EngineTransport {
 }
 
 const ENGINE_URL = "/engine/stockfish-19-lite-single.js";
+/** O arquivo grande, que o Worker acima busca ao abrir. */
+export const ENGINE_BINARY_URL = "/engine/stockfish-19-lite-single.wasm";
 const TIMEOUT_MS = 20_000;
 /** Abrir inclui baixar quase 2 MB, o que leva tempo em uma conexão ruim. */
 const OPENING_TIMEOUT_MS = 90_000;
@@ -66,6 +68,7 @@ export class Stockfish {
     if (!deepest) throw new Error("O Stockfish não achou lance.");
     return deepest;
   }
+
   dispose() {
     this.fail(new Error("O Stockfish foi fechado."));
     this.transport.terminate();

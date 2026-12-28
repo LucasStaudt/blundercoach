@@ -1,21 +1,13 @@
-import { positionsOf, type Color, type Game } from "@/core/chess/game";
-import { countSeriousMistakes } from "@/core/progress/marks";
-import { scorePositions } from "./scoring";
+import type { Color, Game } from "@/core/chess/game";
+import { findLessons, type Reading } from "@/core/coach/analysis";
 import { Stockfish } from "./stockfish";
 
-const REVIEW_DEPTH = 12;
-
-/** Confere a partida inteira e devolve quantos erros graves essa pessoa cometeu. */
-export async function reviewGame(game: Game, player: Color): Promise<number> {
+/** Confere a partida inteira de um dos lados. */
+export async function reviewGame(game: Game, player: Color, onScored?: Parameters<typeof findLessons>[4]): Promise<Reading> {
   // Usa o seu próprio Stockfish, para não atrasar a partida seguinte.
   const engine = Stockfish.start();
   try {
-    const scored = await scorePositions(engine, game, player, REVIEW_DEPTH);
-    const movesFirst = positionsOf(game)[0].split(" ")[1] === player[0];
-    return countSeriousMistakes(
-      scored.map(({ score }) => score),
-      movesFirst,
-    );
+    return await findLessons(engine, game, player, undefined, onScored);
   } finally {
     engine.dispose();
   }

@@ -5,15 +5,18 @@ import { GameBoard } from "@/components/board/GameBoard";
 import { ActionButton } from "@/components/board/MatchPanel";
 import { GameShell } from "@/components/layout/GameShell";
 import { Panel } from "@/components/ui/Panel";
-import { legalMoves, parseEngineMove, playMove, type Color, type Game, type MoveInput } from "@/core/chess/game";
+import { engineMoveOf, legalMoves, parseEngineMove, playMove, type Color, type Game, type MoveInput } from "@/core/chess/game";
 import { ideaOfMove } from "@/core/coach/hints";
 import type { Coach } from "@/core/coach/voices";
 import type { Candidate } from "@/core/engine/sight";
 import { commonMoves, isKnown, nameOf, popularityOf, type Book } from "@/core/openings/book";
 import { familyOf, ideaOf } from "@/core/openings/ideas";
 import { bestOf, judge } from "@/core/openings/judge";
+import type { OwnGame } from "@/core/coach/notebook";
+import { ownMoves } from "@/core/openings/own";
 import { HelpSteps } from "./HelpSteps";
 import { OpeningStats, percent } from "./OpeningStats";
+import { lineText } from "./YourOpenings";
 
 /** Tempo para ver a posição antes de o treinador jogar. */
 const LOOK_BACK_MS = 700;
@@ -25,6 +28,8 @@ interface OpeningQuestionProps {
   /** A posição na vez da pessoa, com os lances que levaram a ela. O último é o do treinador. */
   game: Game;
   review: boolean;
+  /** As partidas da própria pessoa, para mostrar como cada lance foi com ela. */
+  games: readonly OwnGame[];
   title: string;
   /** Pede ao Stockfish a nota de todos os lances de uma posição. */
   study: (fen: string) => Promise<Candidate[]>;
@@ -42,7 +47,7 @@ type Step =
 
 /** Uma posição de abertura: o treinador joga, a pessoa responde. */
 export function OpeningQuestion(props: OpeningQuestionProps) {
-  const { book, coach, side, game, review, title, study, onDone, onLeave } = props;
+  const { book, coach, side, game, review, games, title, study, onDone, onLeave } = props;
   const [step, setStep] = useState<Step>({ name: "watching" });
   const [misses, setMisses] = useState(0);
   const [hints, setHints] = useState(0);
@@ -84,7 +89,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
     try {
       const candidates = await studied.current;
       if (!alive.current) return;
-      const played = `${input.from}${input.to}${input.promotion ?? ""}`;
+      const played = engineMoveOf(input);
       const notation = after.moves[after.moves.length - 1].notation;
       const verdict = judge(game.fen, candidates, played, isKnown(book, [...path, notation]));
       if (verdict.right) {
@@ -104,7 +109,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
     const known = commonMoves(book, path)
       .filter((san) => isKnown(book, [...path, san]))
       .map((san) => moves.find((after) => lastOf(after).notation === san))
-      .find((after) => after && judge(game.fen, candidates, codeOf(lastOf(after)), false).right);
+      .find((after) => after && judge(game.fen, candidates, engineMoveOf(lastOf(after)), false).right);
     return known ?? playMove(game, parseEngineMove(bestOf(candidates).move));
   }
 
@@ -114,7 +119,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
     try {
       const after = pickAnswer(await studied.current);
       if (!alive.current || !after) return;
-      const idea = ideaOfMove(game.fen, codeOf(lastOf(after)));
+      const idea = ideaOfMove(game.fen, engineMoveOf(lastOf(after)));
       if (kind === "show") return setStep({ name: "answered", after, found: false });
       setHints(hints + 1);
       setPointed(hints === 0 ? null : idea.from);
@@ -133,6 +138,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
     setStep({ name: "asking" });
   }
 
+  const met = ownMoves(book, games, path.slice(0, -1), side).get(theirs);
   const share = popularityOf(book, path.slice(0, -1), side).find(({ move }) => move === theirs)?.share;
   const waiting = step.name === "asking" || step.name === "missed";
   const shown =
@@ -167,7 +173,9 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
             {step.name === "asking" && (
               <p>
                 I play {theirs}
-                {share !== undefined && `, the choice in ${percent(share)} of games`}. {idea} What do you play?
+                {share !== undefined && `, the choice in ${percent(share)} of games`}.{" "}
+                {met && (met.games === 1 ? "You've met it once. " : `You've met it ${met.games} times and won ${met.wins}. `)}
+                {idea} What do you play?
               </p>
             )}
             {step.name === "missed" && <p>{step.text}</p>}
@@ -175,7 +183,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
               <p>
                 {step.found
                   ? `${coach.right} `
-                  : `${answer} is a good answer here. ${coach.reason(ideaOfMove(game.fen, codeOf(lastOf(step.after))))} `}
+                  : `${answer} is a good answer here. ${coach.reason(ideaOfMove(game.fen, engineMoveOf(lastOf(step.after))))} `}
                 {reached && reached !== name
                   ? `${step.found ? `${answer} is` : "It's"} part of the ${reached}.`
                   : step.found && !isKnown(book, [...path, answer])
@@ -186,7 +194,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
             {step.name === "failed" && <p>I couldn&apos;t check that move. Let&apos;s try once more.</p>}
           </div>
           {step.name === "answered" && (
-            <OpeningStats moves={popularityOf(book, path, side)} side={side} answer={answer} />
+            <OpeningStats moves={popularityOf(book, path, side)} side={side} answer={answer} own={ownMoves(book, games, path, side)} />
           )}
           {step.name === "failed" && (
             <ActionButton onClick={retry} main>
@@ -222,9 +230,3 @@ function bringIntoView(element: HTMLElement | null) {
 }
 
 const lastOf = (game: Game) => game.moves[game.moves.length - 1];
-const codeOf = ({ from, to, promotion }: MoveInput) => `${from}${to}${promotion ?? ""}`;
-
-/** "1. e4 c5 2. Nf3" */
-function lineText(path: readonly string[]) {
-  return path.map((move, index) => (index % 2 === 0 ? `${index / 2 + 1}. ${move}` : move)).join(" ");
-}

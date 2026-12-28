@@ -1,4 +1,8 @@
-import { PieceShape, type PieceCode } from "./PieceIcon";
+import { BOARDS, type BoardId } from "@/core/skins/boards";
+import type { ReactNode } from "react";
+import { SkinShape } from "@/components/skins/SkinShape";
+import type { SetId } from "@/core/skins/skins";
+import type { PieceCode } from "./PieceIcon";
 
 interface Arrow {
   from: string;
@@ -7,12 +11,17 @@ interface Arrow {
 }
 
 interface BoardPreviewProps {
+  board?: BoardId;
   /** Só a primeira parte do FEN: a posição das peças. */
   position: string;
   label: string;
   arrows?: Arrow[];
   /** Casas pintadas sem seta, para o que fica perto demais. */
   marks?: string[];
+  /** O que há no chão, embaixo das peças. */
+  children?: ReactNode;
+  /** O conjunto de peças. Sem ele, vale o do site. */
+  set?: SetId;
 }
 
 const SIZE = 45;
@@ -38,7 +47,7 @@ function readPieces(position: string) {
 }
 
 /** Tabuleiro parado, para ilustrar páginas. O jogável é o GameBoard. */
-export function BoardPreview({ position, label, arrows = [], marks = [] }: BoardPreviewProps) {
+export function BoardPreview({ position, label, board = "classic", arrows = [], marks = [], set = "club", children }: BoardPreviewProps) {
   return (
     <svg
       viewBox="0 0 360 360"
@@ -46,7 +55,7 @@ export function BoardPreview({ position, label, arrows = [], marks = [] }: Board
       aria-label={label}
       className="block aspect-square w-full border-4 border-ink"
     >
-      <rect width="360" height="360" fill="var(--color-board-light)" />
+      <rect width="360" height="360" fill={BOARDS[board].light} />
       {Array.from({ length: 32 }, (_, i) => {
         const row = Math.floor(i / 4);
         const column = (i % 4) * 2 + ((row + 1) % 2);
@@ -57,7 +66,7 @@ export function BoardPreview({ position, label, arrows = [], marks = [] }: Board
             y={row * SIZE}
             width={SIZE}
             height={SIZE}
-            fill="var(--color-board-dark)"
+            fill={BOARDS[board].dark}
           />
         );
       })}
@@ -71,9 +80,11 @@ export function BoardPreview({ position, label, arrows = [], marks = [] }: Board
           fill={color}
         />
       ))}
+      {children}
       {readPieces(position).map(({ char, x, y }) => (
         <g key={`${x}-${y}`} transform={`translate(${x * SIZE} ${y * SIZE})`}>
-          <PieceShape
+          <SkinShape
+            set={set}
             piece={char.toLowerCase() as PieceCode}
             color={char === char.toUpperCase() ? "white" : "black"}
           />

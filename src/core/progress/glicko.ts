@@ -1,4 +1,5 @@
 import type { Outcome } from "@/core/chess/game";
+import { isRating } from "./limits";
 
 /** Rating de quem joga, pelo sistema Glicko, de Mark Glickman, que é de domínio público. */
 export interface Rating {
@@ -10,6 +11,7 @@ export interface Rating {
 const START_DEVIATION = 200;
 /** Nunca fica mais certo do que isso, para o rating continuar acompanhando quem melhora. */
 const MIN_DEVIATION = 60;
+const MAX_DEVIATION = 1000;
 const MIN_VALUE = 100;
 /** Acima disso o rating ainda é provisório. */
 const SETTLED_DEVIATION = 120;
@@ -18,6 +20,13 @@ const SCORES: Record<Outcome, number> = { win: 1, draw: 0.5, loss: 0 };
 
 export function startRating(value: number): Rating {
   return { value, deviation: START_DEVIATION };
+}
+
+/** Lê um rating salvo, ou devolve null se ele não fizer sentido. */
+export function parseRating(saved: Partial<Rating> | null | undefined): Rating | null {
+  const { value, deviation } = saved ?? {};
+  if (!isRating(value) || !Number.isFinite(deviation) || deviation! <= 0 || deviation! > MAX_DEVIATION) return null;
+  return { value, deviation: deviation! };
 }
 
 export function isProvisional(rating: Rating) {

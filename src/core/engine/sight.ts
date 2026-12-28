@@ -64,14 +64,42 @@ export function chooseMove(
   last?: string,
   random: () => number = Math.random,
 ): string {
-  const depth = drawDepth(sight, random);
   const instincts = readInstincts(fen, candidates.map(({ move }) => move), last);
+  return candidates[chooseFrom(candidates, instincts, sight, random)].move;
+}
+
+/** O índice do lance sorteado, com o instinto de cada um já lido. */
+export function chooseFrom(
+  candidates: readonly Candidate[],
+  instincts: readonly Instinct[],
+  sight: Sight,
+  random: () => number,
+): number {
+  return drawIndex(oddsAt(drawDepth(sight, random), candidates, instincts, sight), random);
+}
+
+/** A chance de cada lance ser o escolhido por quem joga assim, na ordem dos candidatos. */
+export function moveOdds(fen: string, candidates: readonly Candidate[], sight: Sight, last?: string): number[] {
+  const instincts = readInstincts(fen, candidates.map(({ move }) => move), last);
+  const total = sight.reach.reduce((sum, weight) => sum + weight, 0);
+  const odds = candidates.map(() => 0);
+  sight.reach.forEach((weight, depth) => {
+    if (weight === 0) return;
+    const here = oddsAt(depth, candidates, instincts, sight);
+    const sum = here.reduce((all, one) => all + one, 0);
+    here.forEach((one, index) => (odds[index] += (weight / total) * (one / sum)));
+  });
+  return odds;
+}
+
+/** O peso de cada lance para quem calcula até esta profundidade. */
+function oddsAt(depth: number, candidates: readonly Candidate[], instincts: readonly Instinct[], sight: Sight) {
   const appeal = candidates.map((candidate, index) => {
     const calculated = depth === 0 ? 0 : (soften(scoreAt(candidate, depth)) / PAWN) * sight.grip;
     return calculated + pull(instincts[index], sight.instinct);
   });
   const most = Math.max(...appeal);
-  return candidates[drawIndex(appeal.map((value) => Math.exp(value - most)), random)].move;
+  return appeal.map((value) => Math.exp(value - most));
 }
 
 function pull(found: Instinct, weights: Partial<Instinct>) {
@@ -89,6 +117,11 @@ function scoreAt({ scores }: Candidate, depth: number) {
     if (scores[index] !== undefined) return scores[index];
   }
   return -MATE;
+}
+
+/** A nota na maior profundidade que o Stockfish alcançou. */
+export function bestScore(candidate: Candidate) {
+  return scoreAt(candidate, candidate.scores.length);
 }
 
 /** Encolhe as notas altas: com a partida ganha, uma peça a mais muda pouco. */

@@ -30,6 +30,16 @@ export function chooseCoach(coach: Coach) {
   for (const listener of listeners) listener();
 }
 
+export function forgetCoach() {
+  current = null;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Sem armazenamento não há o que apagar.
+  }
+  for (const listener of listeners) listener();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {

@@ -2,40 +2,44 @@
 
 import { useState, type ChangeEvent } from "react";
 import { ActionButton } from "@/components/board/MatchPanel";
-import { eraseProgress, readProgress, replaceProgress } from "@/components/play/useProgress";
+import { eraseProgress, readProgress, readTheRest, replaceProgress } from "@/components/play/useProgress";
 import { Panel } from "@/components/ui/Panel";
 import { mergeProgress } from "@/core/progress/merge";
-import { parseProgress } from "@/core/progress/progress";
+import { EMPTY_PROGRESS, parseProgress } from "@/core/progress/progress";
+import { downloadJson } from "@/lib/downloadJson";
 import { AgeCheck } from "./AgeCheck";
 import { deleteAccount, signOut, useAccount } from "./useAccount";
+
+/** Um progresso cheio tem uns 200 mil bytes, e o arquivo pode ser um pouco maior por causa dos espaços. */
+const LARGEST_FILE = 2_000_000;
+const SYNC_TEXT = {
+  saving: "Saving your progress…",
+  saved: "Progress saved to your account.",
+  failed: "We couldn't save to your account. Your progress is still on this device, and we'll try again.",
+};
 
 /** Entrar, sair, levar os dados embora e apagar tudo. */
 export function AccountData() {
   const account = useAccount();
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const signedIn = account.status === "signed-in";
 
   function download() {
-    const profile = signedIn ? { name: account.name, email: account.email } : null;
-    const file = new Blob([JSON.stringify({ profile, progress: readProgress() }, null, 2)], {
-      type: "application/json",
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file);
-    link.download = "blundercoach-progress.json";
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const profile = signedIn
+      ? { id: account.id, name: account.name, email: account.email, picture: account.picture, createdAt: account.createdAt }
+      : null;
+    downloadJson("blundercoach-progress.json", { profile, progress: readProgress(), onThisDevice: readTheRest() });
   }
 
   async function restore(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const text = await file.text();
-    const saved = parseProgress(readSaved(text));
-    const { coach, games, openings, rating, road } = saved;
-    if (!rating && !road.hero && games.length + coach.games.length + openings.length + road.won.length === 0) {
+    if (file.size > LARGEST_FILE) return setNotice("That file is too big to be from BlunderCoach.");
+    const saved = parseProgress(readSaved(await file.text()));
+    if (JSON.stringify(saved) === JSON.stringify(EMPTY_PROGRESS)) {
       return setNotice("That file has no BlunderCoach progress.");
     }
     replaceProgress((current) => mergeProgress(current, saved));
@@ -49,6 +53,20 @@ export function AccountData() {
       setNotice(done);
     } catch {
       setNotice(failed);
+    }
+  }
+
+  async function leave(force: boolean) {
+    setNotice("");
+    try {
+      await signOut(force);
+      setStuck(false);
+      setNotice("You signed out.");
+    } catch {
+      setStuck(true);
+      setNotice(
+        "We couldn't save your latest progress to your account, so we kept you signed in. If you sign out anyway, what isn't saved is erased from this device.",
+      );
     }
   }
 
@@ -71,9 +89,7 @@ export function AccountData() {
           <br />
           {account.email}
           <br />
-          <span className="text-ink-soft">
-            {account.synced ? "Progress saved to your account." : "Saving your progress…"}
-          </span>
+          <span className="text-ink-soft">{SYNC_TEXT[account.sync]}</span>
         </p>
       ) : (
         <p className="mt-2">
@@ -87,11 +103,7 @@ export function AccountData() {
         <input type="file" accept="application/json,.json" onChange={restore} className="sr-only" />
       </label>
       {signedIn && (
-        <ActionButton
-          onClick={() => run(signOut, "You signed out.", "Your progress is not saved yet, so we kept you signed in. Check your connection.")}
-        >
-          Sign out
-        </ActionButton>
+        <ActionButton onClick={() => leave(stuck)}>{stuck ? "Sign out anyway" : "Sign out"}</ActionButton>
       )}
       {deleting ? (
         <div className="mt-4 border-2 border-ink bg-board-light p-3">

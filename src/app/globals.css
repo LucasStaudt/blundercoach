@@ -10,6 +10,9 @@
   --color-gold: #ffc24b;
   --color-board-light: #e9f8ea;
   --color-board-dark: #3f9d70;
+  --color-water: #45a5dc;
+  --color-stone: #93a19a;
+  --color-air: #d3ecf4;
   --font-sans: var(--font-zilla), Rockwell, Georgia, serif;
   --font-display: var(--font-alfa), Rockwell, serif;
   --shadow-block: 6px 6px 0 var(--color-ink);

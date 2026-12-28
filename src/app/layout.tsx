@@ -1,22 +1,12 @@
+import { RivalSync } from "@/components/road/RivalSync";
 import type { Metadata } from "next";
-import { Alfa_Slab_One, Zilla_Slab } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { LevelUp } from "@/components/progress/LevelUp";
+import { Notices } from "@/components/layout/Notices";
+import { NewSet } from "@/components/skins/NewSet";
 import { siteConfig } from "@/config/site";
+import "./fonts.css";
 import "./globals.css";
-
-const zilla = Zilla_Slab({
-  variable: "--font-zilla",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-});
-
-const alfa = Alfa_Slab_One({
-  variable: "--font-alfa",
-  subsets: ["latin"],
-  weight: "400",
-});
 
 export const metadata: Metadata = {
   title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
@@ -25,12 +15,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${zilla.variable} ${alfa.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preload" href="/fonts/zilla-slab-500-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/zilla-slab-700-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/alfa-slab-one-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-full font-sans lg:flex text-lg font-medium">
-        <LevelUp />
+        <RivalSync />
+        <Notices />
+        <NewSet />
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-8 md:py-8">{children}</main>

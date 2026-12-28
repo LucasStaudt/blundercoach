@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { ENGINE_BINARY_URL } from "@/core/engine/stockfish";
 
 interface GameShellProps {
   board: ReactNode;
+  finished?: boolean;
   /** Controles, diálogos ou análise. No celular fica logo abaixo do tabuleiro. */
   panel: ReactNode;
   /** Quem joga e de quem é a vez, em cima do tabuleiro. Só no celular, onde o painel não cabe na tela. */
@@ -11,10 +13,12 @@ interface GameShellProps {
   phone?: "board-first" | "panel-first" | "panel-only";
 }
 
-export function GameShell({ board, panel, strip, phone = "board-first" }: GameShellProps) {
+export function GameShell({ board, panel, strip, finished, phone = "board-first" }: GameShellProps) {
   const onPhone = { "board-first": "", "panel-first": "max-md:order-last", "panel-only": "max-md:hidden" }[phone];
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      {/* Baixa o motor enquanto a pessoa escolhe, para a primeira resposta não esperar por ele. */}
+      <link rel="prefetch" href={ENGINE_BINARY_URL} as="fetch" />
       <div
         className={`mx-auto w-full max-w-[min(100%,calc(100dvh-11rem),40rem)] lg:max-w-[min(100%,calc(100dvh-5rem),40rem)] ${onPhone}`}
       >
@@ -23,7 +27,7 @@ export function GameShell({ board, panel, strip, phone = "board-first" }: GameSh
       </div>
       <div className="flex min-w-0 flex-col gap-8">
         {panel}
-        <AdSlot placement="sidebar" />
+        <AdSlot key={finished ? "over" : "playing"} placement={finished ? "post-game" : "sidebar"} />
       </div>
     </div>
   );

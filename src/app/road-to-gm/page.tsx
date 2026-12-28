@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import cidade from "@/assets/cidade.jpg";
@@ -8,11 +9,11 @@ import { Panel } from "@/components/ui/Panel";
 export const metadata: Metadata = { title: "Road To GM" };
 
 const JOURNEY: { piece: PieceCode; title: string; text: string }[] = [
-  { piece: "p", title: "A kid in the square", text: "Just a king and pawns against the locals." },
+  { piece: "p", title: "A kid in the square", text: "The table wobbles. A kid challenges you to a pawn race." },
   { piece: "b", title: "New pieces", text: "Beat Bishop, and the bishops join you." },
-  { piece: "r", title: "Tournaments", text: "You grow up and represent your country." },
-  { piece: "q", title: "Grandmaster", text: "And then, best in the world." },
-  { piece: "k", title: "The invasion", text: "Aliens want to see what we are made of." },
+  { piece: "r", title: "Tournaments", text: "Climb the Top 100 of your city, your region and your country." },
+  { piece: "q", title: "Grandmaster", text: "NM, FM, IM, GM. And then, number one in the world." },
+  { piece: "k", title: "The other chair", text: "Who kept the Park Master waiting all these years?" },
 ];
 
 export default function RoadToGmPage() {
@@ -21,20 +22,20 @@ export default function RoadToGmPage() {
       <Panel className="md:grid md:grid-cols-[minmax(0,1fr)_21rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
         <Image
           src={cidade}
-          alt="Miniature town with a chessboard square, where the hero meets Bishop"
+          alt="An adventurer meets Bishop at the village chessboard"
           preload
           sizes="(min-width: 768px) 45rem, 100vw"
-          className="aspect-[2/1] size-full border-b-4 border-ink object-cover object-[62%_50%] md:aspect-auto md:max-h-[26rem] md:border-r-4 md:border-b-0"
+          className="aspect-[2/1] size-full border-b-4 border-ink object-cover object-[62%_50%] md:aspect-auto md:object-[43%_50%] md:border-r-4 md:border-b-0"
         />
         <div className="p-5 sm:p-7">
           <h1 className="font-display text-4xl">Road To GM</h1>
           <p className="mt-2 max-w-[60ch]">
-            A chess RPG. Walk around a 3D town, challenge the locals, and grow from a kid in the square
-            to the top of the world.
+            You dream that you&apos;re a Grandmaster. You wake up on a chessboard in the square, with three pawns and a kid who says it&apos;s your move.
           </p>
           <StartRoad />
+          <Link href="/road-to-gm/nemesis" className="mt-4 block font-bold underline">Nemesis · Meet your rival or play a rematch</Link>
           <p className="mt-4 text-base text-ink-soft">
-            Two chapters are open: win your first pieces from the locals, then grow up and play the regional tournament.
+            Start with a king and pawns. Win pieces from the locals, enter tournaments and play for the world title.
           </p>
         </div>
       </Panel>

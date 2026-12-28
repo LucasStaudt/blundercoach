@@ -4,6 +4,8 @@ import { pavedCells } from "@/core/road/world";
 import { clampTo, type Random, type Time } from "./scenery";
 
 const CORNER = 0.7;
+/** De uma pedra da borda à outra. */
+const STONE = 0.39;
 
 /** O contorno do lago, com cantos arredondados. */
 function pondOutline([left, top, right, bottom]: Area) {
@@ -20,13 +22,16 @@ function pondOutline([left, top, right, bottom]: Area) {
     .quadraticCurveTo(x1, z1, x1 + CORNER, z1) as THREE.Path;
 }
 
-export function createGround(pond: Area) {
+/** `size` é quantas casas a textura cobre antes de se repetir, espelhada. */
+export function createGround(pond: Area, texture: THREE.Texture, size: number, color: string) {
+  texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
+  texture.repeat.setScalar(1 / size);
   const corners = [[-40, -40], [70, -40], [70, 60], [-40, 60]].map(([x, z]) => new THREE.Vector2(x, z));
   const shape = new THREE.Shape(corners);
   shape.holes.push(pondOutline(pond));
   const ground = new THREE.Mesh(
     new THREE.ShapeGeometry(shape),
-    new THREE.MeshStandardMaterial({ color: "#3f8a4c", roughness: 1, side: THREE.BackSide }),
+    new THREE.MeshStandardMaterial({ map: texture, color, roughness: 1, side: THREE.BackSide }),
   );
   ground.rotation.x = Math.PI / 2;
   ground.position.y = -0.005;
@@ -34,8 +39,10 @@ export function createGround(pond: Area) {
   return ground;
 }
 
-export function createPond(pond: Area, time: Time, random: Random) {
-  const points = pondOutline(pond).getSpacedPoints(46);
+/** As pedras em volta do lago. */
+export function createRim(pond: Area, random: Random) {
+  const outline = pondOutline(pond);
+  const points = outline.getSpacedPoints(Math.round(outline.getLength() / STONE));
   const stones = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.36, 0.55, 0.26),
     new THREE.MeshStandardMaterial({ roughness: 0.9 }),
@@ -49,17 +56,23 @@ export function createPond(pond: Area, time: Time, random: Random) {
     spot.rotation.y = -Math.atan2(next.y - point.y, next.x - point.x);
     spot.updateMatrix();
     stones.setMatrixAt(index, spot.matrix);
-    stones.setColorAt(index, color.set("#e4e0c8").multiplyScalar(0.82 + random() * 0.25));
+    stones.setColorAt(index, color.set("#ae9672").multiplyScalar(0.82 + random() * 0.25));
   });
   stones.castShadow = stones.receiveShadow = true;
+  return stones;
+}
 
+/** Com `ice`, o lago está congelado. */
+export function createWater(pond: Area, time: Time, ice?: THREE.Texture) {
   const [left, top, right, bottom] = pond;
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(right - left + 1, bottom - top + 1).rotateX(-Math.PI / 2),
-    new THREE.ShaderMaterial({ uniforms: { t: time }, vertexShader: WATER_VERTEX, fragmentShader: WATER_FRAGMENT }),
+    ice
+      ? new THREE.MeshBasicMaterial({ map: ice, color: "#d9e4f2" })
+      : new THREE.ShaderMaterial({ uniforms: { t: time }, vertexShader: WATER_VERTEX, fragmentShader: WATER_FRAGMENT }),
   );
   water.position.set((left + right) / 2, -0.2, (top + bottom) / 2);
-  return [stones, water];
+  return water;
 }
 
 export function createGrass(map: TownMap, time: Time, random: Random, density: number) {
@@ -70,7 +83,8 @@ export function createGrass(map: TownMap, time: Time, random: Random, density: n
       if (paved.has([clampTo(x, map.width), clampTo(z, map.height)].join())) continue;
       const outside = x < 0 || z < 0 || x >= map.width || z >= map.height;
       const amount = outside ? density / 2 : density;
-      for (let i = 0; i < amount; i++) spots.push([x - 0.5 + random(), z - 0.5 + random()]);
+      // Com menos de um tufo por casa, só algumas têm um.
+      for (let i = 0; i < Math.floor(amount) || (i < amount && random() < amount % 1); i++) spots.push([x - 0.5 + random(), z - 0.5 + random()]);
     }
   }
   // Embaralha: assim dá para desenhar só uma parte sem deixar clareiras.
@@ -89,7 +103,7 @@ export function createGrass(map: TownMap, time: Time, random: Random, density: n
     spot.updateMatrix();
     grass.setMatrixAt(index, spot.matrix);
     const patch = 0.5 + 0.5 * Math.sin(x * 0.9 + Math.sin(z * 0.7) * 2);
-    color.setHSL(0.34 - patch * 0.05 + random() * 0.02, 0.46, 0.34 + random() * 0.025 + patch * 0.03);
+    color.setHSL(0.24 - patch * 0.03 + random() * 0.02, 0.4, 0.175 + random() * 0.028 + patch * 0.025);
     grass.setColorAt(index, color);
   });
   grass.receiveShadow = true;
@@ -107,7 +121,7 @@ function createTuft() {
     const radius = 0.02 + (i % 3) * 0.035;
     const height = 0.13 + (i % 4) * 0.028;
     const [x, z] = [Math.cos(angle) * radius * 1.6, Math.sin(angle) * radius * 1.6];
-    const [sideX, sideZ] = [Math.cos(angle + 1.2) * 0.017, Math.sin(angle + 1.2) * 0.017];
+    const [sideX, sideZ] = [Math.cos(angle + 1.2) * 0.011, Math.sin(angle + 1.2) * 0.011];
     positions.push(x - sideX, 0, z - sideZ, x + sideX, 0, z + sideZ);
     positions.push(x + Math.cos(angle) * 0.055, height, z + Math.sin(angle) * 0.055);
     colors.push(0.55, 0.66, 0.5, 0.55, 0.66, 0.5, 1.05, 1.04, 0.85);
@@ -147,5 +161,8 @@ const WATER_FRAGMENT = `varying vec2 p; uniform float t;
   float cell(vec2 q){ vec2 i=floor(q),f=fract(q); float a=9.,b=9.;
     for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),o=.5+.42*sin(t*.9+6.28*h(i+g)); float d=length(g+o-f); if(d<a){b=a;a=d;}else b=min(b,d);}
     return b-a; }
-  void main(){ vec2 q=p*1.5+.12*sin(p.yx*3.+t*.6); float l=1.-smoothstep(.02,.13,cell(q)); float m=1.-smoothstep(.0,.3,cell(q*.55+3.));
-    vec3 c=mix(vec3(.012,.17,.17),vec3(.03,.36,.33),m*.6+.2); c+=l*vec3(.45,.75,.62); gl_FragColor=vec4(c,1.); }`;
+  void main(){ vec2 q=p*vec2(2.75,4.65)+.21*sin(p.yx*4.+t*.6); float l=1.-smoothstep(.02,.13,cell(q)); float m=1.-smoothstep(.0,.3,cell(q*.55+3.));
+    vec3 c=mix(vec3(.014,.054,.051),vec3(.06,.23,.21),m*.58+.12); c+=l*vec3(.058,.072,.067); gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;

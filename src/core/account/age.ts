@@ -1,4 +1,5 @@
-export const MINIMUM_AGE = 16;
+/** Maior de idade, até um advogado dizer se o ECA Digital permite contas de quem tem menos. */
+export const MINIMUM_AGE = 18;
 
 /**
  * Diz se a pessoa já tem idade para criar conta. Só pedimos mês e ano, então quem faz

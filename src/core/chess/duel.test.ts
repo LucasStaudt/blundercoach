@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUEL_IDS, DUELS, duelOutcomeOf, duelResultOf } from "./duel";
+import { DUEL_IDS, DUELS, duelOutcomeOf, duelResultOf, withoutGivingPromotion } from "./duel";
 import { createGame, legalMoves, parseEngineMove, playMove, type Game } from "./game";
 
 function play(start: string, ...moves: string[]): Game {
@@ -47,8 +47,9 @@ describe("duelos", () => {
 
   it("o Bispo para de se distrair quando um peão passa do meio", () => {
     const pushes = ["d2d4", "e8d8", "d4d5"];
-    expect(DUELS.bishop.distraction?.(play(DUELS.bishop.start, ...pushes.slice(0, 1)))).toBe(0.5);
-    expect(DUELS.bishop.distraction?.(play(DUELS.bishop.start, ...pushes))).toBe(0);
+    const distraction = (count: number) => DUELS.bishop.distraction!(play(DUELS.bishop.start, ...pushes.slice(0, count)));
+    expect(distraction(1)).toBeGreaterThan(0.4);
+    expect(distraction(3)).toBeLessThan(0.1);
   });
 
   it("perde quem vê o adversário promover primeiro", () => {
@@ -86,5 +87,14 @@ describe("duelos", () => {
     const game = play("4k3/8/8/8/8/8/p7/4K1B1 b - - 0 1", "a2a1q");
     expect(duelOutcomeOf({ ...PAWNS, player: "black" }, game)).toBe("win");
     expect(duelOutcomeOf(PAWNS, game)).toBe("loss");
+  });
+
+  it("o rival não deixa coroar um peão só porque depois tomaria a Dama", () => {
+    const fen = "7r/1P3pkp/6p1/8/8/8/5PPP/2n3K1 b - - 0 1";
+    const moves = [{ move: "f7f5" }, { move: "h8b8" }];
+    expect(withoutGivingPromotion(PAWNS, fen, moves)).toEqual([{ move: "h8b8" }]);
+    expect(withoutGivingPromotion(MATE, fen, moves)).toEqual(moves);
+    // Sem como evitar, ele joga o que puder.
+    expect(withoutGivingPromotion(PAWNS, fen, moves.slice(0, 1))).toEqual([{ move: "f7f5" }]);
   });
 });

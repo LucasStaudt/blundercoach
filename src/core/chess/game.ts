@@ -9,7 +9,7 @@ export interface MoveInput {
   promotion?: Promotion;
 }
 
-export interface PlayedMove extends MoveInput {
+interface PlayedMove extends MoveInput {
   /** Notação padrão em inglês, como "Nf3". */
   notation: string;
 }
@@ -62,7 +62,7 @@ export function playMove(game: Game, input: MoveInput): Game | null {
   if (!legal) return null;
   const { san } = chess.move(legal.san);
   return {
-    start: game.start,
+    ...game,
     moves: [...game.moves, { ...input, notation: san }],
     fen: chess.fen(),
   };
@@ -93,7 +93,10 @@ export function positionsOf(game: Game): string[] {
   const chess = new Chess(game.start);
   return [
     chess.fen(),
-    ...game.moves.map(({ from, to, promotion }) => chess.move({ from, to, promotion }).after),
+    ...game.moves.map(({ from, to, promotion }) => {
+      chess.move({ from, to, promotion });
+      return chess.fen();
+    }),
   ];
 }
 
@@ -128,4 +131,9 @@ export function outcomeOf(game: Game, player: Color): Outcome | null {
 export function parseEngineMove(uci: string): MoveInput {
   const promotion = uci[4] as Promotion | undefined;
   return { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(promotion && { promotion }) };
+}
+
+/** O contrário de `parseEngineMove`. */
+export function engineMoveOf({ from, to, promotion = "" }: { from: string; to: string; promotion?: string }) {
+  return from + to + promotion;
 }

@@ -1,0 +1,13 @@
+/* A linha se desenha do começo ao fim da viagem. */
+@media (prefers-reduced-motion: no-preference) {
+  .route {
+    stroke-dasharray: 1;
+    animation: travel 1.6s 0.3s ease-in-out both;
+  }
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

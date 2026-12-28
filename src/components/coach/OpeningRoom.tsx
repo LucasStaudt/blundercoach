@@ -7,11 +7,15 @@ import { readProgress, updateProgress, useProgress } from "@/components/play/use
 import { Panel } from "@/components/ui/Panel";
 import { createGame, playNotation, type Game } from "@/core/chess/game";
 import { Stockfish } from "@/core/engine/stockfish";
-import { unpackBook, type Book } from "@/core/openings/book";
+import type { Book } from "@/core/openings/book";
+import { ownMoves } from "@/core/openings/own";
 import { belongsTo, COURSES, nextQuestion, recordOpening, type Course } from "@/core/openings/training";
 import { CoachChoice } from "./CoachChoice";
+import { loadBook } from "./openingBook";
 import { OpeningQuestion } from "./OpeningQuestion";
+import { readOwnGames, useOwnGames } from "./ownGames";
 import { useCoach } from "./useCoach";
+import { YourOpenings } from "./YourOpenings";
 
 const ROUND = 8;
 const DEPTH = 12;
@@ -26,25 +30,11 @@ interface Round {
   current: { game: Game; review: boolean } | null;
 }
 
-let loading: Promise<Book> | null = null;
-
-/** A base é grande, então só chega quando alguém começa a treinar. */
-function loadBook() {
-  loading ??= fetch("/openings.json")
-    .then((response) => {
-      if (!response.ok) throw new Error("A base de aberturas não chegou.");
-      return response.json();
-    })
-    .then(unpackBook)
-    .catch((error) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
-}
-
 function draw(book: Book, course: Course, startedAt: number): Round["current"] {
-  const question = nextQuestion(book, readProgress().openings, course, startedAt);
+  const games = readOwnGames();
+  const question = nextQuestion(book, readProgress().openings, course, startedAt, (path) =>
+    ownMoves(book, games, path, course.side),
+  );
   const game = question?.path.reduce<Game | null>((played, move) => played && playNotation(played, move), createGame());
   return question && game ? { game, review: question.review } : null;
 }
@@ -59,6 +49,7 @@ export function OpeningRoom() {
   const coach = useCoach();
   const progress = useProgress();
   const [round, setRound] = useState<Round | null>(null);
+  const games = useOwnGames();
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   const engine = useRef<Stockfish | null>(null);
   useEffect(
@@ -120,6 +111,7 @@ export function OpeningRoom() {
         side={round.course.side}
         game={round.current.game}
         review={round.current.review}
+        games={games}
         title={`Position ${round.asked + 1} of ${ROUND}`}
         study={study}
         onDone={finish}
@@ -160,7 +152,8 @@ export function OpeningRoom() {
         ) : (
           <>
             <p className="mt-1">“{coach.openingsGreeting}”</p>
-            <h2 className="mt-4 font-bold">What do you want to practice?</h2>
+            <YourOpenings games={games} busy={status === "loading"} onPractice={(course) => void start(course)} />
+            <h2 className="mt-5 font-display text-xl">What do you want to practice?</h2>
             <div className="mt-2 grid gap-4 sm:grid-cols-2">
               {(["white", "black"] as const).map((side) => (
                 <section key={side} aria-label={`With ${side}`}>

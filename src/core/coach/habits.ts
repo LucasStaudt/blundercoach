@@ -1,10 +1,11 @@
 import type { Color, Game } from "../chess/game";
-import { startRating, updateRating, type Rating } from "../progress/glicko";
+import { parseRating, startRating, updateRating, type Rating } from "../progress/glicko";
+import { isCount, isId, isRating, isTime } from "../progress/limits";
 import type { Mistake } from "./analysis";
 import { FACT_KINDS, type FactKind } from "./facts";
 
 /** Um erro que o treinador achou, sem a posição: só o que serve para contar. */
-export interface MistakeRecord {
+interface MistakeRecord {
   ply: number;
   kind: FactKind;
   /** Se a pessoa acertou na primeira tentativa. Null enquanto não tentou. */
@@ -22,7 +23,14 @@ export interface CoachedGame {
 export interface CoachProgress {
   /** Fica vazio até a primeira tentativa que vale rating. */
   rating: Rating | null;
+  /** O rating depois de cada tentativa que valeu. */
+  history: readonly RatingPoint[];
   games: readonly CoachedGame[];
+}
+
+export interface RatingPoint {
+  at: number;
+  rating: number;
 }
 
 export interface Habit {
@@ -31,9 +39,13 @@ export interface Habit {
   games: number;
 }
 
-export const EMPTY_COACH: CoachProgress = { rating: null, games: [] };
+export const EMPTY_COACH: CoachProgress = { rating: null, history: [], games: [] };
 
 const MAX_GAMES = 100;
+const MAX_HISTORY = 300;
+/** O treinador guarda no máximo três por partida. A folga é para versões futuras. */
+const MAX_MISTAKES = 10;
+const MAX_PLY = 2000;
 /** Os hábitos olham só as partidas mais novas, para mostrar quem melhorou. */
 const WINDOW = 20;
 /** Com menos partidas do que isso, repetir ainda pode ser acaso. */
@@ -52,6 +64,10 @@ export function gameId(game: Game, player: Color) {
 
 export function trimCoached(games: readonly CoachedGame[]) {
   return [...games].sort((a, b) => a.at - b.at).slice(-MAX_GAMES);
+}
+
+export function trimHistory(history: readonly RatingPoint[]) {
+  return [...history].sort((a, b) => a.at - b.at).slice(-MAX_HISTORY);
 }
 
 /** Fica com a análise mais nova e não esquece o que a pessoa já respondeu. */
@@ -89,14 +105,17 @@ export function recordAnswer(
   mistake: Mistake,
   solved: boolean,
   start: number | null,
+  at: number,
   helped = false,
 ): CoachProgress {
   const record = coach.games.find((game) => game.id === id)?.mistakes.find(({ ply }) => ply === mistake.ply);
   if (!record || record.solved !== null) return coach;
   const rating = coach.rating ?? (start === null ? null : startRating(start));
   const exercise = { value: mistake.difficulty, deviation: EXERCISE_DEVIATION };
+  const after = helped || !rating ? null : updateRating(rating, exercise, solved ? "win" : "loss");
   return {
-    rating: helped ? coach.rating : rating && updateRating(rating, exercise, solved ? "win" : "loss"),
+    rating: after ?? coach.rating,
+    history: after ? trimHistory([...coach.history, { at, rating: Math.round(after.value) }]) : coach.history,
     games: coach.games.map((game) =>
       game.id === id
         ? { ...game, mistakes: game.mistakes.map((one) => (one === record ? { ...one, solved } : one)) }
@@ -127,18 +146,23 @@ export function rankKinds(games: readonly (readonly FactKind[])[]): Habit[] {
 
 /** Lê o que foi salvo, sem dar nada como certo. */
 export function parseCoach(saved: unknown): CoachProgress {
-  const { rating, games } = (saved ?? {}) as Partial<CoachProgress>;
-  const valid = Number.isFinite(rating?.value) && Number.isFinite(rating?.deviation) && rating!.deviation > 0;
+  const { rating, history, games } = (saved ?? {}) as Partial<CoachProgress>;
   return {
-    rating: valid ? { value: rating!.value, deviation: rating!.deviation } : null,
+    rating: parseRating(rating),
+    history: trimHistory(
+      (Array.isArray(history) ? (history as RatingPoint[]) : [])
+        .filter((point) => isTime(point?.at) && isRating(point.rating))
+        .map(({ at, rating }) => ({ at, rating })),
+    ),
     games: trimCoached(
       (Array.isArray(games) ? (games as CoachedGame[]) : [])
-        .filter((game) => typeof game?.id === "string" && Number.isFinite(game.at) && Array.isArray(game.mistakes))
+        .filter((game) => isId(game?.id) && isTime(game.at) && Array.isArray(game.mistakes))
         .map(({ id, at, mistakes }) => ({
           id,
           at,
           mistakes: mistakes
-            .filter((mistake) => Number.isInteger(mistake?.ply) && FACT_KINDS.includes(mistake.kind))
+            .filter((mistake) => isCount(mistake?.ply, MAX_PLY) && FACT_KINDS.includes(mistake.kind))
+            .slice(0, MAX_MISTAKES)
             .map(({ ply, kind, solved }) => ({ ply, kind, solved: typeof solved === "boolean" ? solved : null })),
         })),
     ),

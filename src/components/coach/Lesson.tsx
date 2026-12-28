@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { PracticeMatch } from "./PracticeMatch";
 import { GameBoard } from "@/components/board/GameBoard";
 import { ActionButton } from "@/components/board/MatchPanel";
 import { GameShell } from "@/components/layout/GameShell";
 import { Panel } from "@/components/ui/Panel";
-import { createGame, legalMoves, parseEngineMove, playMove, type Color, type MoveInput } from "@/core/chess/game";
+import { createGame, engineMoveOf, outcomeOf, type Game, legalMoves, parseEngineMove, playMove, type Color, type MoveInput } from "@/core/chess/game";
 import type { Mistake } from "@/core/coach/analysis";
 import { ideaOfMove } from "@/core/coach/hints";
 import type { Coach } from "@/core/coach/voices";
@@ -21,15 +22,19 @@ interface LessonProps {
   isLast: boolean;
   /** Se a resposta desta posição ainda pode mexer no rating. */
   rated: boolean;
+  /** Começa direto na posição, sem contar o que deu errado: isso só aparece depois da resposta. */
+  challenge?: boolean;
+  practice?: boolean;
   /** `solved` só quando acertou de primeira e sem ajuda. */
-  onDone: (solved: boolean, helped: boolean) => void;
+  onDone: (solved: boolean, helped: boolean, corrected?: Game) => void;
 }
 
 type Step = "story" | "trying" | "solved" | "shown";
 
 /** Um erro: primeiro o que aconteceu, depois a pessoa tenta outro lance na mesma posição. */
-export function Lesson({ mistake, coach, player, title, source, isLast, rated, onDone }: LessonProps) {
-  const [step, setStep] = useState<Step>("story");
+export function Lesson({ mistake, coach, player, title, source, isLast, rated, challenge = false, practice, onDone }: LessonProps) {
+  const [step, setStep] = useState<Step>(challenge ? "trying" : "story");
+  const [continuing, setContinuing] = useState(false);
   const [misses, setMisses] = useState(0);
   const [missed, setMissed] = useState("");
   const [hints, setHints] = useState(0);
@@ -45,7 +50,7 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, o
   const shown = step === "trying" ? before : (played ?? before);
 
   function attempt(move: MoveInput) {
-    if (mistake.good.includes(`${move.from}${move.to}${move.promotion ?? ""}`)) {
+    if (mistake.good.includes(engineMoveOf(move))) {
       setAnswer(move);
       setStep("solved");
     } else {
@@ -60,6 +65,7 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, o
     setStep("shown");
   }
 
+  if (continuing && played) return <PracticeMatch title="Play it out" start={played.fen} side={player} onBack={() => setContinuing(false)} />;
   const number = Math.floor(mistake.ply / 2) + 1;
   const best = answer && played?.moves[0].notation;
   return (
@@ -80,7 +86,7 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, o
           <p className="text-base text-ink-soft">{title}</p>
           {source && <p className="text-base break-words text-ink-soft">{source}</p>}
           <h1 className="font-display text-2xl">
-            Move {number}: {notation}
+            {challenge && step === "trying" ? "What would you play?" : `Move ${number}: ${notation}`}
           </h1>
           <div aria-live="polite" className="mt-3 border-2 border-ink bg-board-light p-3">
             <strong className="block">{coach.name}</strong>
@@ -92,7 +98,9 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, o
                     ? `It's this ${idea.piece}. Where should it go?`
                     : coach.hint(idea)
                   : misses === 0
-                    ? "Here's the position before your move. What would you play now?"
+                    ? challenge
+                      ? `You've been here before, at move ${number} of one of your games. Look for something better this time.`
+                      : "Here's the position before your move. What would you play now?"
                     : `${missed}? ${coach.wrong}`}
               </p>
             )}
@@ -121,13 +129,28 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, o
               }}
               onShow={reveal}
               helped={helped}
-              cost={rated ? "With help, this position won't change your coach rating." : ""}
+              cost={
+                rated
+                  ? "With help, this position won't change your coach rating."
+                  : challenge && !practice
+                    ? "With help, this position comes back tomorrow."
+                    : ""
+              }
             />
           )}
-          {step === "trying" && <ActionButton onClick={() => setStep("story")}>Read what happened</ActionButton>}
+          {(step === "solved" || step === "shown") && challenge && (
+            <details className="mt-3 border-2 border-ink px-3 py-2">
+              <summary className="font-bold">What happened with {notation}?</summary>
+              <p className="mt-1">{coach.explain(mistake.fact)}</p>
+            </details>
+          )}
+          {step === "trying" && !challenge && <ActionButton onClick={() => setStep("story")}>Read what happened</ActionButton>}
+          {answer && played && !outcomeOf(played,player) && (
+            <ActionButton onClick={() => setContinuing(true)}>Play from this position</ActionButton>
+          )}
           {(step === "solved" || step === "shown") && (
-            <ActionButton onClick={() => onDone(step === "solved" && misses === 0 && !helped, helped)} main>
-              {isLast ? "Finish" : "Next mistake"}
+            <ActionButton onClick={() => onDone(step === "solved" && misses === 0 && !helped, helped, played ?? undefined)} main>
+              {isLast ? "Finish" : challenge ? "Next position" : "Next mistake"}
             </ActionButton>
           )}
         </Panel>

@@ -3,49 +3,66 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { PlaceId } from "@/core/road/map";
 
-/** Os modelos feitos no Blender, comprimidos com gltfpack (meshopt) e gzip. Cada capítulo soma um arquivo. */
-const FILES = ["/town/models.bin", "/town/chapter-2.bin"];
+/** Os modelos feitos no Blender, comprimidos com gltfpack (meshopt) e gzip, e o capítulo em que passam a ser usados. */
+const FILES = [
+  { file: "/town/models.bin", from: 1 },
+  { file: "/town/chapter-2.bin", from: 2 },
+  { file: "/town/chapters-5-6.bin", from: 5 },
+];
 const HALL = "/town/hall.bin";
 
 export interface Models {
   /** O material de tudo o que veio do Blender. As cores estão nos vértices. */
   material: THREE.Material;
-  find: (name: string) => THREE.Object3D;
+  /** Uma cópia do modelo, que pode ir para a cena. As formas são as mesmas do arquivo aberto. */
+  copy: (name: string, material?: THREE.Material) => THREE.Object3D;
 }
 
 export async function loadModels(
   chapter: number,
   place: PlaceId,
-  onProgress: (megabytes: number) => void,
-  signal: AbortSignal,
+  material: THREE.Material,
+  count: (bytes: number) => void,
 ): Promise<Models> {
-  let bytes = 0;
-  const count = (length: number) => {
-    bytes += length;
-    onProgress(bytes / 1e6);
-  };
-  const scenes = await Promise.all([...FILES.slice(0, chapter), ...(place === "hall" ? [HALL] : [])].map((file) => loadScene(file, count, signal)));
-  const material = createMaterial();
-  for (const scene of scenes) {
-    scene.traverse((part) => {
-      if (!(part instanceof THREE.Mesh)) return;
-      part.material = material;
-      part.castShadow = part.receiveShadow = true;
-    });
+  const files = FILES.filter(({ from }) => place === "hall" && from <= chapter).map(({ file }) => file);
+  if (place === "hall") {
+    files.push(HALL);
+    if (chapter === 4) files.push("/town/finals.bin");
   }
+
+  const scenes = await Promise.all(files.map((file) => openScene(file, count)));
   return {
     material,
-    find(name) {
-      const model = scenes.map((scene) => scene.getObjectByName(name)).find(Boolean);
+    copy(name, paint = material) {
+      const model = scenes.map((scene) => scene.getObjectByName(name)).find(Boolean)?.clone();
       if (!model) throw new Error(`Os arquivos da cidade não têm o modelo ${name}.`);
+      model.traverse((part) => {
+        if (!(part instanceof THREE.Mesh)) return;
+        part.material = paint;
+        part.castShadow = part.receiveShadow = true;
+      });
       return model;
     },
   };
 }
 
-/** Baixa e abre um arquivo de modelos. */
-export async function loadScene(file: string, count: (bytes: number) => void, signal?: AbortSignal) {
-  const response = await fetch(file, { signal });
+/** O que já foi aberto, para não esperar de novo ao voltar de um duelo. Estas cenas só servem para copiar. */
+const opened = new Map<string, Promise<THREE.Object3D>>();
+
+/** Baixa e abre um arquivo de modelos, uma vez só por visita. */
+export function openScene(file: string, count: (bytes: number) => void) {
+  let scene = opened.get(file);
+  if (!scene) {
+    scene = loadScene(file, count);
+    opened.set(file, scene);
+    // Uma queda de conexão não pode impedir a próxima tentativa.
+    scene.catch(() => opened.delete(file));
+  }
+  return scene;
+}
+
+async function loadScene(file: string, count: (bytes: number) => void) {
+  const response = await fetch(file);
   if (!response.ok || !response.body) throw new Error(`${file}: ${response.status}`);
   const counter = new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
@@ -60,16 +77,23 @@ export async function loadScene(file: string, count: (bytes: number) => void, si
   return scene;
 }
 
-/** As cores estão nos vértices. `color` tinge o que saiu branco do Blender. */
-export function createMaterial(color: THREE.ColorRepresentation = "#ffffff") {
-  const material = new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
+const SNOW_COVER = `#include <color_fragment>
+      float open = dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, 1.), smoothstep(.3, .62, open) * SNOW);`;
+
+/** As cores estão nos vértices. Com `snow`, de 0 a 1, o que olha para cima fica branco. */
+export function createMaterial({ snow = 0 } = {}) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
   // Contraluz suave nas bordas, para as formas saltarem do fundo.
   material.onBeforeCompile = (shader) => {
+    if (snow) shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", SNOW_COVER.replace("SNOW", snow.toFixed(2)));
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
       totalEmissiveRadiance += (diffuseColor.rgb * .7 + .06) * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * .5;`,
     );
   };
+  // Sem isto, o three.js usaria o mesmo programa para todos.
+  material.customProgramCacheKey = () => `snow ${snow}`;
   return material;
 }

@@ -3,13 +3,30 @@
 import Link from "next/link";
 import { Panel } from "@/components/ui/Panel";
 import { LEVELS } from "@/core/engine/levels";
+import type { RatedGame } from "@/core/progress/progress";
 import { describeGame } from "./gameText";
 import { Marks } from "./Marks";
 import { PlayerRating } from "./PlayerRating";
 import { RatingChart } from "./RatingChart";
 import { useProgress } from "./useProgress";
 
-const RECENT = 10;
+const RECENT = 5;
+
+export function LatestGames({ games }: { games: readonly RatedGame[] }) {
+  return (
+    <ol className="mt-2 border-2 border-ink">
+      {games
+        .slice(-RECENT)
+        .reverse()
+        .map((game) => (
+          <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-board-light">
+            <span className="first-letter:uppercase">{describeGame(game)}</span>
+            <span>{game.rating}</span>
+          </li>
+        ))}
+    </ol>
+  );
+}
 
 /** Como a pessoa vem evoluindo no Play: rating, partidas e marcas. */
 export function PlayProgress() {
@@ -18,12 +35,12 @@ export function PlayProgress() {
   const { games, marks } = progress;
   const total = Object.values(marks).reduce((sum, count) => sum + count, 0);
   return (
-    <Panel className="p-5">
+    <Panel id="play" className="p-5">
       <h2 className="font-display text-2xl">Play</h2>
       {progress.rating && <PlayerRating progress={progress} />}
       {games.length > 1 && (
         <div className="mt-4">
-          <RatingChart games={games} />
+          <RatingChart points={games.map((game) => ({ rating: game.rating, note: describeGame(game) }))} unit="game" />
         </div>
       )}
       {games.length === 0 ? (
@@ -36,17 +53,7 @@ export function PlayProgress() {
       ) : (
         <>
           <h3 className="mt-5 font-bold">Latest games</h3>
-          <ol className="mt-2 border-2 border-ink">
-            {games
-              .slice(-RECENT)
-              .reverse()
-              .map((game) => (
-                <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-board-light">
-                  <span className="first-letter:uppercase">{describeGame(game)}</span>
-                  <span>{game.rating}</span>
-                </li>
-              ))}
-          </ol>
+          <LatestGames games={games} />
         </>
       )}
       <h3 className="mt-5 font-bold">

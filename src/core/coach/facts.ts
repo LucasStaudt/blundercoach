@@ -12,7 +12,7 @@ export type Fact =
   | { kind: "fork"; piece: PieceName; square: string; targets: readonly [PieceName, PieceName] }
   | { kind: "lost-material"; reply: string }
   | { kind: "missed-material"; piece: PieceName }
-  | { kind: "worse-position"; reply: string };
+  | { kind: "worse-position"; reply: string; recapture?: string };
 
 export type FactKind = Fact["kind"];
 
@@ -54,7 +54,7 @@ export function describeMistake({ fen, played, before, after, bestLine, replyLin
   if (before > MATE) return { kind: "missed-mate", moves: 100_000 - before };
   const position = new Chess(fen);
   const mistake = play(position, played);
-  const [reply] = walk(position.fen(), replyLine);
+  const [reply, backMove] = walk(position.fen(), replyLine);
   if (!reply) return { kind: "worse-position", reply: "" };
   if (after < -MATE) return { kind: "allowed-mate", moves: Math.max(100_000 + after, 1), reply: reply.san };
 
@@ -83,6 +83,10 @@ export function describeMistake({ fen, played, before, after, bestLine, replyLin
   if (best?.captured && best.captured !== "p" && won >= 2 && won > paid) {
     return { kind: "missed-material", piece: NAMES[best.captured] };
   }
+  if (!mistake.captured && reply.captured && backMove?.captured && backMove.to === reply.to &&
+      VALUES[reply.captured] === VALUES[backMove.captured] && !reply.promotion && !backMove.promotion) {
+    return { kind: "worse-position", reply: reply.san, recapture: backMove.san };
+  }
   return { kind: "worse-position", reply: reply.san };
 }
 
@@ -105,6 +109,8 @@ function balanceChange(fen: string, line: readonly string[], side: "w" | "b") {
     balance += move.color === side ? gain : -gain;
     const next = moves[index + 1];
     if (next && !next.captured && !next.san.includes("+")) settled = balance;
+    // Linha curta: só contar a captura isolada se não existir recaptura legal.
+    if (moves.length === 1 && move.captured && !canRecapture(fen, line[0])) settled = balance;
   });
   return settled;
 }

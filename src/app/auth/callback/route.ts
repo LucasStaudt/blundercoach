@@ -6,5 +6,8 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const supabase = await serverSupabase();
   const failed = !code || !supabase || (await supabase.auth.exchangeCodeForSession(code)).error;
-  return NextResponse.redirect(new URL(failed ? "/profile?signin=failed" : "/profile", request.url));
+  const response = NextResponse.redirect(new URL(failed ? "/profile?signin=failed" : "/profile", request.url));
+  // A resposta leva a sessão nos cookies, então nenhum servidor no caminho pode guardar uma cópia.
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }

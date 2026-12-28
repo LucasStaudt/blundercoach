@@ -24,7 +24,7 @@ import {
   type Outcome,
 } from "@/core/chess/game";
 import { playPremove, premoveOptions } from "@/core/chess/premove";
-import { chooseMove, depthOf, type Sight } from "@/core/engine/sight";
+import { chooseMove, depthOf, type Candidate, type Sight } from "@/core/engine/sight";
 import { Stockfish } from "@/core/engine/stockfish";
 
 /** Pausa mínima, para dar tempo de ver o próprio lance antes da resposta. */
@@ -52,18 +52,21 @@ export interface MatchState {
 export interface MatchSettings {
   /** Quanto o adversário enxerga. */
   opponent: Sight;
+  repertoire?: (game: Game) => string | undefined;
   /** Posição inicial, quando não é a do xadrez normal. */
   start?: string;
   /** Diz se a partida acabou e como, do lado de quem joga. */
   judge: (game: Game, player: Color) => Outcome | null;
   /** Chance de o adversário jogar um lance qualquer nesta posição. */
   distraction?: (game: Game, player: Color) => number;
+  /** Tira da conta os lances que a regra deste modo torna ruins. O motor só conhece o xadrez normal. */
+  sift?: (fen: string, candidates: readonly Candidate[]) => readonly Candidate[];
   /** Chamado uma vez no fim de cada partida, também quando a pessoa desiste. */
   onEnd?: (game: Game, player: Color, outcome: Outcome) => void;
 }
 
 /** Uma partida contra o computador, da escolha ao resultado. Cada modo traz as suas regras. */
-export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSettings) {
+export function useMatch({ opponent, repertoire, start, judge, distraction, sift, onEnd }: MatchSettings) {
   const [phase, setPhase] = useState<MatchPhase>("setup");
   const [player, setPlayer] = useState<Color>("white");
   const [game, setGame] = useState<Game>(() => createGame(start));
@@ -87,9 +90,10 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
       engine.current ??= Stockfish.start();
       const candidates = await engine.current.candidates(current.fen, depthOf(opponent));
       const distracted = Math.random() < (distraction?.(current, side) ?? 0);
-      const move = distracted
+      const remembered = repertoire?.(current);
+      const move = remembered && candidates.some(c => c.move === remembered) ? remembered : distracted
         ? candidates[Math.floor(Math.random() * candidates.length)].move
-        : chooseMove(current.fen, candidates, opponent, current.moves.at(-1)?.to);
+        : chooseMove(current.fen, sift?.(current.fen, candidates) ?? candidates, opponent, current.moves.at(-1)?.to);
       await pause;
       if (id !== match.current) return;
       const next = playMove(current, parseEngineMove(move));
@@ -126,7 +130,7 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
     open({ player: side, game: fresh, helped: false, clock: control ? createClock(control) : null });
   }
 
-  /** Abre uma partida nova ou uma que tinha ficado pela metade. */
+  /** Abre uma partida nova ou uma que tinha ficado pela metade. Se a vez é do adversário, `wakeUp` pede o lance. */
   function open(state: MatchState) {
     match.current++;
     setPremove(null);
@@ -143,7 +147,6 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
     engine.current.newGame().catch(() => {});
     // No celular o botão de começar fica abaixo do tabuleiro.
     window.scrollTo({ top: 0 });
-    if (turnOf(state.game) !== state.player) void reply(state.game, state.player);
   }
 
   const firstTurn = turnOf({ ...game, fen: createGame(start).fen }) === player ? 0 : 1;
@@ -208,6 +211,7 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
     return () => clearTimeout(timer);
   }, [premoveDue]);
 
+  // O adversário começa a pensar só depois que a partida nova chegou à tela, já com o nível dela.
   // O Next guarda a página ao navegar: sair para o Stockfish, e voltar pede a resposta que faltou.
   const wakeUp = useEffectEvent(() => {
     if (playing && turnOf(game) !== player && !engineFailed) void reply(game, player);
@@ -223,7 +227,7 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
   useEffect(() => {
     const timer = setTimeout(wakeUp, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [round]);
 
   const flag = useEffectEvent(() => {
     leave("flagged");
@@ -261,6 +265,15 @@ export function useMatch({ opponent, start, judge, distraction, onEnd }: MatchSe
     hint: playing ? hint : null,
     clock: clock && !playing ? { ...clock, running: null } : clock,
     begin,
+    beginWithMove(side: Color, position: Game, move: MoveInput) {
+      if (phase !== "setup" || turnOf(position) !== side) return;
+      const next = playMove(position, move);
+      if (!next) return;
+      // Opening a round schedules exactly one reply through wakeUp.
+      open({ player: side, game: next, helped: false, clock: null });
+      const result = judge(next, side);
+      if (result) onEnd?.(next, side, result);
+    },
     resume: open,
     canTakeBack: playing && earlier >= firstTurn,
     takeBack,

@@ -3,63 +3,127 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import anderssen from "@/assets/people/anderssen.webp";
 import bishop from "@/assets/people/bishop.webp";
 import champion from "@/assets/people/champion.webp";
+import decimal from "@/assets/people/decimal.webp";
+import fortuna from "@/assets/people/fortuna.webp";
+import inspector from "@/assets/people/inspector.webp";
 import kid from "@/assets/people/kid.webp";
 import master from "@/assets/people/master.webp";
+import morphy from "@/assets/people/morphy.webp";
+import overlord from "@/assets/people/overlord.webp";
+import penny from "@/assets/people/penny.webp";
+import philidor from "@/assets/people/philidor.webp";
+import presto from "@/assets/people/presto.webp";
+import scout from "@/assets/people/scout.webp";
 import speed from "@/assets/people/speed.webp";
+import sylvie from "@/assets/people/sylvie.webp";
 import theory from "@/assets/people/theory.webp";
+import vance from "@/assets/people/vance.webp";
 import { GameShell } from "@/components/layout/GameShell";
-import { useProgress } from "@/components/play/useProgress";
-import { readPlace } from "@/components/town/place";
+import { markPlayed, useProgress } from "@/components/play/useProgress";
+import { PlayerFlag } from "@/components/town/PlayerFlag";
+import { CLUB_EXIT } from "@/core/road/map";
+import { readPlace, savePlace } from "@/components/town/place";
+import { ClimbResult } from "@/components/road/ClimbResult";
+import { TitleCard } from "@/components/road/TitleCard";
+import { FINALS } from "@/core/road/titleMatches";
+import { Versus } from "@/components/road/Versus";
 import { updateRoad } from "@/components/town/updateRoad";
 import { Panel } from "@/components/ui/Panel";
 import { StickyAction } from "@/components/ui/StickyAction";
-import { DUEL_IDS, DUELS, duelOutcomeOf, duelResultOf, type DuelId, type DuelLoss } from "@/core/chess/duel";
-import type { Game } from "@/core/chess/game";
-import { personNamed } from "@/core/road/people";
-import { canPlay, winDuel } from "@/core/road/road";
-import { STORY, TOURNAMENT, type DuelStory } from "@/core/road/story";
-import { roundOf, ROUNDS } from "@/core/road/tournament";
+import { DUEL_IDS, DUELS, duelOutcomeOf, duelResultOf, SURVIVE_MOVES, withoutGivingPromotion, type DuelId, type DuelLoss } from "@/core/chess/duel";
+import { legalMoves, turnOf, type Game, type MoveInput } from "@/core/chess/game";
+import { personIn } from "@/core/road/people";
+import { climbOf, standingOf, type Climb } from "@/core/road/rankings";
+import { returnLine } from "@/core/road/encounters";
+import { roadOpponent } from "@/core/road/difficulty";
+import { LABEL, cleared, difficultyOf, type Difficulty, canPlay, chapterOf, chapterOfDuel, ratingOf, winDuel } from "@/core/road/road";
+import { STORY, type DuelStory } from "@/core/road/story";
+import { roundOf } from "@/core/road/tournament";
 import { AskBox } from "./AskBox";
 import { GameBoard } from "./GameBoard";
 import { ActionButton, MatchPanel, MatchStrip, TurnStatus } from "./MatchPanel";
 import { PieceIcon } from "./PieceIcon";
+import { POSITIONS } from "@/core/road/positions";
 import { readDuel, saveDuel } from "./savedDuel";
 import { useMatch } from "./useMatch";
 
-const PORTRAITS: Record<DuelId, StaticImageData> = { kid, bishop, master, speed, theory, champion };
+const PORTRAITS: Record<DuelId, StaticImageData> = {
+  kid, bishop, master,
+  speed, theory, champion,
+  presto, penny, vance,
+  decimal, fortuna, sylvie,
+  philidor, anderssen, morphy,
+  scout, inspector, overlord,
+  simul: sylvie,
+};
 
-/** A cada derrota o rival se distrai um pouco mais, até este limite. */
-const MERCY = { step: 0.1, limit: 0.4 };
 /** Depois de quantas derrotas ele avisa que vai pegar leve. */
 const MERCY_NOTICE = 2;
 
 /** Um duelo do Road To GM, do convite ao resultado. */
 export function DuelGame({ id }: { id: DuelId }) {
-  const duel = DUELS[id];
-  const story = STORY[id];
+  const road = useProgress()?.road;
+  if (!road) return null;
+  const mode = difficultyOf(road);
+  return <DuelStages key={id+mode} id={id} mode={mode}/>;
+}
+
+function DuelStages({id,mode}: {id:DuelId; mode:Difficulty}) {
+  const [final,setFinal] = useState(() => !!readDuel(id,mode).final);
+  const [advanced, setAdvanced] = useState(() => readDuel(id,mode).advanced ?? !POSITIONS[id]?.optional);
+  return <CampaignDuel key={String(final)+String(advanced)} advanced={advanced} switchBoard={()=>setAdvanced(!advanced)} id={id} mode={mode} final={final} qualify={()=>setFinal(true)}/>;
+}
+
+function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:boolean; switchBoard:()=>void; id:DuelId; mode:Difficulty; final:boolean; qualify:()=>void}) {
+  const test = FINALS[id];
+  const exam = final ? test : undefined;
+  const option = !exam ? POSITIONS[id] : undefined;
+  const position = advanced ? option : undefined;
+  const duel = exam ? {...DUELS[id], ...exam} : position ? {...DUELS[id],start:position.fen} : DUELS[id];
+  const story = exam ? {...STORY[id], title:exam.letters+" final · "+exam.name,
+    challenge:exam.say,
+    rules:[exam.rule,"A loss or draw only restarts this final."], tips:{}, rematch:undefined} : STORY[id];
   const road = useProgress()?.road;
   const [losses, setLosses] = useState(0);
   const [unfinished, setUnfinished] = useState<Game | null>(null);
   const [prize, setPrize] = useState(false);
+  const [climb, setClimb] = useState<Climb | null>(null);
+  const [honored, setHonored] = useState(false);
   const [inHall, setInHall] = useState(false);
   const [resigning, setResigning] = useState(false);
-  const mercy = Math.min(losses * MERCY.step, MERCY.limit);
+  // Uma revanche, ou a simultânea, pode vir bem depois do capítulo do duelo.
+  const chapter = road && (road.won.includes(id) || id === "simul") ? chapterOf(road) : chapterOfDuel(id);
+  const { opponent, distraction } = roadOpponent(id,mode,losses);
 
   const match = useMatch({
-    opponent: duel.opponent,
+    opponent,
     start: duel.start,
     judge: (game) => duelOutcomeOf(duel, game),
-    distraction: (game) => (duel.distraction?.(game) ?? 0) + mercy,
+    distraction,
+    sift: (fen, candidates) => withoutGivingPromotion(duel, fen, candidates),
     onEnd(_game, _player, outcome) {
       const now = outcome === "win" ? 0 : losses + 1;
       setLosses(now);
       setUnfinished(null);
-      saveDuel(id, { losses: now, game: null });
-      if (outcome !== "win") return;
+      if (test && !final && outcome==="win" && road && !road.won.includes(id)) {
+        saveDuel(id,{losses:0,game:null,final:true},mode);
+        qualify();
+        return;
+      }
+      saveDuel(id, { advanced, losses: now, game: null, final:final && outcome!=="win" },mode);
+      if (outcome !== "win") return markPlayed();
+      const round = roundOf(id);
+      if (road?.hero && !road.won.includes(id) && round && round.round === round.tournament.duels.length) {
+        savePlace({ place: "town", cell: CLUB_EXIT }, mode);
+        setInHall(false);
+      }
       setPrize(!road?.won.includes(id));
-      updateRoad((current) => winDuel(current, id));
+      setClimb(road ? climbOf(id, road, winDuel(road, id), chapter) : null);
+      setHonored(false);
+      updateRoad((current) => difficultyOf(current) === mode && canPlay(current,id) ? winDuel(current, id) : current);
     },
   });
   const { phase, game, playing, myTurn, round } = match;
@@ -72,20 +136,39 @@ export function DuelGame({ id }: { id: DuelId }) {
   const hydrated = road !== undefined;
   const [loaded, setLoaded] = useState(false);
   if (hydrated && !loaded) {
-    const saved = readDuel(id);
+    const saved = readDuel(id,mode);
     setLoaded(true);
-    setInHall(readPlace().place === "hall");
+    setInHall(readPlace(mode).place === "hall");
     setLosses(saved.losses);
     setUnfinished(saved.game);
   }
   useEffect(() => {
-    if (playing && game.moves.length > 0) saveDuel(id, { losses, game });
-  }, [playing, id, losses, game]);
+    if (playing) saveDuel(id, { losses, game, final, advanced },mode);
+  }, [playing, id, losses, game, mode, final, advanced]);
+  const preview = unfinished ?? game;
+  const ready = phase === "setup" && loaded && road && canPlay(road, id) && turnOf(preview) === duel.player;
+  const board = phase !== "setup" ? match.board : {
+    fen: preview.fen,
+    lastMove: preview.moves.at(-1),
+    moves: ready ? legalMoves(preview) : [],
+    onMove: (move: MoveInput) => {
+      if (ready) match.beginWithMove(duel.player, preview, move);
+    },
+  };
   const inTown = Boolean(road?.hero);
+  const event = roundOf(id);
+  const nextRound = prize && event && event.tournament.duels[event.round];
+  const wonCup = prize && event && event.round === event.tournament.duels.length;
   const back = !inTown
     ? { href: "/road-to-gm", label: "Back to Road To GM" }
-    : { href: "/road-to-gm/town", label: inHall ? "Back to the tournament" : "Back to the town" };
-  const tournamentRound = roundOf(id);
+    : { href: "/road-to-gm/town", label: wonCup ? "Step outside" : inHall ? "Back to the club" : "Back to the town" };
+
+  const rival = STORY[id].rival;
+  const versus = road?.hero && <Versus rival={rival} road={road} hero={road.hero} chapter={chapter} />;
+  // No celular, durante a partida, só cabe uma linha.
+  const rivalLine = [standingOf(rival, chapter)?.letters, personIn(rival, chapter).name, standingOf(rival, chapter)?.rating].filter(Boolean).join(" ");
+
+  const movesToGo = `Moves to go: ${Math.max(SURVIVE_MOVES - Math.ceil(game.moves.length / 2), 0)}`;
 
   function panel() {
     if (road && !canPlay(road, id)) return <Locked story={story} back={back} />;
@@ -95,13 +178,31 @@ export function DuelGame({ id }: { id: DuelId }) {
           <Link href={back.href} className="text-base font-bold underline">
             {back.label}
           </Link>
-          {tournamentRound > 0 && (
+          <p className="mt-2 text-base font-bold">{LABEL[mode]} · Story ratings are fictional</p>
+          {test && !road?.won.includes(id) && <div className="mt-3 border-2 border-ink bg-gold p-3">
+            <strong>{test.letters} · {final ? "Qualifier won · 2/2" : "Title qualifier · 1/2"}</strong>
+            <p>{final ? "Win this final to earn your campaign title." : "Win this duel to unlock a special title match. Both wins count as one tournament round."}</p>
+          </div>}
+          {id === "simul" && <div className="mt-2 border-2 border-ink bg-board-light p-2 text-base">
+            <strong>Optional exhibition</strong>
+            <p>Survive 15 moves for a signed pawn. You can skip this and still earn your crown.</p>
+            {road && !road.won.includes("bishop") && <Link className="mt-2 inline-block font-bold underline" href="/road-to-gm/duel/bishop">Continue the story with Bishop</Link>}
+          </div>}
+          {event && (
             <p className="mt-2 text-base text-ink-soft">
-              {TOURNAMENT.title}, round {tournamentRound} of {ROUNDS.length}
+              {event.tournament.title}, round {event.round} of {event.tournament.rounds.length}
             </p>
           )}
           <h1 className="mt-1 font-display text-3xl leading-tight">{story.title}</h1>
-          <Speech id={id}>{story.challenge}</Speech>
+          {option && <div className="mt-3 border-l-4 border-[#a07332] bg-[#fff2d4] px-3 py-2 text-base">
+            <strong>{position ? position.name : "Original position"}</strong>
+            {position && !unfinished && <p>White to move · Move {position.fen.split(" ")[5]}</p>}
+            {!unfinished && <button type="button" className="min-h-11 text-left font-bold underline" onClick={switchBoard}>
+              {position ? "Use original position" : "Jump ahead · "+option.name}
+            </button>}
+          </div>}
+          <Speech id={id}>{position?.hint || (!exam && !unfinished && losses > 0 && returnLine(id, "duel")) || (road?.won.includes(id) && story.rematch?.challenge) || story.challenge}</Speech>
+          {versus}
           <h2 className="mt-3 font-bold">How to win</h2>
           <ul className="mt-1 list-disc pl-6">
             {story.rules.map((rule) => (
@@ -117,6 +218,7 @@ export function DuelGame({ id }: { id: DuelId }) {
               .
             </p>
           )}
+          {ready && <p className="mt-3 text-base font-bold">Move a piece to {unfinished ? "continue" : "start"} the duel.</p>}
           <StickyAction>
             {unfinished && (
               <ActionButton
@@ -127,7 +229,7 @@ export function DuelGame({ id }: { id: DuelId }) {
               </ActionButton>
             )}
             <ActionButton onClick={start} main={!unfinished}>
-              {unfinished ? "Start over" : "Start the duel"}
+              {unfinished ? "Start over" : exam ? "Play the "+exam.letters+" final" : "Start the duel"}
             </ActionButton>
           </StickyAction>
         </Panel>
@@ -136,12 +238,16 @@ export function DuelGame({ id }: { id: DuelId }) {
     const result = duelResultOf(duel, game);
     return (
       <MatchPanel
+        training={!exam && id !== "simul"}
         match={match}
         title={story.title}
-        subtitle={story.rules[0]}
+        subtitle={LABEL[mode]+" · "+story.rules[0]}
         next={
           match.outcome === "win" ? (
-            <BackLink {...back} main />
+            nextRound ? <div>
+              <BackLink href={"/road-to-gm/duel/" + nextRound} label={"Next round · " + STORY[nextRound].title} main />
+              <BackLink {...back} />
+            </div> : <BackLink {...back} main />
           ) : (
             <ActionButton onClick={start} main>
               Try again
@@ -151,21 +257,47 @@ export function DuelGame({ id }: { id: DuelId }) {
         status={
           playing && result.kind === "playing" ? (
             <>
-              <TurnStatus myTurn={myTurn} />
+              {versus}
+              <div className="mt-3">
+                <TurnStatus myTurn={myTurn} />
+              </div>
+              {duel.goal === "survive" && <p className="mt-2 text-base">{movesToGo}</p>}
               {duel.goal === "promote" && <p className="mt-2 text-base">Pawns left: {result.pawnsLeft}</p>}
             </>
           ) : match.outcome === "win" ? (
-            <Victory id={id} story={story} prize={prize} />
+            <>
+              {prize && road && id === "overlord" && cleared(road,mode) &&
+                <Link href="/road-to-gm" className="mb-3 block border-4 border-ink bg-gold p-3 text-center">
+                  <PieceIcon piece="k" className="mx-auto size-12"/>
+                  <strong className="block font-display text-xl">Campaign cleared · {LABEL[mode]}</strong>
+                  <span className="underline">See your crowns</span>
+                </Link>}
+              <Victory id={id} story={story} prize={prize} climb={climb} />
+            </>
           ) : (
-            <Defeat
+            <>{exam && <p className="mb-2 bg-board-light p-3">{exam.hint} Your qualification is safe.</p>}<Defeat
               id={id}
               story={story}
               cause={phase === "resigned" ? "resigned" : (result.kind as DuelLoss)}
-              losses={losses}
-            />
+              losses={mode === "hard" ? 0 : losses}
+            /></>
           )
         }
       >
+        {playing && road?.hero && (
+          <p className="mt-4 flex justify-between gap-3 font-bold md:hidden">
+            <span>
+              <PlayerFlag country={road.hero.country}/>{road.hero.name} <span className="tabular-nums">{ratingOf(road)}</span>
+            </span>
+            {duel.goal === "survive" && <span>{movesToGo}</span>}
+          </p>
+        )}
+        {playing && mode === "easy" && !resigning && <>
+          <ActionButton onClick={match.askHint} disabled={!myTurn || match.hint?.status === "thinking" || match.hint?.status === "move"}>
+            {match.hint?.status === "piece" ? "Show the move" : match.hint?.status === "thinking" ? "Thinking…" : "Hint"}
+          </ActionButton>
+          <ActionButton onClick={match.takeBack} disabled={!match.canTakeBack}>Take back</ActionButton>
+        </>}
         {playing ? (
           resigning ? (
             <AskBox yes="Resign" onYes={match.resign} onNo={() => setResigning(false)}>
@@ -190,20 +322,25 @@ export function DuelGame({ id }: { id: DuelId }) {
   }
 
   return (
-    <GameShell
-      phone={phase === "setup" ? "panel-first" : "board-first"}
-      strip={
-        phase !== "setup" && (
-          <MatchStrip
-            match={match}
-            name={story.title}
-            result={match.outcome === "win" ? "You won!" : "Not this time"}
-          />
-        )
-      }
-      board={<GameBoard key={round} {...match.board} orientation={duel.player} />}
-      panel={panel()}
-    />
+    <>
+      {match.outcome === "win" && climb?.title && !honored && (
+        <TitleCard title={climb.title} hero={road?.hero?.name ?? "You"} onClose={() => setHonored(true)} />
+      )}
+      <GameShell
+        phone={phase === "setup" ? "panel-first" : "board-first"}
+        strip={
+          phase !== "setup" && (
+            <MatchStrip
+              match={match}
+              name={playing ? rivalLine : story.title}
+              result={match.outcome !== "win" ? "Not this time" : duel.goal === "survive" ? "Still here!" : "You won!"}
+            />
+          )
+        }
+        board={<GameBoard key={round} {...board} orientation={duel.player} />}
+        panel={panel()}
+      />
+    </>
   );
 }
 
@@ -213,7 +350,7 @@ function Speech({ id, children }: { id: DuelId; children: string }) {
     <div className="mt-3 flex items-end gap-3">
       <Image
         src={PORTRAITS[id]}
-        alt={personNamed(STORY[id].rival).name}
+        alt={personIn(STORY[id].rival, chapterOfDuel(id)).name}
         sizes="96px"
         className="w-16 shrink-0 md:w-20"
       />
@@ -222,17 +359,48 @@ function Speech({ id, children }: { id: DuelId; children: string }) {
   );
 }
 
-function Victory({ id, story, prize }: { id: DuelId; story: DuelStory; prize: boolean }) {
+interface VictoryProps {
+  id: DuelId;
+  story: DuelStory;
+  /** Só a primeira vitória dá o prêmio. */
+  prize: boolean;
+  climb: Climb | null;
+}
+
+function Victory({ id, story, prize, climb }: VictoryProps) {
   return (
-    <div className="border-2 border-ink bg-gold p-3">
-      <p className="font-display text-xl">You won!</p>
-      <Speech id={id}>{story.victory}</Speech>
+    <div className="flex flex-col border-2 border-ink bg-gold p-3">
+      <p className="font-display text-xl max-md:sr-only">{DUELS[id].goal === "survive" ? "You're still here!" : "You won!"}</p>
+      <Speech id={id}>{(!prize && story.rematch?.victory) || story.victory}</Speech>
+      {/* No celular o prêmio vem antes da fala, para aparecer sem rolar. */}
       {prize && (
-        <p className="mt-3 flex items-center gap-2 font-bold">
-          <PieceIcon piece={story.prize.piece} className="size-10 shrink-0" />
-          {story.prize.text}
-        </p>
+        <div className="mt-3 border-2 border-ink bg-paper p-2 leading-snug max-md:-order-1 max-md:mt-0">
+          {"piece" in story.prize ? (
+            <p className="flex items-center gap-2 font-bold">
+              <PieceIcon piece={story.prize.piece} className="size-10 shrink-0" />
+              {story.prize.text}
+            </p>
+          ) : (
+            <>
+              <p className="font-display text-lg">{story.prize.name}</p>
+              <p>{story.prize.text}</p>
+            </>
+          )}
+        </div>
       )}
+      {prize && id === "champion" && (
+        <aside className="mt-3 flex items-center rounded border-2 border-[#725022] bg-[#fff2cf] text-[#302013]">
+          <div className="flex-1 p-3">
+            <p className="text-xs font-bold uppercase tracking-widest">Regional champion</p>
+            <p className="font-display text-xl">World travel pass</p>
+            <p className="text-sm">Any country, any date. Unlimited return trips.</p>
+          </div>
+          <div aria-hidden="true" className="grid self-stretch place-items-center border-l-2 border-dashed border-[#957137] px-3">
+            <PieceIcon piece="n" className="size-9" />
+          </div>
+        </aside>
+      )}
+      {climb && <ClimbResult climb={climb} />}
     </div>
   );
 }

@@ -25,6 +25,7 @@
 
 # copiado de node_modules por scripts/copiar-bandeiras.mjs
 /public/flags/
+/public/licenses.txt
 
 # misc
 .DS_Store

@@ -33,8 +33,8 @@ describe("nível geral", () => {
 
   it("conta cada acerto uma vez no treinador, nas aberturas e no Road To GM", () => {
     const mistake = { ply: 4, kind: "loose-piece", solved: null } as const;
-    const read: Progress = { ...start, coach: { rating: null, games: [{ id: "a", at: 1, mistakes: [mistake] }] } };
-    const solved: Progress = { ...read, coach: { rating: null, games: [{ id: "a", at: 1, mistakes: [{ ...mistake, solved: true }] }] } };
+    const read: Progress = { ...start, coach: { rating: null, history: [], games: [{ id: "a", at: 1, mistakes: [mistake] }] } };
+    const solved: Progress = { ...read, coach: { rating: null, history: [], games: [{ id: "a", at: 1, mistakes: [{ ...mistake, solved: true }] }] } };
     expect(pointsBetween(read, solved)).toBe(POINTS.exercise);
     expect(pointsBetween(solved, solved)).toBe(0);
 

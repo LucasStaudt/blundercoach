@@ -1,0 +1,1245 @@
+{
+ "AF": [
+  {
+   "name": "CM Khaiber Farazi",
+   "rating": 2149
+  }
+ ],
+ "AL": [
+  {
+   "name": "FM Mateu Boci",
+   "rating": 2406
+  }
+ ],
+ "DZ": [
+  {
+   "name": "GM Bilel Bellahcene",
+   "rating": 2496
+  }
+ ],
+ "AD": [
+  {
+   "name": "GM Oscar De La Riva Aguado",
+   "rating": 2419
+  }
+ ],
+ "AO": [
+  {
+   "name": "IM David Silva",
+   "rating": 2282
+  }
+ ],
+ "AG": [
+  {
+   "name": "FM Guillermo Queipo Caballero",
+   "rating": 2176
+  }
+ ],
+ "AR": [
+  {
+   "name": "GM Diego Flores",
+   "rating": 2568,
+   "id": "108049"
+  },
+  {
+   "name": "GM Ruben Felgaer",
+   "rating": 2557,
+   "id": "107069"
+  },
+  {
+   "name": "GM Faustino Oro",
+   "rating": 2554,
+   "id": "20000197"
+  }
+ ],
+ "AM": [
+  {
+   "name": "GM Haik M. Martirosyan",
+   "rating": 2695
+  }
+ ],
+ "AU": [
+  {
+   "name": "GM Anton Smirnov",
+   "rating": 2587
+  }
+ ],
+ "AT": [
+  {
+   "name": "GM Kirill Alekseenko",
+   "rating": 2630
+  }
+ ],
+ "AZ": [
+  {
+   "name": "GM Shakhriyar Mamedyarov",
+   "rating": 2707
+  }
+ ],
+ "BS": [
+  {
+   "name": "Nicholas Johnson",
+   "rating": 1966
+  }
+ ],
+ "BH": [
+  {
+   "name": "FM Husain Ayyad",
+   "rating": 2111
+  }
+ ],
+ "BD": [
+  {
+   "name": "IM Rahman Mohammad Fahad",
+   "rating": 2440
+  }
+ ],
+ "BB": [
+  {
+   "name": "FM Justin Blackman",
+   "rating": 2272
+  }
+ ],
+ "BY": [
+  {
+   "name": "GM Denis Lazavik",
+   "rating": 2648
+  }
+ ],
+ "BE": [
+  {
+   "name": "GM Daniel Dardha",
+   "rating": 2626
+  }
+ ],
+ "BZ": [
+  {
+   "name": "CM Alfred Awe",
+   "rating": 1860
+  }
+ ],
+ "BT": [
+  {
+   "name": "CM Suk Raj Monger",
+   "rating": 1853
+  }
+ ],
+ "BO": [
+  {
+   "name": "IM Licael Roderick Ticona Rocabado",
+   "rating": 2422
+  }
+ ],
+ "BA": [
+  {
+   "name": "GM Predrag Nikolic",
+   "rating": 2551
+  }
+ ],
+ "BW": [
+  {
+   "name": "IM Providence Oatlhotse",
+   "rating": 2271
+  }
+ ],
+ "BR": [
+  {
+   "name": "GM Luis Paulo Supi",
+   "rating": 2583,
+   "id": "2106388"
+  },
+  {
+   "name": "GM Rafael Leitao",
+   "rating": 2575,
+   "id": "2101246"
+  },
+  {
+   "name": "GM Krikor Sevag Mekhitarian",
+   "rating": 2543,
+   "id": "2107660"
+  }
+ ],
+ "BN": [
+  {
+   "name": "Abd Hamid Ilham Hj",
+   "rating": 2099
+  }
+ ],
+ "BG": [
+  {
+   "name": "GM Veselin Topalov",
+   "rating": 2695
+  }
+ ],
+ "BF": [
+  {
+   "name": "Koita Idrissa",
+   "rating": 1765
+  }
+ ],
+ "BI": [
+  {
+   "name": "IM Ezra Paul Chambers",
+   "rating": 2397
+  }
+ ],
+ "KH": [
+  {
+   "name": "FM Randolph Schain",
+   "rating": 2027
+  }
+ ],
+ "CM": [
+  {
+   "name": "CM Donkeng Hussel",
+   "rating": 2029
+  }
+ ],
+ "CA": [
+  {
+   "name": "GM Pascal Charbonneau",
+   "rating": 2514,
+   "id": "2602504"
+  },
+  {
+   "name": "GM Shawn Rodrigue-Lemieux",
+   "rating": 2489,
+   "id": "2620049"
+  },
+  {
+   "name": "GM Razvan Preotu",
+   "rating": 2475,
+   "id": "2613280"
+  }
+ ],
+ "CV": [
+  {
+   "name": "IM Mariano Ortega Amarelle",
+   "rating": 2379
+  }
+ ],
+ "CF": [
+  {
+   "name": "CM Nathan Christian Zoumagui Magba",
+   "rating": 1814
+  }
+ ],
+ "TD": [
+  {
+   "name": "CM Jamal Adam",
+   "rating": 2011
+  }
+ ],
+ "CL": [
+  {
+   "name": "GM Cristobal Henriquez Villagra",
+   "rating": 2573
+  }
+ ],
+ "CN": [
+  {
+   "name": "GM Wei Yi",
+   "rating": 2758,
+   "id": "8603405"
+  },
+  {
+   "name": "GM Ding Liren",
+   "rating": 2719,
+   "id": "8603677"
+  },
+  {
+   "name": "GM Yu Yangyi",
+   "rating": 2702,
+   "id": "8603820"
+  }
+ ],
+ "CO": [
+  {
+   "name": "GM Jose Gabriel Cardoso Cardoso",
+   "rating": 2504
+  }
+ ],
+ "KM": [
+  {
+   "name": "Alfene Ambdullah",
+   "rating": 1815
+  }
+ ],
+ "CR": [
+  {
+   "name": "GM Bernal Gonzalez Acosta",
+   "rating": 2453
+  }
+ ],
+ "CI": [
+  {
+   "name": "CM Nicolas Cogan",
+   "rating": 2109
+  }
+ ],
+ "HR": [
+  {
+   "name": "GM Ivan Saric",
+   "rating": 2641
+  }
+ ],
+ "CU": [
+  {
+   "name": "GM Carlos Daniel Albornoz Cabrera",
+   "rating": 2604
+  }
+ ],
+ "CY": [
+  {
+   "name": "GM Andreas Kelires",
+   "rating": 2531
+  }
+ ],
+ "CZ": [
+  {
+   "name": "GM Thai Dai Van Nguyen",
+   "rating": 2622
+  }
+ ],
+ "DK": [
+  {
+   "name": "GM Jonas Buhl Bjerre",
+   "rating": 2630,
+   "id": "1444948"
+  },
+  {
+   "name": "GM Peter Heine Nielsen",
+   "rating": 2614,
+   "id": "1400355"
+  },
+  {
+   "name": "GM Curt Hansen",
+   "rating": 2590,
+   "id": "1400010"
+  }
+ ],
+ "DJ": [
+  {
+   "name": "Zakaria Ali Absieh",
+   "rating": 1853
+  }
+ ],
+ "DM": [
+  {
+   "name": "Andrey Kovalenko",
+   "rating": 1872
+  }
+ ],
+ "DO": [
+  {
+   "name": "IM Jose Lisandro Munoz Santana",
+   "rating": 2340
+  }
+ ],
+ "CD": [
+  {
+   "name": "Yves De Billoez",
+   "rating": 1974
+  }
+ ],
+ "EC": [
+  {
+   "name": "IM Kevin Noboa Silva",
+   "rating": 2376
+  }
+ ],
+ "EG": [
+  {
+   "name": "GM Bassem Amin",
+   "rating": 2615
+  }
+ ],
+ "SV": [
+  {
+   "name": "FM Santiago Jose Guevara Ruiz",
+   "rating": 2308
+  }
+ ],
+ "GB": [
+  {
+   "name": "GM David W L Howell (England)",
+   "rating": 2665
+  },
+  {
+   "name": "GM Matthew J Turner (Scotland)",
+   "rating": 2460
+  },
+  {
+   "name": "IM Jose Camacho Collados (Wales)",
+   "rating": 2352
+  }
+ ],
+ "GQ": [
+  {
+   "name": "FM Xavier Mompel Ferruz",
+   "rating": 2372
+  }
+ ],
+ "ER": [
+  {
+   "name": "CM Kibrom Weldegebriel Beraki",
+   "rating": 1960
+  }
+ ],
+ "EE": [
+  {
+   "name": "GM Aleksandr Volodin",
+   "rating": 2471
+  }
+ ],
+ "SZ": [
+  {
+   "name": "CM Sikhanyiso Sihlongonyane",
+   "rating": 1838
+  }
+ ],
+ "ET": [
+  {
+   "name": "FM Leykun Mesfin",
+   "rating": 2161
+  }
+ ],
+ "FJ": [
+  {
+   "name": "Yash Krishen Maharaj",
+   "rating": 1844
+  }
+ ],
+ "FI": [
+  {
+   "name": "GM Tomi Nyback",
+   "rating": 2573,
+   "id": "503142"
+  },
+  {
+   "name": "IM Toivo Keinanen",
+   "rating": 2502,
+   "id": "509825"
+  },
+  {
+   "name": "IM Mika Karttunen",
+   "rating": 2472,
+   "id": "502081"
+  }
+ ],
+ "FR": [
+  {
+   "name": "GM Alireza Firouzja",
+   "rating": 2756
+  }
+ ],
+ "GA": [
+  {
+   "name": "CM Mounguen Jose Evrard Koumba",
+   "rating": 1996
+  }
+ ],
+ "GM": [
+  {
+   "name": "FM Ebrima Bah",
+   "rating": 2057
+  }
+ ],
+ "GE": [
+  {
+   "name": "GM Baadur Jobava",
+   "rating": 2580
+  }
+ ],
+ "DE": [
+  {
+   "name": "GM Vincent Keymer",
+   "rating": 2750
+  }
+ ],
+ "GH": [
+  {
+   "name": "CM Bernard Anhwere",
+   "rating": 2005
+  }
+ ],
+ "GR": [
+  {
+   "name": "GM Nikolas Theodorou",
+   "rating": 2639
+  }
+ ],
+ "GD": [
+  {
+   "name": "Renniel Gilbert",
+   "rating": 1844
+  }
+ ],
+ "GT": [
+  {
+   "name": "FM Winston Darwin Cu Hor",
+   "rating": 2316
+  }
+ ],
+ "GN": [
+  {
+   "name": "CM Mamadou Diandia Barry",
+   "rating": 1773
+  }
+ ],
+ "GY": [
+  {
+   "name": "FM Anthony Drayton",
+   "rating": 2031
+  }
+ ],
+ "HT": [
+  {
+   "name": "FM Angelo Etienne",
+   "rating": 2131
+  }
+ ],
+ "HN": [
+  {
+   "name": "FM Nahun Gavarrete",
+   "rating": 2310
+  }
+ ],
+ "HU": [
+  {
+   "name": "GM Richard Rapport",
+   "rating": 2715
+  }
+ ],
+ "IS": [
+  {
+   "name": "GM Vignir Vatnar Stefansson",
+   "rating": 2512,
+   "id": "2308649"
+  },
+  {
+   "name": "GM Hedinn Steingrimsson",
+   "rating": 2485,
+   "id": "2300117"
+  },
+  {
+   "name": "GM Johann Hjartarson",
+   "rating": 2457,
+   "id": "2300044"
+  }
+ ],
+ "IN": [
+  {
+   "name": "GM Praggnanandhaa R",
+   "rating": 2751,
+   "id": "25059530"
+  },
+  {
+   "name": "GM Viswanathan Anand",
+   "rating": 2739,
+   "id": "5000017"
+  },
+  {
+   "name": "GM Erigaisi Arjun",
+   "rating": 2724,
+   "id": "35009192"
+  }
+ ],
+ "ID": [
+  {
+   "name": "GM Susanto Megaranto",
+   "rating": 2500
+  }
+ ],
+ "IR": [
+  {
+   "name": "GM M. Amin Tabatabaei",
+   "rating": 2720
+  }
+ ],
+ "IQ": [
+  {
+   "name": "IM Araz Basim Mohammed S Al-Saffar",
+   "rating": 2392
+  }
+ ],
+ "IE": [
+  {
+   "name": "IM Sam E. Collins",
+   "rating": 2462
+  }
+ ],
+ "IL": [
+  {
+   "name": "GM Boris Gelfand",
+   "rating": 2640
+  }
+ ],
+ "IT": [
+  {
+   "name": "GM Luca Jr Moroni",
+   "rating": 2556
+  }
+ ],
+ "JM": [
+  {
+   "name": "FM Joshua Christie",
+   "rating": 2278
+  }
+ ],
+ "JP": [
+  {
+   "name": "IM Thanh Tu Tran",
+   "rating": 2400
+  }
+ ],
+ "JO": [
+  {
+   "name": "IM Rafat Issa",
+   "rating": 2295
+  }
+ ],
+ "KZ": [
+  {
+   "name": "GM Denis Makhnev",
+   "rating": 2588
+  }
+ ],
+ "KE": [
+  {
+   "name": "FM Simiyu Jadon",
+   "rating": 2159
+  }
+ ],
+ "KI": [
+  {
+   "name": "Martin Ataake",
+   "rating": 1868
+  }
+ ],
+ "KW": [
+  {
+   "name": "FM Bader Al-Hajiri",
+   "rating": 2062
+  }
+ ],
+ "KG": [
+  {
+   "name": "IM Vladimir Magai",
+   "rating": 2439
+  }
+ ],
+ "LA": [
+  {
+   "name": "Roberto Jr. Suelo",
+   "rating": 2137
+  }
+ ],
+ "LV": [
+  {
+   "name": "GM Arturs Neiksans",
+   "rating": 2564
+  }
+ ],
+ "LB": [
+  {
+   "name": "FM Zayne-Eddine El Zein",
+   "rating": 2343
+  }
+ ],
+ "LS": [
+  {
+   "name": "CM George Mahommed",
+   "rating": 1997
+  }
+ ],
+ "LR": [
+  {
+   "name": "Obediah Saah",
+   "rating": 2014
+  }
+ ],
+ "LY": [
+  {
+   "name": "FM Ali Elier",
+   "rating": 2271
+  }
+ ],
+ "LI": [
+  {
+   "name": "Fabian Ferster",
+   "rating": 2238
+  }
+ ],
+ "LT": [
+  {
+   "name": "GM Titas Stremavicius",
+   "rating": 2558
+  }
+ ],
+ "LU": [
+  {
+   "name": "IM Michael Wiedenkeller",
+   "rating": 2370
+  }
+ ],
+ "MG": [
+  {
+   "name": "IM Fy Antenaina Rakotomaharo",
+   "rating": 2450
+  }
+ ],
+ "MW": [
+  {
+   "name": "FM Joseph Mwale",
+   "rating": 2257
+  }
+ ],
+ "MY": [
+  {
+   "name": "IM Yu Tian Poh",
+   "rating": 2500
+  }
+ ],
+ "MV": [
+  {
+   "name": "FM Shuaau Muhammed",
+   "rating": 2235
+  }
+ ],
+ "ML": [
+  {
+   "name": "FM Bakary Traore",
+   "rating": 2144
+  }
+ ],
+ "MT": [
+  {
+   "name": "CM Jack Mizzi",
+   "rating": 2227
+  }
+ ],
+ "MR": [
+  {
+   "name": "FM Taleb Mohamed Mohamed Abderrahim",
+   "rating": 2084
+  }
+ ],
+ "MU": [
+  {
+   "name": "FM Roy Phillips",
+   "rating": 2164
+  }
+ ],
+ "MX": [
+  {
+   "name": "GM Jose Eduardo Martinez Alcantara",
+   "rating": 2654
+  }
+ ],
+ "MD": [
+  {
+   "name": "GM Victor Bologan",
+   "rating": 2594
+  }
+ ],
+ "MC": [
+  {
+   "name": "IM Igor Berezovsky",
+   "rating": 2399
+  }
+ ],
+ "MN": [
+  {
+   "name": "GM Dambasuren Batsuren",
+   "rating": 2507
+  }
+ ],
+ "ME": [
+  {
+   "name": "GM Nikita Petrov",
+   "rating": 2574
+  }
+ ],
+ "MA": [
+  {
+   "name": "GM Hicham Hamdouchi",
+   "rating": 2492
+  }
+ ],
+ "MZ": [
+  {
+   "name": "FM Donaldo Paiva",
+   "rating": 2235
+  }
+ ],
+ "MM": [
+  {
+   "name": "IM Zaw Htun Wynn",
+   "rating": 2324
+  }
+ ],
+ "NA": [
+  {
+   "name": "IM Dante M Beukes",
+   "rating": 2320
+  }
+ ],
+ "NR": [
+  {
+   "name": "CM David Dabuae",
+   "rating": 1869
+  }
+ ],
+ "NP": [
+  {
+   "name": "FM Bibek Thing",
+   "rating": 2248
+  }
+ ],
+ "NL": [
+  {
+   "name": "GM Anish Giri",
+   "rating": 2756
+  }
+ ],
+ "NZ": [
+  {
+   "name": "IM Felix Xie",
+   "rating": 2435
+  }
+ ],
+ "NI": [
+  {
+   "name": "Marcos Ortiz",
+   "rating": 2234
+  }
+ ],
+ "NE": [
+  {
+   "name": "CM Mouhammed Oumarou",
+   "rating": 1766
+  }
+ ],
+ "NG": [
+  {
+   "name": "FM Abdulrahman Akintoye ABDULRAHEEM",
+   "rating": 2316
+  }
+ ],
+ "MK": [
+  {
+   "name": "GM Evgeny Romanov",
+   "rating": 2524
+  }
+ ],
+ "NO": [
+  {
+   "name": "GM Magnus Carlsen",
+   "rating": 2804,
+   "id": "1503014"
+  },
+  {
+   "name": "GM Aryan Tari",
+   "rating": 2650,
+   "id": "1510045"
+  },
+  {
+   "name": "GM Johan-Sebastian Christiansen",
+   "rating": 2634,
+   "id": "1512668"
+  }
+ ],
+ "OM": [
+  {
+   "name": "FM Salim Al Amri Salim Mohammed",
+   "rating": 1990
+  }
+ ],
+ "PK": [
+  {
+   "name": "FM Tunveer M.D. Gillani",
+   "rating": 2244
+  }
+ ],
+ "PW": [
+  {
+   "name": "FM John Ranel Morazo",
+   "rating": 2208
+  }
+ ],
+ "PA": [
+  {
+   "name": "IM Roberto Carlos Sanchez Alvarez",
+   "rating": 2347
+  }
+ ],
+ "PG": [
+  {
+   "name": "Ishmael Amnol",
+   "rating": 2046
+  }
+ ],
+ "PY": [
+  {
+   "name": "GM Axel Bachmann",
+   "rating": 2587
+  }
+ ],
+ "PE": [
+  {
+   "name": "GM Julio E Granda Zuniga",
+   "rating": 2606
+  }
+ ],
+ "PH": [
+  {
+   "name": "GM Julio Catalino Sadorra",
+   "rating": 2546
+  }
+ ],
+ "PL": [
+  {
+   "name": "GM Jan-Krzysztof Duda",
+   "rating": 2740
+  }
+ ],
+ "PT": [
+  {
+   "name": "GM Jorge Viterbo Ferreira",
+   "rating": 2521,
+   "id": "1910850"
+  },
+  {
+   "name": "GM Antonio Antunes",
+   "rating": 2488,
+   "id": "1900013"
+  },
+  {
+   "name": "IM David Pires Tavares Martins",
+   "rating": 2458,
+   "id": "1909991"
+  }
+ ],
+ "QA": [
+  {
+   "name": "CM Khaled AlJamaat",
+   "rating": 1953
+  }
+ ],
+ "RO": [
+  {
+   "name": "GM Bogdan-Daniel Deac",
+   "rating": 2661
+  }
+ ],
+ "RU": [
+  {
+   "name": "GM Ian Nepomniachtchi",
+   "rating": 2725
+  }
+ ],
+ "RW": [
+  {
+   "name": "CM Maxence Murara",
+   "rating": 1723
+  }
+ ],
+ "KN": [
+  {
+   "name": "Carl Victor Adams",
+   "rating": 1731
+  }
+ ],
+ "LC": [
+  {
+   "name": "CM Reginald Martyr",
+   "rating": 2194
+  }
+ ],
+ "VC": [
+  {
+   "name": "FM Enemchukwu Chinedu Benjamin",
+   "rating": 1922
+  }
+ ],
+ "SM": [
+  {
+   "name": "FM Danilo Volpinari",
+   "rating": 1948
+  }
+ ],
+ "ST": [
+  {
+   "name": "Sergio Pereira",
+   "rating": 2001
+  }
+ ],
+ "SA": [
+  {
+   "name": "FM Ahmed Abdullah S Alrehaili",
+   "rating": 2130
+  }
+ ],
+ "SN": [
+  {
+   "name": "GM Felix Izeta Txabarri",
+   "rating": 2437
+  }
+ ],
+ "RS": [
+  {
+   "name": "GM Alexey Sarana",
+   "rating": 2684
+  }
+ ],
+ "SC": [
+  {
+   "name": "FM Andre Stratonowitsch",
+   "rating": 2161
+  }
+ ],
+ "SL": [
+  {
+   "name": "Winston Gerald Mansfield Thomas",
+   "rating": 1891
+  }
+ ],
+ "SG": [
+  {
+   "name": "GM Jingyao Tin",
+   "rating": 2598
+  }
+ ],
+ "SK": [
+  {
+   "name": "GM Jergus Pechac",
+   "rating": 2556
+  }
+ ],
+ "SI": [
+  {
+   "name": "GM Vladimir Fedoseev",
+   "rating": 2691
+  }
+ ],
+ "SB": [
+  {
+   "name": "Fred Resture",
+   "rating": 1843
+  }
+ ],
+ "SO": [
+  {
+   "name": "CM Abdulkadir Mohamed Warsame",
+   "rating": 2018
+  }
+ ],
+ "ZA": [
+  {
+   "name": "IM Jan Karsten",
+   "rating": 2387
+  }
+ ],
+ "KR": [
+  {
+   "name": "IM Junhyeok Lee",
+   "rating": 2418
+  }
+ ],
+ "SS": [
+  {
+   "name": "FM Gong Thon Gong",
+   "rating": 2267
+  }
+ ],
+ "ES": [
+  {
+   "name": "GM David Anton Guijarro",
+   "rating": 2661
+  }
+ ],
+ "LK": [
+  {
+   "name": "IM Ranindu Dilshan Liyanage",
+   "rating": 2479
+  }
+ ],
+ "SD": [
+  {
+   "name": "IM Omar Eltigani",
+   "rating": 2253
+  }
+ ],
+ "SR": [
+  {
+   "name": "FM Jason Yeung",
+   "rating": 2125
+  }
+ ],
+ "SE": [
+  {
+   "name": "GM Nils Grandelius",
+   "rating": 2601,
+   "id": "1710400"
+  },
+  {
+   "name": "GM Ferdinand Hellers",
+   "rating": 2581,
+   "id": "1700022"
+  },
+  {
+   "name": "IM Jung Min Seo",
+   "rating": 2517,
+   "id": "1734687"
+  }
+ ],
+ "CH": [
+  {
+   "name": "GM Vadim Milov",
+   "rating": 2584
+  }
+ ],
+ "SY": [
+  {
+   "name": "IM Satea Husari",
+   "rating": 2403
+  }
+ ],
+ "TJ": [
+  {
+   "name": "IM Mekhriddin Sharifov",
+   "rating": 2427
+  }
+ ],
+ "TZ": [
+  {
+   "name": "Albert Njau",
+   "rating": 1971
+  }
+ ],
+ "TH": [
+  {
+   "name": "IM Prin Laohawirapap",
+   "rating": 2388
+  }
+ ],
+ "TL": [
+  {
+   "name": "CM Helder de Araujo",
+   "rating": 1928
+  }
+ ],
+ "TG": [
+  {
+   "name": "CM Yakini Tchouka",
+   "rating": 2024
+  }
+ ],
+ "TO": [
+  {
+   "name": "Tevita Fau",
+   "rating": 1716
+  }
+ ],
+ "TT": [
+  {
+   "name": "IM Alan-Safar Ramoutar",
+   "rating": 2318
+  }
+ ],
+ "TN": [
+  {
+   "name": "IM Kamel Njili",
+   "rating": 2406
+  }
+ ],
+ "TR": [
+  {
+   "name": "GM Yagiz Kaan Erdogmus",
+   "rating": 2719
+  }
+ ],
+ "TM": [
+  {
+   "name": "GM Saparmyrat Atabayev",
+   "rating": 2505
+  }
+ ],
+ "UG": [
+  {
+   "name": "IM Arthur Ssegwanyi",
+   "rating": 2316
+  }
+ ],
+ "UA": [
+  {
+   "name": "GM Pavel Eljanov",
+   "rating": 2662
+  }
+ ],
+ "AE": [
+  {
+   "name": "GM A.R. Saleh Salem",
+   "rating": 2617
+  }
+ ],
+ "US": [
+  {
+   "name": "GM Fabiano Caruana",
+   "rating": 2792
+  },
+  {
+   "name": "GM Hikaru Nakamura",
+   "rating": 2792
+  }
+ ],
+ "UY": [
+  {
+   "name": "GM Georg Meier",
+   "rating": 2619
+  }
+ ],
+ "UZ": [
+  {
+   "name": "GM Javokhir Sindarov",
+   "rating": 2782
+  }
+ ],
+ "VU": [
+  {
+   "name": "CM Jeremy Ellison",
+   "rating": 1829
+  }
+ ],
+ "VE": [
+  {
+   "name": "GM Jose Rafael Gascon Del Nogal",
+   "rating": 2454
+  }
+ ],
+ "VN": [
+  {
+   "name": "GM Quang Liem Le",
+   "rating": 2731
+  }
+ ],
+ "YE": [
+  {
+   "name": "IM Basheer Al Qudaimi",
+   "rating": 2374
+  }
+ ],
+ "ZM": [
+  {
+   "name": "IM Andrew Kayonde",
+   "rating": 2317
+  }
+ ],
+ "ZW": [
+  {
+   "name": "Kukudzarema Shepherd",
+   "rating": 2348
+  }
+ ]
+}

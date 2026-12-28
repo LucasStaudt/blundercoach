@@ -19,7 +19,7 @@ export function AccountButton() {
       className={`flex min-h-11 max-w-56 items-center gap-2 border-2 border-ink px-3 font-bold ${here ? "bg-gold" : "hover:bg-board-light"}`}
     >
       <span className="truncate">
-        {signedIn ? account.name : account.status === "signed-out" ? "Sign in" : "Progress"}
+        {signedIn ? account.name : account.status === "signed-out" ? "Sign in" : "Profile"}
       </span>
       {points > 0 && (
         <span className="shrink-0 border border-ink bg-gold px-1.5 text-base">

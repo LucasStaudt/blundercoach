@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Cell } from "@/core/road/map";
+import { mergeMeshes } from "./paint";
 
 /** O tamanho das pessoas em relação à cidade. */
 const SCALE = 1.25;
@@ -44,6 +45,12 @@ export function createActor(root: THREE.Object3D, name: string, [x, z]: Cell, fa
     neck: head.position.y,
     hip: leftLeg.position.y,
   };
+}
+
+/** Quem nunca anda só mexe a cabeça e um braço. O resto vira uma malha só, para a praça cheia não pesar. */
+export function settle(actor: Actor, material: THREE.Material) {
+  const still = new THREE.Group().add(actor.body, actor.leftLeg, actor.rightLeg, actor.rightArm);
+  actor.root.add(mergeMeshes(still, material));
 }
 
 /** Vira aos poucos, pelo lado mais curto. */

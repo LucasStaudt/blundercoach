@@ -14,7 +14,7 @@ const VIEWS: Record<Tab, View> = { "Skin and face": "head", Hair: "head", Outfit
 const COLOR_NAMES: Record<Look["skin" | "hairColor" | "eyeColor" | "accent"], string> = {
   "#f9dcc4": "Porcelain", "#f2c6a0": "Light", "#e3ab83": "Peach", "#d29a68": "Golden",
   "#b87a4b": "Tan", "#94592f": "Brown", "#74442a": "Deep brown", "#553020": "Dark brown",
-  "#1d1a1c": "Black", "#3a2418": "Dark brown", "#6e432a": "Brown", "#b5552a": "Ginger", "#e0b050": "Honey blonde",
+  "#1d1a1c": "Black", "#3a2418": "Dark brown", "#6e432a": "Brown", "#b5552a": "Ginger", "#9a3324": "Auburn", "#e0b050": "Honey blonde",
   "#efe0b4": "Pale blonde", "#aeb4b3": "Silver", "#e0452b": "Red", "#2fa877": "Green", "#3f7fc4": "Blue",
   "#4a2f1c": "Dark brown", "#8a5a2b": "Hazel", "#e08a2c": "Amber", "#3f9d70": "Green", "#4a86c0": "Blue", "#76838a": "Gray",
   "#f2b632": "Yellow", "#263a5e": "Navy", "#1b2421": "Black", "#f4ecd8": "Cream",

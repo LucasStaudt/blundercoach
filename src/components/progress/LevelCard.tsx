@@ -11,6 +11,8 @@ const WAYS = [
   { name: "Win a pawn in Play (3 per opponent)", points: `${POINTS.mark}` },
   { name: "Find your coach's move on the first try", points: `${POINTS.exercise}` },
   { name: "Remember an opening move", points: `${POINTS.opening}` },
+  { name: "Get a tactics position right", points: `${POINTS.tactic}` },
+  { name: "Win a famous position without help", points: `${POINTS.famous}` },
   { name: "Win a new Road To GM duel", points: `${POINTS.duel}` },
 ];
 

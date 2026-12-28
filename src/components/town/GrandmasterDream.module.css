@@ -1,0 +1,53 @@
+.frame {
+  position:absolute; inset:0; z-index:10; display:grid; grid-template-rows:minmax(0,1fr) auto;
+  color:#fff1d2; background:#100e18; overflow:hidden; outline:none; isolation:isolate;
+}
+.stage {
+  position:relative; overflow:hidden; container-type:size;
+  background:#132629 url("/town/dream-hall.webp") center 60% / cover;
+}
+.light {
+  position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(#040b13aa,transparent 35%),radial-gradient(ellipse at 50% 62%,transparent 43%,#02061266);
+}
+.set::before {
+  content:""; position:absolute; inset:77% 0 0;
+  background:radial-gradient(ellipse at 50% 60%,#180d08b0,transparent 40%),radial-gradient(ellipse at 22% 47%,#180d08c0,transparent 17%);
+}
+.frame[data-shot="2"] .set::after {
+  content:""; position:absolute; inset:77% 0 0; z-index:-1;
+  background:radial-gradient(ellipse at 77% 47%,#180d08c0,transparent 16%);
+}
+@media (max-aspect-ratio: 3/4) {
+  .frame .set {width:min(123cqw,104cqh);bottom:15%}
+  .frame .banner {top:14%}
+}
+.set {
+  position:absolute; width:min(102cqw,105cqh); aspect-ratio:1.6; left:50%; bottom:9%;
+  transform:translateX(-50%); animation:approach 4.4s ease-out both;
+}
+.set > * {position:absolute; height:auto; filter:drop-shadow(0 6px 4px #09070a88)}
+.hero {width:60%; left:-8%; bottom:12%}
+.table {width:42%; left:29%; bottom:1%}
+.frame[data-shot="1"] .stage::after {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 52% 76%,transparent 10%,#07091890 70%);
+}
+.kid {width:26%; right:10%; bottom:12%; animation:arrive .6s ease-out both}
+.banner {
+  position:absolute; top:5%; width:100%; overflow-wrap:anywhere; text-align:center; font-family:var(--font-display),serif;
+  padding:0 4%; color:#ffe8ae; font-size:clamp(20px,min(6cqw,10cqh),56px); text-shadow:0 2px 3px #170d08,0 0 24px #100807;
+  animation:reveal .9s ease-out both;
+}
+.caption {padding:12px max(16px,calc(50% - 22rem)); border-top:1px solid #b7844a; background:#18151d; max-height:48dvh; overflow:auto}
+.frame[data-shot="1"] .set {animation:focusChair 4.3s ease-in-out both}
+.frame[data-shot="1"] .banner {opacity:0;animation:none}
+.frame[data-shot="2"] .stage {background:#a39263 url("/town/dream-dawn.webp") center 66% / cover}
+.frame[data-shot="2"] .light {display:none}
+.frame[data-shot="2"] .set {animation:none}
+.frame[data-paused="true"] * {animation-play-state:paused}
+@keyframes approach {from{transform:translateX(-50%) scale(.87)}to{transform:translateX(-50%)}}
+@keyframes reveal {from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes focusChair {from{transform:translateX(-50%)}to{transform:translate(-75%,5%) scale(1.43)}}
+@keyframes arrive {from{transform:translateX(55%);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.frame *{animation:none!important}}

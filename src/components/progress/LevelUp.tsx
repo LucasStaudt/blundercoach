@@ -30,7 +30,7 @@ export function LevelUp() {
   }, []);
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 top-4 z-20 flex justify-center">
+    <div role="status">
       {level && (
         <p className="flex items-center gap-3 border-4 border-ink bg-gold py-2 pr-5 pl-3 font-display text-xl shadow-block">
           <PieceIcon piece={level.rank.piece} className="size-10" />

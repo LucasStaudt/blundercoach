@@ -1,4 +1,4 @@
-import type { Area, Cell, TownMap } from "./map";
+import { PALMS, PARASOLS, SNOWMEN, type Area, type Cell, type TownMap } from "./map";
 
 /** O que dá para pisar. Só regras: quem desenha a cidade é components/town/scene. */
 export interface World {
@@ -44,9 +44,13 @@ export function fenceCells(map: TownMap): Cell[] {
 }
 
 export function createWorld(map: TownMap, people: readonly Cell[]): World {
-  const areas = [...map.buildings, ...map.flowerBeds, ...present(map.pond)].flatMap(cellsOf);
+  // Onde o caminho passa por cima da água, há um píer.
+  const paths = new Set(map.paths.flatMap(cellsOf).map(keyOf));
+  const water = present(map.pond).flatMap(cellsOf).filter((cell) => !paths.has(keyOf(cell)));
+  const areas = [...[...map.buildings, ...map.flowerBeds].flatMap(cellsOf), ...water];
+  const extras = map.indoor ? [] : map.land === "harbor" ? [...PALMS, ...PARASOLS] : map.land === "snow" ? SNOWMEN : [];
   const things = [...map.trees, ...map.objects].map(([, x, z]): Cell => [x, z]);
-  const blocked = new Set([...areas, ...things, ...fenceCells(map), ...present(map.flagpole), ...people].map(keyOf));
+  const blocked = new Set([...areas, ...things, ...fenceCells(map), ...present(map.flagpole), ...extras, ...people].map(keyOf));
 
   const isFree = (cell: Cell) =>
     cell[0] >= 0 && cell[1] >= 0 && cell[0] < map.width && cell[1] < map.height && !blocked.has(keyOf(cell));

@@ -1,4 +1,5 @@
-import type { Progress } from "./progress";
+import { allWins } from "../road/road";
+import type { Progress, RatedMode } from "./progress";
 
 /** Quanto vale cada coisa no nível geral. São valores nossos, fáceis de mudar. */
 export const POINTS = {
@@ -13,6 +14,10 @@ export const POINTS = {
   exercise: 5,
   /** Acertar de primeira uma posição do treino de aberturas. */
   opening: 2,
+  /** Acertar uma posição das táticas sem ajuda. */
+  tactic: 3,
+  /** Vencer uma posição famosa pela primeira vez, sem ajuda. */
+  famous: 30,
   /** Vencer um duelo do Road To GM pela primeira vez. */
   duel: 30,
 } as const;
@@ -47,32 +52,44 @@ export function levelOf(points: number): Level {
   return { number, rank: RANKS.findLast(({ from }) => number >= from)!, done, size: number * STEP };
 }
 
-type Scored = Omit<Progress, "points">;
+type Scored = Omit<Progress, "points" | "badges">;
 
 /**
  * Os pontos do que é novo entre um momento e outro. Compara item por item porque o histórico é
  * cortado quando fica grande, e contar tudo de novo faria os pontos pararem. Sem `before`, conta tudo.
  */
 export function pointsBetween(before: Scored | null, after: Scored): number {
-  const lastGame = before?.games.at(-1)?.at ?? -Infinity;
-  const games = after.games
-    .filter(({ at }) => at > lastGame)
-    .map(({ outcome }) => POINTS.game + (outcome === "win" ? POINTS.win : outcome === "draw" ? POINTS.draw : 0));
+  const played = (now: RatedMode, earlier?: RatedMode) => {
+    const lastGame = earlier?.games.at(-1)?.at ?? -Infinity;
+    return now.games
+      .filter(({ at }) => at > lastGame)
+      .map(({ outcome }) => POINTS.game + (outcome === "win" ? POINTS.win : outcome === "draw" ? POINTS.draw : 0));
+  };
+  const games = [...played(after, before ?? undefined), ...played(after.elements, before?.elements)];
 
   const marks = (progress: Scored | null) => sum(Object.values(progress?.marks ?? {}));
   const solved = new Set(before ? solvedIn(before) : []);
   const exercises = solvedIn(after).filter((id) => !solved.has(id)).length;
   const streaks = new Map(before?.openings.map(({ path, streak }) => [path, streak]));
   const openings = after.openings.filter(({ path, streak }) => streak > (streaks.get(path) ?? 0)).length;
-  const duels = after.road.won.length - (before?.road.won.length ?? 0);
+  const lastTactic = before?.tactics.attempts.at(-1)?.at ?? -Infinity;
+  const tactics = after.tactics.attempts.filter(({ at, right }) => right && at > lastTactic).length;
+  const famous = famousWins(after) - (before ? famousWins(before) : 0);
+  const duels = allWins(after.road).size - (before ? allWins(before.road).size : 0);
 
   return (
     sum(games) +
     Math.max(0, marks(after) - marks(before)) * POINTS.mark +
     exercises * POINTS.exercise +
     openings * POINTS.opening +
+    tactics * POINTS.tactic +
+    Math.max(0, famous) * POINTS.famous +
     Math.max(0, duels) * POINTS.duel
   );
+}
+
+function famousWins({ tactics }: Scored) {
+  return tactics.famous.filter(({ best }) => best === "alone").length;
 }
 
 function solvedIn({ coach }: Scored) {

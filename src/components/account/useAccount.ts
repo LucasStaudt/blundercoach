@@ -9,7 +9,15 @@ import { browserSupabase } from "@/lib/supabase/client";
 
 export type Account =
   | { status: "off" | "loading" | "signed-out" }
-  | { status: "signed-in"; id: string; name: string; email: string; synced: boolean };
+  | {
+      status: "signed-in";
+      id: string;
+      name: string;
+      email: string;
+      picture: string | null;
+      createdAt: string;
+      sync: "saving" | "saved" | "failed";
+    };
 
 /** De quem é o progresso guardado neste navegador, para nunca misturar duas contas. */
 const OWNER_KEY = "blundercoach.owner";
@@ -42,6 +50,7 @@ function start() {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => void sync(), SAVE_DELAY_MS);
       });
+      window.addEventListener("online", () => void sync());
     },
     () => publish({ status: "off" }),
   );
@@ -58,7 +67,9 @@ function enter(user: User | null) {
     id: user.id,
     name: user.user_metadata.full_name ?? user.email ?? "Player",
     email: user.email ?? "",
-    synced: false,
+    picture: user.user_metadata.avatar_url ?? null,
+    createdAt: user.created_at,
+    sync: "saving",
   });
   void sync();
 }
@@ -70,7 +81,7 @@ async function sync() {
   const { id } = account;
   const { data, error } = await supabase.from("progress").select("data").maybeSingle();
   if (account.status !== "signed-in" || account.id !== id) return;
-  if (error) return publish({ ...account, synced: false });
+  if (error) return publish({ ...account, sync: "failed" });
   const saved = JSON.stringify(data?.data ?? null);
   const merged = mergeProgress(readProgress(), parseProgress(saved));
   const text = JSON.stringify(merged);
@@ -81,7 +92,7 @@ async function sync() {
     (await supabase
       .from("progress")
       .upsert({ user_id: id, data: merged, updated_at: new Date().toISOString() })).error;
-  if (account.status === "signed-in" && account.id === id) publish({ ...account, synced: !failed });
+  if (account.status === "signed-in" && account.id === id) publish({ ...account, sync: failed ? "failed" : "saved" });
 }
 
 export async function signIn() {
@@ -101,13 +112,18 @@ function forget() {
   eraseProgress();
 }
 
-/** Sai da conta e limpa este navegador. O progresso continua guardado na conta. */
-export async function signOut() {
+/**
+ * Sai da conta e limpa este navegador. O progresso continua guardado na conta. Se o que é novo não
+ * puder ser salvo, só sai com `force`, para ninguém perder nada sem saber.
+ */
+export async function signOut(force = false) {
   const supabase = await browserSupabase();
   if (!supabase) return;
   clearTimeout(saveTimer);
   await sync();
-  if (account.status === "signed-in" && !account.synced) throw new Error("O progresso não foi salvo.");
+  if (!force && account.status === "signed-in" && account.sync === "failed") {
+    throw new Error("O progresso não foi salvo.");
+  }
   await supabase.auth.signOut({ scope: "local" });
   forget();
 }

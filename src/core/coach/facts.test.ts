@@ -15,6 +15,31 @@ describe("o que aconteceu no erro", () => {
     expect(fact).toEqual({ kind: "loose-piece", piece: "knight", square: "g5", taker: "queen", moved: true });
   });
 
+  it("mostra a recaptura do cavalo quando a troca de bispos é equilibrada", () => {
+    const fact = describeMistake({
+      ...base,
+      fen: "rnbqkbnr/pppp1ppp/8/4p3/8/1P6/P1PPPPPP/RNBQKBNR w KQkq - 0 2",
+      played: "c1a3", replyLine: ["f8a3","b1a3","d7d5"],
+    });
+    expect(fact).toEqual({kind: "worse-position", reply: "Bxa3", recapture: "Nxa3"});
+    for (const coach of COACHES) expect(coach.explain(fact)).toContain("Nxa3");
+  });
+
+  it("distingue a peça solta da troca possível mesmo quando a linha é curta", () => {
+    const fact = describeMistake({
+      ...base,
+      fen: "rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 1",
+      played: "f3g5", replyLine: ["d8g5"],
+    });
+    expect(fact.kind).toBe("loose-piece");
+    const exchange = describeMistake({
+      ...base,
+      fen: "rnbqkbnr/pppp1ppp/8/4p3/8/1P6/P1PPPPPP/RNBQKBNR w KQkq - 0 2",
+      played: "c1a3", replyLine: ["f8a3"],
+    });
+    expect(exchange).toEqual({kind: "worse-position", reply: "Bxa3"});
+  });
+
   it("dama trocada por peça que vale menos", () => {
     const fact = describeMistake({
       ...base,

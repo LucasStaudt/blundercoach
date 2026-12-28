@@ -1,7 +1,8 @@
 -- O progresso de cada pessoa. Nome, e-mail e foto ficam em auth.users, criados pelo login do Google.
 create table public.progress (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  data jsonb not null check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 200000),
+  -- O progresso mais cheio que o site guarda tem cerca de 210 mil bytes. O teste em limits.test.ts confere.
+  data jsonb not null check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 500000),
   updated_at timestamptz not null default now()
 );
 

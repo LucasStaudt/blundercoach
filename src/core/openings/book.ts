@@ -47,14 +47,20 @@ export function unpackBook({ names, nodes }: PackedBook): Book {
   }));
 }
 
-/** A posição depois destes lances, ou null se ela não está entre as conhecidas. */
-function follow(book: Book, path: readonly string[]): Place | null {
-  let place: Place | null = book[0];
+/** O número da posição depois destes lances, ou null se ela não está entre as conhecidas. */
+export function placeOf(book: Book, path: readonly string[]): number | null {
+  let place = 0;
   for (const move of path) {
-    const next: Move | undefined = place?.moves.get(move);
-    place = next === undefined ? null : book[next.place];
+    const next: Move | undefined = book[place].moves.get(move);
+    if (!next) return null;
+    place = next.place;
   }
   return place;
+}
+
+function follow(book: Book, path: readonly string[]): Place | null {
+  const place = placeOf(book, path);
+  return place === null ? null : book[place];
 }
 
 /** Estes lances fazem parte de alguma abertura com nome? */

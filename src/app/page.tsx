@@ -2,20 +2,27 @@ import Image from "next/image";
 import Link from "next/link";
 import cidade from "@/assets/cidade.jpg";
 import { BoardPreview } from "@/components/board/BoardPreview";
+import { LivingBoardPreview } from "@/components/powers/LivingBoardPreview";
+import { ModeRating } from "@/components/progress/ModeRating";
 import { PickUp } from "@/components/progress/PickUp";
+import { GhostIcon, RealIcon } from "@/components/tactics/CallIcons";
 import { Panel } from "@/components/ui/Panel";
 import { MODES, type Mode } from "@/config/navigation";
 import { BLUNDER, START_POSITION } from "@/config/samples";
-import { siteConfig } from "@/config/site";
+import { NemesisIcon } from "@/components/road/NemesisIcon";
+
 
 function ModeText({ mode }: { mode: Mode }) {
   return (
     <>
-      <h2 className="font-display text-2xl leading-tight">
-        <Link href={mode.href} className="after:absolute after:inset-0">
-          {mode.name}
-        </Link>
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 className="font-display text-2xl leading-tight">
+          <Link href={mode.href} className="after:absolute after:inset-0">
+            {mode.name}
+          </Link>
+        </h2>
+        <ModeRating mode={mode.href} />
+      </div>
       <p className="mt-1 leading-snug text-pretty">{mode.summary}</p>
       <span className="mt-3 inline-flex min-h-11 items-center border-2 border-ink bg-sun px-3 font-display text-base whitespace-nowrap group-hover:bg-gold">
         {mode.action}
@@ -29,52 +36,78 @@ const WIDE_CARD = "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
 const PICTURE = "h-28 w-full border-b-4 border-ink sm:h-full sm:min-h-44 sm:border-r-4 sm:border-b-0";
 
 export default function HomePage() {
-  const [play, coach, rpg] = MODES;
+  const [play, tactics, coach, powers, rpg] = MODES;
   return (
     <>
-      <h1 className="text-balance font-display text-3xl leading-tight text-paper sm:text-4xl">
-        How do you want to play today?
-      </h1>
-      <p className="mt-2 text-paper">
-        {siteConfig.tagline} New to chess?{" "}
-        <Link href="/learn" className="font-bold underline">
-          Learn how to play
+      <Panel className="grid overflow-hidden md:grid-cols-[1fr_44%]">
+        <div className="p-5 sm:p-7">
+          <h1 className="text-balance font-display text-3xl leading-tight sm:text-4xl">Turn mistakes into your next adventure.</h1>
+          <p className="mt-3 max-w-md leading-snug">Bring a game or play your coach. Find the moves that cost you material, then face a rival who knows your habits.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/coach#review" className="border-2 border-ink bg-sun px-3 py-2 font-display hover:bg-gold">Review a game</Link>
+            <Link href="/tactics/daily" className="border-2 border-ink bg-gold px-3 py-2 font-display hover:bg-board-light">Daily Five</Link>
+          </div>
+          <Link href="/learn" className="mt-4 inline-block text-base font-bold underline">New to chess? Learn the rules</Link>
+        </div>
+        <Link href={rpg.href} className="group relative min-h-44 overflow-hidden border-t-4 border-ink md:border-t-0 md:border-l-4">
+          <Image src={cidade} alt="The town square in Road To GM" fill preload sizes="(min-width:768px) 45vw, 100vw" className="object-cover object-[62%_50%] transition-transform group-hover:scale-105 motion-reduce:transition-none"/>
+          <span className="absolute bottom-4 left-4 border-2 border-ink bg-paper px-3 py-2 font-display group-hover:bg-gold">Road To GM · Enter town →</span>
         </Link>
-        .
-      </p>
-
+      </Panel>
       <PickUp />
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Panel className={CARD + " flex items-center gap-4 p-5"}>
+          <NemesisIcon className="w-24 shrink-0 sm:w-32"/>
+          <div>
+            <h2 className="font-display text-2xl">Nemesis</h2>
+            <p className="mt-1 leading-snug">Victor studies your mistakes. Can you beat him at his own game?</p>
+            <Link href="/road-to-gm/nemesis" className="mt-3 inline-block border-2 border-ink bg-gold px-3 py-2 font-display text-base after:absolute after:inset-0 hover:bg-sun">Face Victor</Link>
+          </div>
+        </Panel>
+        <Panel className={CARD + " " + WIDE_CARD}>
+          <div className={PICTURE + " relative overflow-hidden bg-board-light"}>
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
+              <BoardPreview {...BLUNDER} />
+            </div>
+          </div>
+          <div className="p-5"><ModeText mode={coach} /></div>
+        </Panel>
+        <Panel className={`${CARD} ${WIDE_CARD}`}>
+          <div className={`grid grid-cols-2 place-items-center bg-board-light px-4 ${PICTURE}`}>
+            <RealIcon className="h-24 sm:h-28" />
+            <GhostIcon className="h-24 sm:h-28" />
+          </div>
+          <div className="p-5">
+            <ModeText mode={tactics} />
+          </div>
+        </Panel>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
-        <Panel className={`${CARD} grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_12rem] lg:row-span-2 lg:grid-cols-1 lg:content-between`}>
-          <div className="lg:order-last">
-            <ModeText mode={play} />
+        <Panel className={CARD + " " + WIDE_CARD}>
+          <div className={PICTURE + " relative overflow-hidden"}>
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
+              <BoardPreview position={START_POSITION} label="Starting position"/>
+            </div>
           </div>
-          <div className="mx-auto w-full max-w-56 xl:max-w-64">
-            <BoardPreview position={START_POSITION} label="Board in the starting position" />
-          </div>
+          <div className="p-5"><ModeText mode={play} /></div>
         </Panel>
 
         <Panel className={`${CARD} ${WIDE_CARD}`}>
           <div className={`relative overflow-hidden ${PICTURE}`}>
-            <div className="absolute inset-x-0 top-1/2 -translate-y-[56%] sm:-left-28 sm:w-[28rem]">
-              <BoardPreview {...BLUNDER} />
+            <div className="absolute inset-x-0 top-1/2 -translate-y-[56%] sm:-left-10 sm:w-[20rem]">
+              <LivingBoardPreview />
             </div>
           </div>
           <div className="p-5">
-            <ModeText mode={coach} />
+            <ModeText mode={powers} />
           </div>
         </Panel>
 
-        <Panel className={`${CARD} ${WIDE_CARD}`}>
-          <Image
-            src={cidade}
-            alt="Miniature town with a chessboard square, where the hero meets Bishop"
-            sizes="(min-width: 640px) 20rem, 100vw"
-            className={`object-cover object-[62%_40%] ${PICTURE}`}
-          />
-          <div className="p-5">
-            <ModeText mode={rpg} />
+        <Panel className={CARD + " flex items-center gap-4 p-5"}>
+          <GhostIcon className="w-24 shrink-0 sm:w-32"/>
+          <div>
+            <h2 className="font-display text-2xl">Spot the difference</h2>
+            <p className="mt-1 leading-snug">One piece moved. Which board still has a winning tactic?</p>
+            <Link href="/tactics/twins" className="mt-3 inline-block border-2 border-ink bg-gold px-3 py-2 font-display text-base after:absolute after:inset-0 hover:bg-sun">Compare positions</Link>
           </div>
         </Panel>
       </div>

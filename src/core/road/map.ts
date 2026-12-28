@@ -14,12 +14,14 @@ export interface Door {
   arrive: Cell;
 }
 
+/** O que muda na paisagem fora de casa. */
+export type Land = "home" | "harbor" | "snow";
+
 export interface TownMap {
+  land: Land;
   width: number;
   height: number;
   start: Cell;
-  /** Modelos do tamanho do lugar inteiro, já na posição certa. */
-  floors: readonly string[];
   /** Dentro de uma casa não há grama, mata nem lago. */
   indoor: boolean;
   square: Area | null;
@@ -42,10 +44,10 @@ export interface TownMap {
 
 /** A cidade onde o Road To GM começa. É a mesma em todos os países, só a bandeira muda. */
 export const TOWN: TownMap = {
+  land: "home",
   width: 26,
   height: 20,
   start: [12, 12],
-  floors: ["pedras", "praca"],
   indoor: false,
   square: [9, 6, 16, 11],
   pond: [18, 13, 22, 16],
@@ -100,17 +102,45 @@ export const TOWN: TownMap = {
   scoreboard: null,
 };
 
-/** A porta do clube de xadrez, que só abre no dia do torneio. */
+/** A porta do clube de xadrez, que só abre do segundo ao quinto capítulo. */
 const CLUB_DOOR: Cell = [5, 7];
+
+/** O litoral do regional: o mar fica atrás das casas, e o caminho do norte vira um píer. */
+const HARBOR: TownMap = {
+  ...TOWN,
+  land: "harbor",
+  pond: [-16, -16, 41, 1],
+  buildings: [[2, 3, 8, 6], [17, 3, 21, 5]],
+  houses: [["clube", 5, 4.5], ["mercearia", 19, 4]],
+  fences: [],
+  flowerBeds: [],
+  trees: [],
+  objects: [...TOWN.objects.filter(([name]) => name !== "mesa"), ["mesa", 10, 10], ["banco", 9, 15]],
+};
+/** Coqueiros e guarda-sóis da praia. */
+export const PALMS: readonly Cell[] = [[1, 5], [10, 4], [15, 3], [23, 5], [1, 12], [6, 13], [20, 13], [24, 16], [3, 17], [17, 16]];
+export const PARASOLS: readonly Cell[] = [[8, 13], [16, 13], [22, 15], [4, 15]];
+
+/** A terra gelada do nacional. O lago congelou. */
+const SNOW: TownMap = {
+  ...TOWN,
+  land: "snow",
+  start: [12, 12],
+  houses: TOWN.houses,
+  flowerBeds: [],
+  trees: TOWN.trees.map(([, x, z]): Placed => ["pinheiro", x, z]),
+};
+export const SNOWMEN: readonly Cell[] = [[9, 14], [17, 15]];
 /** As mesas do torneio, da primeira à última. */
 export const BOARDS: readonly Cell[] = [[8, 4], [3, 6], [8, 8], [13, 6]];
 
 /** O salão do clube, onde o torneio regional acontece. */
-export const HALL: TownMap = {
+export const CLUB_EXIT: Cell = [5, 8];
+const HALL: TownMap = {
+  land: "home",
   width: 17,
   height: 11,
   start: [5, 9],
-  floors: ["salao", "tapete"],
   indoor: true,
   square: null,
   pond: null,
@@ -133,23 +163,49 @@ export const HALL: TownMap = {
     ["trofeu", 14, 1],
     ["relogios", 11, 1],
   ],
-  bunting: [[[0, 1], [4.5, 1]], [[11.5, 1], [16, 1]]],
-  doors: [{ cell: [5, 10], to: "town", arrive: [5, 8] }],
+  bunting: [],
+  doors: [{ cell: [5, 10], to: "town", arrive: CLUB_EXIT }],
   scoreboard: [8, 1],
 };
 
-/** Cada lugar, no capítulo em que a pessoa está. No segundo, a cidade se enfeita e o clube abre. */
+/** No capítulo das lendas, o livro de onde elas saíram fica no lugar da tabela. */
+const LEGENDS_HALL: TownMap = {
+  ...HALL,
+  objects: [...HALL.objects, ["livro", 11, 3]],
+  scoreboard: null,
+};
+
+// The original marble board remains the centre of the championship gardens.
+const GARDENS: TownMap = {
+  ...TOWN,
+  paths: [...TOWN.paths, [10, 2, 15, 5], [8, 8, 17, 9], [10, 12, 15, 13]],
+  flowerBeds: [[9, 14, 11, 14], [14, 14, 16, 14], [10, 5, 10, 5], [15, 5, 15, 5]],
+  objects: [
+    ...TOWN.objects.filter(([name]) => name !== "banco"),
+    ["fonte", 10, 4], ["fonte", 15, 4],
+    ["poste", 10, 2], ["poste", 15, 2],
+    ["banco", 9, 13], ["banco", 16, 13],
+  ],
+  bunting: [[[10, 2], [15, 2]]],
+};
+
+const AWAY: Partial<Record<number, TownMap>> = { 2: HARBOR, 3: SNOW };
+const CLUB_CHAPTERS = { first: 2, last: 5 };
+const LEGENDS_CHAPTER = 5;
+
+/** Cada lugar, no capítulo em que a pessoa está. */
 export function mapOf(place: PlaceId, chapter: number): TownMap {
-  if (place === "hall") return HALL;
-  if (chapter < 2) return TOWN;
+  if (place === "hall") return chapter === LEGENDS_CHAPTER ? LEGENDS_HALL : { ...HALL, land: AWAY[chapter]?.land ?? "home" };
+  if (chapter < CLUB_CHAPTERS.first) return TOWN;
+  if (chapter > CLUB_CHAPTERS.last) return GARDENS;
   return {
-    ...TOWN,
-    bunting: [[[9, 7], [16, 7]]],
+    ...(AWAY[chapter] ?? GARDENS),
+    bunting: chapter >= 4 ? GARDENS.bunting : [[[9, 7], [16, 7]]],
     doors: [{ cell: CLUB_DOOR, to: "hall", arrive: HALL.start }],
   };
 }
 
-/** O salão só existe a partir do segundo capítulo. */
+/** O salão só abre enquanto há torneio ou lendas nele. */
 export function placeIn(chapter: number, place: PlaceId): PlaceId {
-  return chapter < 2 ? "town" : place;
+  return chapter < CLUB_CHAPTERS.first || chapter > CLUB_CHAPTERS.last ? "town" : place;
 }

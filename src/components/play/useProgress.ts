@@ -2,9 +2,16 @@
 
 import { useSyncExternalStore } from "react";
 import { forgetDuels } from "@/components/board/savedDuel";
+import { forgetCoach } from "@/components/coach/useCoach";
+import { forgetNotebook } from "@/components/coach/notebookStore";
+import { savedRival, savedTraining } from "@/components/coach/savedTraining";
 import { forgetTown } from "@/components/town/place";
 import { forgetFinishedGames } from "./finishedGames";
-import { saveMatch } from "./savedMatch";
+import { currentPuzzle } from "@/components/tactics/currentPuzzle";
+import { forgetFamous } from "@/components/tactics/savedFamous";
+import { powersMatch } from "@/components/powers/savedPowers";
+import { playMatch } from "./savedMatch";
+import { keepUp, playedOn } from "@/core/badges/record";
 import { award, EMPTY_PROGRESS, parseProgress, type Progress } from "@/core/progress/progress";
 
 /** O progresso fica no navegador. Com login, useAccount também guarda uma cópia na conta. */
@@ -28,9 +35,14 @@ function publish(next: Progress | null) {
   for (const listener of listeners) listener();
 }
 
-/** Guarda o que a pessoa acabou de fazer e soma os pontos no nível dela. */
+/** Guarda o que a pessoa acabou de fazer, soma os pontos no nível dela e dá os badges que ela ganhou. */
 export function updateProgress(change: (progress: Progress) => Progress) {
-  replaceProgress((current) => award(current, change(current)));
+  replaceProgress((current) => keepUp(current, award(current, change(current)), Date.now()));
+}
+
+/** Conta o dia de quem terminou algo que não muda o resto do progresso, como uma partida com ajuda. */
+export function markPlayed() {
+  updateProgress((current) => playedOn(current, Date.now()));
 }
 
 /** Troca o progresso inteiro, sem dar pontos: para juntar aparelhos, restaurar ou apagar. */
@@ -48,9 +60,35 @@ export function replaceProgress(change: (progress: Progress) => Progress) {
 export function eraseProgress() {
   replaceProgress(() => EMPTY_PROGRESS);
   forgetFinishedGames();
-  saveMatch(null);
+  playMatch.save(null);
+  powersMatch.save(null);
+  currentPuzzle.save(null);
+  forgetFamous();
   forgetTown();
   forgetDuels();
+  forgetCoach();
+  forgetNotebook();
+  savedTraining.save(null);
+  savedRival.save(null);
+}
+
+/** Tudo o que o site guarda neste navegador além do progresso: partidas, treinador e lugar na cidade. */
+export function readTheRest(): Record<string, unknown> {
+  const found: Record<string, unknown> = {};
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith("blundercoach.") || key === KEY) continue;
+      const text = localStorage.getItem(key)!;
+      try {
+        found[key] = JSON.parse(text);
+      } catch {
+        found[key] = text;
+      }
+    }
+  } catch {
+    // Sem armazenamento, não há mais nada para levar.
+  }
+  return found;
 }
 
 function handleStorage(event: StorageEvent) {

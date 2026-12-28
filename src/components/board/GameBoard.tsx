@@ -1,25 +1,14 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
-import { Chessboard, type PieceRenderObject } from "react-chessboard";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { BOARDS, DEFAULT_BOARD, equippedBoard } from "@/core/skins/boards";
+import { useProgress } from "@/components/play/useProgress";
+import { MoveEffect } from "@/components/skins/MoveEffect";
+import { Chessboard } from "react-chessboard";
+import { PIECES_OF, SkinIcon } from "@/components/skins/SkinShape";
+import { useChosenSet } from "@/components/skins/useSkins";
 import type { Color, MoveInput, Promotion } from "@/core/chess/game";
-import { PieceIcon, PieceShape, type PieceCode } from "./PieceIcon";
 import { useBoardKeys } from "./useBoardKeys";
-
-const CODES: PieceCode[] = ["p", "n", "b", "r", "q", "k"];
-
-const PIECES: PieceRenderObject = Object.fromEntries(
-  CODES.flatMap((piece) =>
-    (["white", "black"] as const).map((color) => [
-      `${color[0]}${piece.toUpperCase()}`,
-      () => (
-        <svg viewBox="0 0 45 45" className="size-full">
-          <PieceShape piece={piece} color={color} />
-        </svg>
-      ),
-    ]),
-  ),
-);
 
 const PROMOTIONS: { piece: Promotion; name: string }[] = [
   { piece: "q", name: "Queen" },
@@ -42,6 +31,17 @@ const CHECK: CSSProperties = { backgroundColor: "var(--color-sun)" };
 const TARGET: CSSProperties = {
   backgroundImage: "radial-gradient(circle, var(--color-ink) 17%, transparent 18%)",
 };
+/** Um lance que gasta um poder. */
+const POWER: CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle, var(--color-gold) 20%, var(--color-ink) 21%, var(--color-ink) 30%, transparent 31%)",
+};
+/** Uma casa vazia que o poder pode atingir. É menor, porque aparecem muitas de uma vez. */
+const SPOT: CSSProperties = {
+  backgroundImage: "radial-gradient(circle, var(--color-gold) 10%, var(--color-ink) 11%, var(--color-ink) 17%, transparent 18%)",
+};
+/** Uma peça que o poder pode atingir ou levar. */
+const AIM: CSSProperties = { boxShadow: "inset 0 0 0 3px var(--color-ink), inset 0 0 0 7px var(--color-gold)" };
 const CURSOR = "inset 0 0 0 4px var(--color-ink), inset 0 0 0 8px var(--color-gold)";
 const CAPTURE: CSSProperties = { boxShadow: "inset 0 0 0 5px var(--color-ink)" };
 
@@ -60,6 +60,12 @@ interface GameBoardProps {
   checkedSquare?: string | null;
   onMove: (move: MoveInput) => void;
   onCancelPremove?: () => void;
+  /** Os lances de agora gastam um poder. Um lance com a mesma origem e destino vale com um toque só. */
+  powers?: boolean;
+  /** O que há no chão de uma casa, desenhado embaixo da peça, e como um leitor de tela o chama. */
+  ground?: ReadonlyMap<string, { art: ReactNode; name: string }>;
+  /** O que passa por cima do tabuleiro, como um efeito. */
+  children?: ReactNode;
 }
 
 export function GameBoard({
@@ -73,6 +79,9 @@ export function GameBoard({
   checkedSquare,
   onMove,
   onCancelPremove,
+  powers = false,
+  ground,
+  children,
 }: GameBoardProps) {
   const [selection, setSelection] = useState<string | null>(null);
   const [promoting, setPromoting] = useState<{ fen: string; from: string; to: string } | null>(null);
@@ -95,11 +104,15 @@ export function GameBoard({
 
   function handleSquare(square: string) {
     if (premove) onCancelPremove?.();
+    if (tryMove(square, square)) return;
     if (selected && selected !== square && tryMove(selected, square)) return;
     const movable = moves.some((move) => move.from === square);
     setSelection(movable && selected !== square ? square : null);
   }
 
+  const set = useChosenSet();
+  const progress = useProgress();
+  const board = progress ? equippedBoard(progress.road,progress.board) : DEFAULT_BOARD;
   const keys = useBoardKeys(orientation, handleSquare);
   // O Next guarda as páginas visitadas, então pode haver mais de um tabuleiro no documento.
   const id = useId();
@@ -109,9 +122,12 @@ export function GameBoard({
   if (checkedSquare) styles[checkedSquare] = CHECK;
   if (premove) styles[premove.from] = styles[premove.to] = PREMOVE;
   for (const square of hint) styles[square] = { ...styles[square], ...HINT };
+  if (powers && !selected) {
+    for (const { from, to } of moves) styles[from] = { ...styles[from], ...(from === to && !occupied.has(to) ? SPOT : AIM) };
+  }
   if (selected) styles[selected] = SELECTED;
   for (const { to } of targets) {
-    styles[to] = { ...styles[to], ...(occupied.has(to) ? CAPTURE : TARGET) };
+    styles[to] = { ...styles[to], ...(powers ? POWER : occupied.has(to) ? CAPTURE : TARGET) };
   }
 
   if (keys.cursor) styles[keys.cursor] = { ...styles[keys.cursor], boxShadow: CURSOR };
@@ -124,32 +140,47 @@ export function GameBoard({
       className="relative border-4 border-ink"
     >
       <p aria-live="polite" className="sr-only">
-        {keys.cursor && describeSquare(keys.cursor, occupied, selected, targets)}
+        {keys.cursor && describeSquare(keys.cursor, occupied, selected, targets, powers, ground?.get(keys.cursor)?.name)}
       </p>
       <Chessboard
         options={{
           id,
           position: fen,
           boardOrientation: orientation,
-          pieces: PIECES,
-          lightSquareStyle: { backgroundColor: "var(--color-board-light)" },
-          darkSquareStyle: { backgroundColor: "var(--color-board-dark)" },
+          pieces: PIECES_OF[set],
+          lightSquareStyle: { backgroundColor: BOARDS[board.id].light },
+          darkSquareStyle: { backgroundColor: BOARDS[board.id].dark },
           lightSquareNotationStyle: NOTATION,
           darkSquareNotationStyle: NOTATION,
           alphaNotationStyle: { ...NOTATION, position: "absolute", bottom: 0, right: 2 },
           numericNotationStyle: { ...NOTATION, position: "absolute", top: 0, left: 2 },
           dropSquareStyle: { boxShadow: "inset 0 0 0 5px var(--color-gold)" },
           squareStyles: styles,
+          ...(ground && {
+            squareRenderer: ({ square, children }) => (
+              <div className="relative size-full" style={styles[square]}>
+                {ground.has(square) && (
+                  <>
+                    {ground.get(square)!.art}
+                    <div className="absolute inset-0" style={{ ...styles[square], backgroundColor: undefined }} />
+                  </>
+                )}
+                <div className="relative size-full">{children}</div>
+              </div>
+            ),
+          }),
           allowDrawingArrows: false,
           arrows: arrow ? [{ startSquare: arrow.from, endSquare: arrow.to, color: "var(--color-sun)" }] : [],
           allowDragging: moves.length > 0,
-          canDragPiece: ({ square }) => moves.some((move) => move.from === square),
+          canDragPiece: ({ square }) => moves.some((move) => move.from === square && move.to !== square),
           onSquareClick: ({ square }) => handleSquare(square),
           onSquareRightClick: () => onCancelPremove?.(),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && tryMove(sourceSquare, targetSquare),
         }}
       />
+      {board.effects && lastMove && !powers && <MoveEffect key={fen} id={board.id} to={lastMove.to} side={orientation}/>}
+      {children}
       {promotion && (
         <div
           role="dialog"
@@ -170,7 +201,7 @@ export function GameBoard({
                   }}
                   className="border-2 border-ink px-1 py-2 text-base font-bold hover:bg-board-light"
                 >
-                  <PieceIcon piece={piece} color={orientation} className="mx-auto size-12" />
+                  <SkinIcon set={set} piece={piece} color={orientation} className="mx-auto size-12" />
                   {name}
                 </button>
               ))}
@@ -195,12 +226,15 @@ function describeSquare(
   pieces: ReadonlyMap<string, string>,
   selected: string | null,
   targets: readonly MoveInput[],
+  powers: boolean,
+  ground?: string,
 ) {
   const notes = [
     square,
     pieces.get(square) ?? "empty",
+    ground,
     selected === square && "chosen",
-    targets.some(({ to }) => to === square) && "you can move here",
+    targets.some(({ to }) => to === square) && (powers ? "you can use your power to get here" : "you can move here"),
   ];
   return notes.filter(Boolean).join(", ");
 }

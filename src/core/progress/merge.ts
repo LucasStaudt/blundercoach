@@ -1,7 +1,12 @@
-import { recordMarks, trimGames, type Progress } from "./progress";
-import { joinGames, trimCoached, type CoachProgress } from "../coach/habits";
+import { mergeBadges, settle } from "../badges/record";
+import { mergeRivals } from "../coach/rivalSync";
+import { mergeForm } from "./form";
+import { recordMarks, trimGames, type Progress, type RatedMode } from "./progress";
+import { joinGames, trimCoached, trimHistory, type CoachProgress } from "../coach/habits";
 import { mergeAnswers } from "../openings/training";
+import { mergeTactics, tacticsHistory, type TacticsProgress } from "../tactics/record";
 import { mergeRoad } from "../road/road";
+import { mergePieces } from "../skins/skins";
 import type { LevelId } from "../engine/levels";
 import { pointsBetween } from "./level";
 import type { Rating } from "./glicko";
@@ -9,24 +14,41 @@ import type { Marks } from "./marks";
 
 /** Junta o progresso de dois aparelhos sem perder partidas nem marcas. */
 export function mergeProgress(a: Progress, b: Progress): Progress {
-  const games = new Map([...a.games, ...b.games].map((game) => [`${game.at} ${game.level}`, game]));
-  const all = [...games.values()].sort((x, y) => x.at - y.at);
   const joined = {
     version: 1 as const,
-    rating: pickRating(a, b),
-    games: trimGames(all),
+    ...mergeRated(a, b),
     marks: a.marks,
+    elements: mergeRated(a.elements, b.elements),
+    tactics: mergeTactics(a.tactics, b.tactics, pickRating(playedTactics(a), playedTactics(b))),
+    form: mergeForm(a.form, b.form),
     coach: mergeCoach(a.coach, b.coach),
     openings: mergeAnswers(a.openings, b.openings),
     road: mergeRoad(a.road, b.road),
+    rivals: mergeRivals(a.rivals,b.rivals),
+    pieces: mergePieces(a.pieces, b.pieces),
+    board: b.board.at > a.board.at ? b.board : a.board,
+    badges: mergeBadges(a.badges, b.badges),
     points: 0,
   };
   const merged = Object.entries(b.marks).reduce<Progress>(
     (progress, [level, marks]) => recordMarks(progress, level as LevelId, marks as Marks),
     joined,
   );
-  return { ...merged, points: Math.max(a.points, b.points, pointsBetween(null, merged)) };
+  return settle({ ...merged, points: Math.max(a.points, b.points, pointsBetween(null, merged)) });
 }
+
+function mergeRated(a: RatedMode, b: RatedMode): RatedMode {
+  const games = new Map([...a.games, ...b.games].map((game) => [`${game.at} ${game.level}`, game]));
+  return {
+    rating: pickRating(a, b),
+    games: trimGames([...games.values()].sort((x, y) => x.at - y.at)),
+  };
+}
+
+const playedTactics = ({ tactics }: { tactics: TacticsProgress }) => ({
+  rating: tactics.rating,
+  games: tacticsHistory(tactics),
+});
 
 function mergeCoach(a: CoachProgress, b: CoachProgress): CoachProgress {
   const games = new Map(a.games.map((game) => [game.id, game]));
@@ -34,7 +56,12 @@ function mergeCoach(a: CoachProgress, b: CoachProgress): CoachProgress {
     const known = games.get(game.id);
     games.set(game.id, known ? joinGames(known, game) : game);
   }
-  return { rating: pickRating(a, b), games: trimCoached([...games.values()]) };
+  const history = new Map([...a.history, ...b.history].map((point) => [point.at, point]));
+  return {
+    rating: pickRating(a, b),
+    history: trimHistory([...history.values()]),
+    games: trimCoached([...games.values()]),
+  };
 }
 
 /** O que os dois modos têm em comum: um rating e quando cada coisa aconteceu. */

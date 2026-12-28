@@ -1,12 +1,4 @@
 import type { StaticImageData } from "next/image";
-import street from "@/assets/heroes/street.webp";
-import punk from "@/assets/heroes/punk.webp";
-import royal from "@/assets/heroes/royal.webp";
-import shadow from "@/assets/heroes/shadow.webp";
-import star from "@/assets/heroes/star.webp";
-import cadet from "@/assets/heroes/cadet.webp";
-import varsity from "@/assets/heroes/varsity.webp";
-import casual from "@/assets/heroes/casual.webp";
 import hairMessy from "@/assets/heroes/hair-messy.webp";
 import hairSpiky from "@/assets/heroes/hair-spiky.webp";
 import hairSwept from "@/assets/heroes/hair-swept.webp";
@@ -34,9 +26,6 @@ import outfitVarsity from "@/assets/heroes/outfit-varsity.webp";
 import outfitCasual from "@/assets/heroes/outfit-casual.webp";
 import type { Look } from "@/core/road/looks";
 
-/** Os retratos da tela de criação. Saem dos mesmos modelos 3D da cidade. */
-export const PORTRAITS: Record<Look["outfit"], StaticImageData> = { street, punk, royal, shadow, star, cadet, varsity, casual };
-
 interface Picture {
   image: StaticImageData;
   label: string;
@@ -52,9 +41,9 @@ export const HAIR_PICTURES: Record<Look["hair"], Picture> = {
   afro: { image: hairAfro, label: "Afro" },
   puffs: { image: hairPuffs, label: "Two puffs" },
   locs: { image: hairLocs, label: "Locs" },
-  braids: { image: hairBraids, label: "Long braids" },
+  braids: { image: hairBraids, label: "Cornrow braids" },
   ponytail: { image: hairPonytail, label: "Ponytail" },
-  bun: { image: hairBun, label: "Top bun" },
+  bun: { image: hairBun, label: "Braided crown" },
   bob: { image: hairBob, label: "Bob with bangs" },
   long: { image: hairLong, label: "Long and loose" },
   beanie: { image: hairBeanie, label: "Beanie" },
@@ -63,12 +52,12 @@ export const HAIR_PICTURES: Record<Look["hair"], Picture> = {
 };
 
 export const OUTFIT_PICTURES: Record<Look["outfit"], Picture> = {
-  street: { image: outfitStreet, label: "Hoodie and cargo pants" },
-  punk: { image: outfitPunk, label: "Studded jacket and checkered pants" },
+  street: { image: outfitStreet, label: "Moss cloak and satchel" },
+  punk: { image: outfitPunk, label: "Crimson mantle and leather vest" },
   royal: { image: outfitRoyal, label: "Red coat and cape" },
   shadow: { image: outfitShadow, label: "Dark tunic and long scarf" },
-  star: { image: outfitStar, label: "Golden jacket and flared pants" },
-  cadet: { image: outfitCadet, label: "Orange flight suit" },
-  varsity: { image: outfitVarsity, label: "Varsity jacket" },
-  casual: { image: outfitCasual, label: "Open plaid shirt and backpack" },
+  star: { image: outfitStar, label: "Saffron tunic and plum sash" },
+  cadet: { image: outfitCadet, label: "Scout’s jerkin" },
+  varsity: { image: outfitVarsity, label: "Guild captain’s cloak" },
+  casual: { image: outfitCasual, label: "Scholar’s robes" },
 };

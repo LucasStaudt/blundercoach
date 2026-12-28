@@ -9,7 +9,7 @@ const AGE_NAMES: readonly { age: Age; label: string }[] = [
   { age: "kid", label: "Kid" },
   { age: "teen", label: "Teen" },
 ];
-const TURN = Math.PI / 4;
+const TURN = Math.PI / 2;
 const BUTTON = "min-h-11 cursor-pointer border-2 border-ink px-3 text-base font-bold hover:bg-gold";
 
 interface HeroPreviewProps {
@@ -19,7 +19,7 @@ interface HeroPreviewProps {
   start: Age;
 }
 
-/** O personagem em 3D, montado com o que a pessoa escolheu até agora. */
+/** O aventureiro ilustrado, montado com o que a pessoa escolheu até agora. */
 export function HeroPreview({ look, view, start }: HeroPreviewProps) {
   const container = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<HeroStage | null>(null);
@@ -67,7 +67,7 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
   useEffect(() => stage?.frame(view), [stage, view]);
 
   return (
-    <div className="relative h-full min-h-0 border-2 border-ink bg-[#8fd0a6]">
+    <div className="relative h-full min-h-0 border-2 border-ink bg-[#ede1c6]">
       <div ref={container} className="absolute inset-0" />
       {status !== "ready" && (
         <div role="status" className="absolute inset-0 grid place-content-center gap-2 p-4 text-center">
@@ -75,7 +75,7 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
             <p>Getting dressed…</p>
           ) : (
             <>
-              <p>We couldn&apos;t load the 3D preview. You can still choose and play.</p>
+              <p>We couldn&apos;t load the preview. You can still choose and play.</p>
               <button
                 type="button"
                 onClick={() => {

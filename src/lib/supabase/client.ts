@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { supabaseEnv } from "./env";
+import { cookieOptions, supabaseEnv } from "./env";
 
 let client: Promise<SupabaseClient> | null = null;
 
@@ -7,6 +7,6 @@ let client: Promise<SupabaseClient> | null = null;
 export function browserSupabase(): Promise<SupabaseClient> | null {
   if (!supabaseEnv) return null;
   const { url, key } = supabaseEnv;
-  client ??= import("@supabase/ssr").then(({ createBrowserClient }) => createBrowserClient(url, key));
+  client ??= import("@supabase/ssr").then(({ createBrowserClient }) => createBrowserClient(url, key, { cookieOptions }));
   return client;
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { isProvisional, type Rating } from "@/core/progress/glicko";
 import { marksFor } from "@/core/progress/marks";
 import { chooseStart, STARTING_POINTS, type Progress } from "@/core/progress/progress";
+import { signed } from "./gameText";
 import { Marks } from "./Marks";
 import { updateProgress } from "./useProgress";
 
@@ -82,31 +83,35 @@ export interface GameReport {
   /** Null quando a partida não valeu rating. */
   rating: { before: number; after: number } | null;
   helped: boolean;
-  won: boolean;
-  mistakes: number | null;
-  reviewFailed: boolean;
+  /** Só no Play: a revisão dos lances, que dá os peões de uma vitória. */
+  review?: { won: boolean; mistakes: number | null; failed: boolean };
 }
 
-export function ReportCard({ report }: { report: GameReport }) {
-  const { rating, helped, won, mistakes, reviewFailed } = report;
+/** O que mudou no rating, em pontos inteiros. Null quando a partida não valeu. */
+export function ratingChange(before: Rating | null, after: Rating | null, helped: boolean): GameReport["rating"] {
+  return before && after && !helped ? { before: Math.round(before.value), after: Math.round(after.value) } : null;
+}
+
+export function ReportCard({ report, title = "Your rating" }: { report: GameReport; title?: string }) {
+  const { rating, helped, review } = report;
   const change = rating ? rating.after - rating.before : 0;
   return (
     <div aria-live="polite" className="mt-3 border-2 border-ink p-3">
       {rating ? (
       <p className="flex items-baseline justify-between gap-3">
-        <strong>Your rating</strong>
+        <strong>{title}</strong>
         <span>
           <strong className="font-display text-2xl font-normal">{rating.after}</strong>{" "}
-          <span className="text-base">({change > 0 ? `+${change}` : change === 0 ? "no change" : `−${-change}`})</span>
+          <span className="text-base">({signed(change)})</span>
         </span>
       </p>
       ) : (
         <p>{helped ? "You used help, so this game was not rated." : "This game was not rated."}</p>
       )}
-      {won && (
+      {review?.won && (
         <div className="mt-3 flex items-center gap-3">
-          <Marks count={mistakes === null ? 1 : marksFor(mistakes)} large />
-          <p className="text-base">{helped ? "You won with help." : describe(mistakes, reviewFailed)}</p>
+          <Marks count={review.mistakes === null ? 1 : marksFor(review.mistakes)} large />
+          <p className="text-base">{helped ? "You won with help." : describe(review.mistakes, review.failed)}</p>
         </div>
       )}
     </div>

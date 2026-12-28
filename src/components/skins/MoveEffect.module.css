@@ -1,0 +1,37 @@
+.effect {
+  position:absolute;
+  pointer-events:none;
+  z-index:4;
+  width:12.5%;
+  height:12.5%;
+  opacity:0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .easy {
+    border: 3px solid #ebffff;
+    box-shadow: 0 0 0 3px #0c729c, inset 0 0 0 3px #0c729c;
+    border-radius:50%;
+    animation: wave 540ms ease-out;
+  }
+  .medium {
+    background:repeating-conic-gradient(#ffec79 0deg 7deg, transparent 7deg 30deg);
+    mask:radial-gradient(circle,transparent 34%,black 37% 56%,transparent 62%);
+    animation:wave 520ms ease-out;
+  }
+  .hard {
+    border:3px dashed white;
+    outline:2px solid #633fb2;
+    border-radius:45%;
+    animation:orbit 680ms ease-out;
+  }
+}
+@keyframes wave {
+  0% {transform:scale(.55);opacity:0}
+  28% {opacity:1}
+  100% {transform:scale(1.4);opacity:0}
+}
+@keyframes orbit {
+  0% {transform:rotate(-70deg) scale(1.3);opacity:0}
+  40% {opacity:1}
+  100% {transform:rotate(35deg) scale(.85);opacity:0}
+}

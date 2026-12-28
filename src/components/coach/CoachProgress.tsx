@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { RatingBox } from "@/components/play/PlayerRating";
+import { dayOf, RatingChart } from "@/components/play/RatingChart";
 import { useProgress } from "@/components/play/useProgress";
 import { Panel } from "@/components/ui/Panel";
 import { Habits } from "./Habits";
@@ -15,12 +16,17 @@ export function CoachProgress() {
   const tries = coach.games.flatMap(({ mistakes }) => mistakes).filter(({ solved }) => solved !== null);
   const right = tries.filter(({ solved }) => solved).length;
   return (
-    <Panel className="p-5">
+    <Panel id="coach" className="p-5">
       <h2 className="font-display text-2xl">Coach</h2>
       {coach.rating && (
         <RatingBox title="Your coach rating" rating={coach.rating}>
-          {tries.length} positions tried
+          {tries.length} {tries.length === 1 ? "position" : "positions"} tried
         </RatingBox>
+      )}
+      {coach.history.length > 1 && (
+        <div className="mt-4">
+          <RatingChart points={coach.history.map(({ at, rating }) => ({ rating, note: dayOf(at) }))} unit="position" />
+        </div>
       )}
       {tries.length > 0 && (
         <p className="mt-3">

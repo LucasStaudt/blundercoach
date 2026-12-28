@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import type { Cell } from "@/core/road/map";
 
-const GOLD = "#ffc24b";
-const FLAG = { width: 1.24, height: 0.93, segments: 14 };
+const GOLD = "#e0a94a";
+const FLAG = { width: 0.9, height: 0.675, segments: 14 };
 const POLE_HEIGHT = 3.1;
 
 export interface Landmark {
@@ -14,10 +14,10 @@ export interface Landmark {
 export function createFlagpole([x, z]: Cell, flagUrl: string | null): Landmark {
   const object = new THREE.Group();
   object.position.set(x, 0, z);
-  const wood = new THREE.MeshStandardMaterial({ color: "#f4efdc", roughness: 0.7 });
+  const wood = new THREE.MeshStandardMaterial({ color: "#563a23", roughness: 0.7 });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, POLE_HEIGHT, 10), wood);
   pole.position.y = POLE_HEIGHT / 2;
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.16, 8), new THREE.MeshStandardMaterial({ color: "#cfcab2" }));
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.16, 8), new THREE.MeshStandardMaterial({ color: "#8d7b5c" }));
   base.position.y = 0.08;
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.4 }));
   tip.position.y = POLE_HEIGHT + 0.05;
@@ -30,6 +30,23 @@ export function createFlagpole([x, z]: Cell, flagUrl: string | null): Landmark {
       cloth.map = texture;
       cloth.needsUpdate = true;
     });
+  }
+  if (!flagUrl) {
+    const banner = document.createElement("canvas");
+    banner.width = 160;
+    banner.height = 120;
+    const pen = banner.getContext("2d")!;
+    pen.fillStyle = "#741f1c";
+    pen.fillRect(0,0,160,120);
+    pen.strokeStyle = pen.fillStyle = "#f7d288";
+    pen.lineWidth = 4;
+    pen.strokeRect(6,6,148,108);
+    pen.font = "80px serif";
+    pen.textAlign = "center";
+    pen.fillText("♜",80,88);
+    cloth.color.set("#ffffff");
+    cloth.map = new THREE.CanvasTexture(banner);
+    cloth.map.colorSpace = THREE.SRGBColorSpace;
   }
   const shape = new THREE.PlaneGeometry(FLAG.width, FLAG.height, FLAG.segments, 1).translate(FLAG.width / 2, 0, 0);
   const flag = new THREE.Mesh(shape, cloth);
@@ -53,7 +70,7 @@ export function createFlagpole([x, z]: Cell, flagUrl: string | null): Landmark {
   };
 }
 
-const BUNTING = { height: 2.35, sag: 0.45, step: 0.34, colors: ["#ff5a36", GOLD, "#fbf6e6", "#1f8f8a"] };
+const BUNTING = { height: 2.35, sag: 0.45, step: 0.34, colors: ["#a8362a", "#d9a441", "#efe0bd", "#1f6a4c"] };
 
 /** O varal de bandeirinhas do torneio, de um poste ao outro. */
 export function createBunting([x1, z1]: Cell, [x2, z2]: Cell): Landmark {

@@ -1,57 +1,126 @@
 import type { Metadata } from "next";
-import { Panel } from "@/components/ui/Panel";
+import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { siteConfig } from "@/config/site";
 import { MINIMUM_AGE } from "@/core/account/age";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  alternates: { languages: { "pt-BR": "/privacidade" } },
+};
 
-const SECTIONS = [
+// Mudou aqui? Mude também em /privacidade e em docs/dados-pessoais.md.
+const SECTIONS: LegalSection[] = [
+  {
+    title: "The short version",
+    text: "You can play everything without an account, and then your progress never leaves this browser. With an account, we store your name, email, picture and progress, so you find them on any device. We don't sell your data. Ads are optional and off by default.",
+  },
+  {
+    title: "Who is responsible for your data",
+    text: siteConfig.privacyContact ?? "We will add who runs this site and how to reach us before sign-in opens.",
+  },
   {
     title: "Playing without an account",
-    text: "Your level, ratings, games, pawns, opening answers, coach notes and Road To GM hero (name, look and country) stay in your browser. We don't receive them. Clearing your browser data erases them.",
+    text: "Your progress stays in this browser, and we don't receive it. It holds your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero (name, look and country). The browser also keeps your last 10 finished games, your coach's notebook (described below), any game, lesson or tactics position you left halfway, the coach you chose and where you are in the town. Rival results, links to mistakes in your notebook, whether you solved them, quest badges and answers to the latest Daily Five stay in this browser too.",
   },
   {
-    title: "Games you bring to your coach",
-    text: "Your coach looks at them in your browser, and we don't receive them. If you type a Chess.com username, your browser asks Chess.com for that player's public games. In your progress, we keep only the kind of mistake, the move number and whether you got it right.",
+    title: "What we store when you have an account",
+    items: [
+      {
+        name: "Your name, email, picture and Google account ID",
+        text: "Google gives us these when you sign in. We use them to recognize your account and to write to you about it.",
+      },
+      {
+        name: "Your progress",
+        text: "Your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero. Your account also stores campaign difficulties and wins, medals and the last 100 rival results with ratings, training topics and correction status. Replay positions stay on the device where you played.",
+      },
+      {
+        name: "Sign-in records",
+        text: "When you signed in, your IP address and your browser type. They help keep accounts safe.",
+      },
+    ],
+    after: "We keep all this until you delete your account. The moves of the games you play or bring stay in your browser.",
   },
   {
-    title: "Signing in with Google",
-    text: "We ask Google for your name, email address and picture, and nothing else. We use them to recognize your account. We store them together with your level, ratings, games, pawns, opening answers, coach notes and Road To GM hero, so you find them on any device.",
+    title: "Why the law lets us use it",
+    text: "We use your account and progress to give you the service you asked for (a contract, in the words of the law). We use sign-in and visit records because we have a legitimate interest in keeping the site safe. We don't use your data for anything else.",
   },
   {
     title: "Your age",
-    text: `You need to be ${MINIMUM_AGE} or older to create an account. We ask when you were born before you sign in, check it in your browser, and don't save it. Younger players can play without an account.`,
+    text: `You need to be ${MINIMUM_AGE} or older to create an account. We ask for your birth month and year before you sign in and check them in your browser. We don't save the date. Younger players can play everything without an account.`,
   },
   {
-    title: "Where your data is",
-    text: "Accounts and progress are stored by Supabase, the service that runs our database. Google handles the sign-in. We don't sell your data.",
+    title: "Games your coach reads",
+    text: "Your coach reads the games you play here without help, your lessons and the games you bring. All of it happens in your browser. We don't receive the games or the players' names.",
+    items: [
+      {
+        name: "Goes with your progress, and to your account if you have one",
+        text: "For each game, a short code made from the moves (so it isn't counted twice), when it was read, how many moves you made, how well you played, and up to three mistakes: the kind, the move number and whether you fixed it. We use this to estimate your rating and show what you repeat.",
+      },
+      {
+        name: "Stays in this browser: your coach's notebook",
+        text: "Up to 60 positions where you went wrong, for the daily challenge. The first 16 moves, the date and the result of up to 300 games, to show how your openings go. How you did when your coach tested you, and what you said you were thinking. It never goes to your account, and it's erased when you erase your progress.",
+      },
+    ],
   },
   {
-    title: "Cookies",
-    text: "If you sign in, we use cookies only to keep you signed in. There are no ads or tracking on the site today.",
+    title: "Who else handles your data",
+    items: [
+      { name: "Supabase", text: "Runs our database and accounts. Your account is stored in the United States." },
+      { name: "Google", text: "Handles the sign-in, and knows that you signed in here." },
+      {
+        name: "Chess.com",
+        text: "Where enabled, only if you submit a Chess.com username. Your browser asks Chess.com for that player's public games, so Chess.com sees the username and your IP address.",
+      },
+      {
+        name: "The company that hosts our pages",
+        text: "Like on any site, it receives your IP address and browser type, to deliver the pages and keep the site safe.",
+      },
+    ],
+    after: "These companies can work in the United States and other countries, so your data can leave the country where you live.",
   },
   {
-    title: "Your data is yours",
-    text: "On the Your progress page you can download everything we have about you, or delete your account. Deleting it erases your data from our database right away. Backups, when they exist, expire after that.",
+    title: "Cookies and browser storage",
+    items: [
+      {
+        name: "Progress and choices, in browser storage",
+        text: "They stay until you erase them on your profile or clear your browser's data.",
+      },
+      {
+        name: "Sign-in cookies, starting with “sb-”",
+        text: "Only if you sign in. They keep you signed in, last up to 400 days and go away when you sign out.",
+      },
+      {
+        name: "The age answer",
+        text: "If you can't create an account, this tab remembers only that until you close it.",
+      },
+    ],
+    after: "Where available, optional Google AdSense ads are only for adults who opt in. Google may receive your IP and browser details and use cookies to serve and measure ads. Change this tab’s choice in the footer. Turning ads off reloads the site and stops new ad requests. It does not erase existing Google cookies.",
+  },
+  {
+    title: "Your rights",
+    text: "You can see, download, correct and delete your data, ask who we shared it with, and object to how we use it. Downloading and deleting are on the Your profile page. Your name and picture come from Google, so change them there and sign in again. For anything else, write to us, and we'll answer within 15 days. You can also complain to the data protection authority where you live, such as the ANPD in Brazil or the ICO in the United Kingdom.",
+  },
+  {
+    title: "Deleting your account",
+    text: "Deleting removes your account and progress from our database right away, and it can't be undone. Security logs and backups kept by the companies above can last a little longer. You can also remove BlunderCoach from your Google account's connections.",
+  },
+  {
+    title: "Keeping it safe",
+    text: "The database lets each account reach only its own data, and the site doesn't handle passwords. No site can promise that nothing will ever go wrong. If a leak could harm you, we'll tell you and the authority.",
+  },
+  {
+    title: "Changes",
+    text: "The date at the top shows when this page last changed. If a change is important, we'll say what it is here before it starts to count.",
   },
 ];
 
 export default function PrivacyPage() {
   return (
-    <Panel className="mx-auto max-w-3xl p-5 sm:p-8">
-      <h1 className="font-display text-3xl">Privacy</h1>
-      {SECTIONS.map(({ title, text }) => (
-        <section key={title} className="mt-6">
-          <h2 className="font-display text-xl">{title}</h2>
-          <p className="mt-1">{text}</p>
-        </section>
-      ))}
-      <section className="mt-6">
-        <h2 className="font-display text-xl">Contact</h2>
-        <p className="mt-1">
-          {siteConfig.privacyContact ?? "We will add who runs this site and how to reach us before sign-in opens."}
-        </p>
-      </section>
-    </Panel>
+    <LegalPage
+      title="Privacy"
+      updated={`Last updated: ${siteConfig.termsUpdated.en}`}
+      sections={SECTIONS}
+      other={{ href: "/privacidade", lang: "pt-BR", name: "Leia em português" }}
+    />
   );
 }

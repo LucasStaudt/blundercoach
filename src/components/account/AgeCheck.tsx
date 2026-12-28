@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { isOldEnough } from "@/core/account/age";
 import { signIn } from "./useAccount";
@@ -63,6 +64,18 @@ export function AgeCheck() {
       >
         {step === "opening" ? "Opening Google…" : "Continue with Google"}
       </button>
+      <p className="mt-2 text-base text-ink-soft">
+        Google gives us your name, email and picture. We store them with your progress in the United States. By
+        continuing, you accept the{" "}
+        <Link href="/terms" className="underline">
+          Terms
+        </Link>
+        . The{" "}
+        <Link href="/privacy" className="underline">
+          Privacy page
+        </Link>{" "}
+        explains how we use your data.
+      </p>
       {step === "failed" && (
         <p role="alert" className="mt-2 font-bold">
           Google sign-in did not open. Please try again.

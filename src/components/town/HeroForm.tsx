@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { DifficultyPicker } from "@/components/road/DifficultyPicker";
 import { useState, type FormEvent } from "react";
 import { ActionButton } from "@/components/board/MatchPanel";
 import { PieceIcon } from "@/components/board/PieceIcon";
+import { Federation } from "@/components/road/ChessAtlas";
+import { CountryMap } from "@/components/road/CountryMap";
 import { Panel } from "@/components/ui/Panel";
 import { listCountries, NO_COUNTRY } from "@/core/road/countries";
 import { CHARACTERS, randomLook, sameLook } from "@/core/road/looks";
@@ -12,7 +15,7 @@ import type { Age } from "./ages";
 import { flagOf } from "./flag";
 import { HeroPreview } from "./HeroPreview";
 import { LookEditor } from "./LookEditor";
-import { PORTRAITS } from "./pictures";
+
 import type { View } from "./scene/heroStage";
 
 interface HeroFormProps {
@@ -36,7 +39,13 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!cleanName(name)) return setNameless(true);
+    if (!cleanName(name)) {
+      setNameless(true);
+      const field = document.getElementById("hero-nickname");
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+      return;
+    }
     onDone({ name: cleanName(name), look, country });
   }
 
@@ -68,7 +77,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
               Surprise me
             </button>
             <div className="clear-both grid grid-cols-4 gap-2 pt-1 sm:grid-cols-8">
-              {CHARACTERS.map((option) => (
+              {CHARACTERS.map((option, index) => (
                 <label
                   key={option.id}
                   title={option.title}
@@ -84,7 +93,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                       setView("body");
                     }}
                   />
-                  <Image src={PORTRAITS[option.id]} alt={option.title} sizes="160px" className="w-full" />
+                  <Image src={"/town/vale/cast/"+index+"-0.webp"} width={352} height={344} unoptimized alt={option.title} className="mx-auto aspect-[4/5] w-full object-cover" />
                 </label>
               ))}
             </div>
@@ -97,6 +106,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                 {nameless ? "Type a name to continue." : "(a nickname is fine)"}
               </span>
               <input
+                id="hero-nickname"
                 value={name}
                 onChange={(event) => {
                   setName(event.target.value);
@@ -135,6 +145,10 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
               )}
             </div>
           </div>
+          <CountryMap country={country} onChoose={setCountry} />
+          <p className="mt-1 text-base text-ink-soft">Touch the map to pick a country. Your story starts in its capital.</p>
+          <Federation country={country}/>
+          {!hero && <DifficultyPicker />}
           <div className="sticky bottom-17 z-3 -mx-4 -mb-4 mt-4 border-t-2 border-ink bg-paper px-4 pb-4 sm:-mx-5 sm:-mb-5 sm:px-5 lg:static lg:mx-0 lg:mt-0 lg:mb-0 lg:border-0 lg:p-0">
             <div className={hero ? "grid grid-cols-2 gap-3" : ""}>
               {hero && <ActionButton onClick={onCancel}>Cancel</ActionButton>}

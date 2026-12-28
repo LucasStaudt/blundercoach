@@ -1,0 +1,35 @@
+.confetti {
+  position: absolute;
+  top: -24px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #0b1f19;
+  opacity: 0;
+  animation: fall 2s linear both;
+}
+
+.piece {
+  animation: land 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+/* Cada peça cai um pouco depois da vizinha. */
+:nth-child(2) > .piece { animation-delay: 80ms; }
+:nth-child(3) > .piece { animation-delay: 160ms; }
+:nth-child(4) > .piece { animation-delay: 240ms; }
+:nth-child(5) > .piece { animation-delay: 320ms; }
+:nth-child(6) > .piece { animation-delay: 400ms; }
+
+@keyframes fall {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100vh) rotate(540deg); }
+}
+
+@keyframes land {
+  from { opacity: 0; transform: translateY(-60%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .piece { animation: none; }
+}

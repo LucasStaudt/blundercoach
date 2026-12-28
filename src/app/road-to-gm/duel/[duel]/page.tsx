@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DuelGame } from "@/components/board/DuelGame";
-import { DUEL_IDS, type DuelId } from "@/core/chess/duel";
+import { DUEL_IDS, SIDE_DUEL_IDS, type DuelId } from "@/core/chess/duel";
 import { STORY } from "@/core/road/story";
 
 export function generateStaticParams() {
-  return DUEL_IDS.map((duel) => ({ duel }));
+  return ALL.map((duel) => ({ duel }));
 }
 
-const findDuel = (name: string): DuelId | undefined => DUEL_IDS.find((id) => id === name);
+const ALL: readonly DuelId[] = [...DUEL_IDS, ...SIDE_DUEL_IDS];
+
+const findDuel = (name: string): DuelId | undefined => ALL.find((id) => id === name);
 
 export async function generateMetadata({ params }: PageProps<"/road-to-gm/duel/[duel]">): Promise<Metadata> {
   const duel = findDuel((await params).duel);

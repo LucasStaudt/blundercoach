@@ -1,7 +1,8 @@
 import type { Fact, FactKind, PieceName } from "./facts";
 import type { MoveIdea } from "./hints";
+import type { Thought } from "./notebook";
 
-export type CoachId = "mabel" | "gus";
+type CoachId = "mabel" | "gus";
 
 /** Um treinador é só um jeito de falar. O que ele diz vem sempre do mesmo fato. */
 export interface Coach {
@@ -19,6 +20,28 @@ export interface Coach {
   hint: (idea: MoveIdea) => string;
   /** Por que o lance é bom, depois de mostrado. */
   reason: (idea: MoveIdea) => string;
+  training: TrainingVoice;
+}
+
+/** O que ele diz numa partida-treino. */
+interface TrainingVoice {
+  greeting: string;
+  /** Antes de explicar o erro que parou a partida. */
+  stop: string;
+  /** A pessoa passou num teste do ponto fraco dela. */
+  passed: string;
+  /** Achou um lance bom depois de voltar, ou quis manter o seu. */
+  fixed: string;
+  kept: string;
+  /** Resposta ao que a pessoa disse que estava pensando. */
+  thought: Record<Thought, string>;
+  /** O mesmo, quando o erro foi deixar passar uma chance, e não cair em algo. */
+  missedThought: Record<Thought, string>;
+  /** Por que ele fez o lance dele. Fala das peças da pessoa como "your". */
+  plan: (idea: MoveIdea) => string;
+  /** No fim: sem nenhuma parada, ou com o que levar dali. */
+  clean: string;
+  goodbye: string;
 }
 
 const inMoves = (count: number) => (count === 1 ? "in one move" : `in ${count} moves`);
@@ -56,8 +79,9 @@ const MABEL: Coach = {
       case "missed-material":
         return `There was a ${fact.piece} to win here, and it got away. At the start of each turn, look at every piece you can take and count who defends it.`;
       case "worse-position":
+        if (fact.recapture) return `After ${fact.reply}, you can play ${fact.recapture} for an even trade. Look at where your piece ends up. Could it do more from another square?`;
         return fact.reply
-          ? `Nothing was lost right away, but after ${fact.reply} the game got harder for you. Ask what the other side wants to do next, and whether your move stops it.`
+          ? `After ${fact.reply} the game gets harder for you. What could they do next, and how would you stop it?`
           : "This move made the game harder for you. Ask what the other side wants to do next, and whether your move stops it.";
     }
   },
@@ -107,6 +131,51 @@ const MABEL: Coach = {
         return `Your ${idea.piece} does more from there.`;
     }
   },
+  training: {
+    greeting: "Let's play. If something slips, I'll stop us and we'll take it back together.",
+    stop: "Let's pause here.",
+    passed: "I was hoping to catch you there, and you saw it coming. Well done!",
+    fixed: "That's much better. Let's go on from here.",
+    kept: "All right, we'll play your move. Let's see what happens.",
+    thought: {
+      unseen: "That happens to everyone. Before you let go of a piece, play their next move in your head first.",
+      misjudged: "Good, you did see it. Next time, look one move further before you decide it's fine.",
+      plan: "Having a plan is good! Just ask first if they have something more urgent.",
+      rushed: "We have no clock here. Take a breath, look at the whole board, then move.",
+    },
+    missedThought: {
+      unseen: "Chances are easy to walk past. At the start of your turn, look at every check and every piece you can take.",
+      misjudged: "Good, you noticed it! Next time, play it out in your head and count what you'd have at the end.",
+      plan: "Plans can wait one move. When something is there for the taking, look at that first.",
+      rushed: "We have no clock here. When it's your turn, stop and ask: is there a gift on the board?",
+    },
+    plan: (idea) => {
+      switch (idea.kind) {
+        case "mate":
+          return "That was checkmate.";
+        case "check":
+          return "I checked your king, so you have to answer that first.";
+        case "capture":
+          return idea.free
+            ? `I took your ${idea.taken}, because nobody was looking after it.`
+            : `I took your ${idea.taken}. You may be able to take back, so have a look.`;
+        case "promote":
+          return "My pawn made it to the end, so it became a stronger piece.";
+        case "castle":
+          return "I wanted my king somewhere safe.";
+        case "rescue":
+          return `My ${idea.piece} was in danger, so I moved it.`;
+        case "threat":
+          return `I'm looking at your ${idea.target} now. Is it safe?`;
+        case "develop":
+          return `I brought a new ${idea.piece} into the game.`;
+        case "improve":
+          return `I think my ${idea.piece} does more from there. No tricks that I know of.`;
+      }
+    },
+    clean: "I didn't have to stop you once. Lovely game!",
+    goodbye: "Good work today. These positions will come back another day, to see if they stuck.",
+  },
 };
 
 /** Veterano de clube: resmunga do lance, nunca da pessoa, e usa os termos do xadrez. */
@@ -140,9 +209,10 @@ const GUS: Coach = {
       case "missed-material":
         return `A ${fact.piece} was there for the taking, and that move let it go. Every turn starts the same way: what's hanging, theirs and yours?`;
       case "worse-position":
+        if (fact.recapture) return `Count it out. ${fact.reply} ${fact.recapture} trades equal material. Now count the useful squares your piece has left. Was the trade worth it?`;
         return fact.reply
-          ? `No piece lost, but ${fact.reply} takes over the game. Positional trouble counts too. Ask what their best plan is, then make it harder.`
-          : "No piece lost, but that move hands over the game. Ask what their best plan is, then make it harder.";
+          ? `${fact.reply} gives them the better version of this position. Ask what their best plan is, then make it harder.`
+          : "That move makes their job easier. Ask what their best plan is, then make it harder.";
     }
   },
   hint: (idea) => {
@@ -191,6 +261,51 @@ const GUS: Coach = {
         return `A better square for the ${idea.piece}. That's how games are won, slowly.`;
     }
   },
+  training: {
+    greeting: "Sit down. I play, you play, and when you blunder, I stop the game.",
+    stop: "Stop. Hands off the pieces.",
+    passed: "Hm. I set that one up for you, and you didn't fall for it. Annoying.",
+    fixed: "There it is. Play on.",
+    kept: "Stubborn. Fine. Show me I'm wrong.",
+    thought: {
+      unseen: "Then that's the job. After every move you want to play, find their most forcing reply. Then play it, or don't.",
+      misjudged: "You saw it and stopped calculating too soon. Go on until the captures and checks run out.",
+      plan: "Plans are fine. Tactics come first. Check their threats, then get back to your plan.",
+      rushed: "No clock, no rush. Sit on your hands if you have to. I do.",
+    },
+    missedThought: {
+      unseen: "Then look for it. Every turn: checks first, then captures. Even the ugly ones.",
+      misjudged: "You had it and let go. If a capture looks risky, calculate it. Don't guess.",
+      plan: "Your plan was worse than what was on the board. Tactics first, plans second.",
+      rushed: "You found a move. Now sit on your hands and find a better one.",
+    },
+    plan: (idea) => {
+      switch (idea.kind) {
+        case "mate":
+          return "Checkmate. That was the plan.";
+        case "check":
+          return "Check. A forcing move. You answer me now.";
+        case "capture":
+          return idea.free
+            ? `Your ${idea.taken} was hanging. I don't leave free material on the board.`
+            : `I took your ${idea.taken}. There's a recapture somewhere. Find it.`;
+        case "promote":
+          return "Passed pawn, promoted. That's why you stop them early.";
+        case "castle":
+          return "King safety. I practice what I preach.";
+        case "rescue":
+          return `My ${idea.piece} was under attack. I noticed. It's a good habit.`;
+        case "threat":
+          return `I'm hitting your ${idea.target}. What are you going to do about it?`;
+        case "develop":
+          return `Developing my ${idea.piece}. Pieces first, heroics later.`;
+        case "improve":
+          return `Better square for the ${idea.piece}. Nothing fancy. That I know of.`;
+      }
+    },
+    clean: "Not one stop. I had a whole speech ready.",
+    goodbye: "That'll do. You'll see those positions again, when you've forgotten the answers.",
+  },
 };
 
 /** O nome de cada tipo de erro na lista dos que se repetem, igual para os dois treinadores. */
@@ -202,7 +317,27 @@ export const HABIT_NAMES: Record<FactKind, { name: string; advice: string }> = {
   fork: { name: "Walking into forks", advice: "Look for squares where one enemy piece could hit two of yours." },
   "lost-material": { name: "Missing their best reply", advice: "Before you move, look at each check and capture they'd have next." },
   "missed-material": { name: "Not taking what's free", advice: "Start each turn by looking at every piece you can take." },
-  "worse-position": { name: "Quiet moves that hurt", advice: "Ask what the other side wants, and whether your move stops it." },
+  "worse-position": { name: "Positional slips", advice: "Ask what the other side wants, and whether your move stops it." },
+};
+
+/** O que o treinador testa em cada tipo de erro, dito pelo lado bom. */
+export const SKILL_NAMES: Record<FactKind, string> = {
+  "missed-mate": "Spotting checkmate",
+  "allowed-mate": "Keeping your king safe",
+  "loose-piece": "Looking after your pieces",
+  "bad-trade": "Counting before you trade",
+  fork: "Seeing forks coming",
+  "lost-material": "Seeing their best reply",
+  "missed-material": "Taking what's free",
+  "worse-position": "Improving your position",
+};
+
+/** O que a pessoa responde quando o treinador pergunta o que ela estava pensando. */
+export const THOUGHT_NAMES: Record<Thought, { asked: string; told: string }> = {
+  unseen: { asked: "I didn't see it", told: "you hadn't seen it" },
+  misjudged: { asked: "I saw it, but thought it was fine", told: "you saw it, but thought it was fine" },
+  plan: { asked: "I was busy with my plan", told: "you were busy with your own plan" },
+  rushed: { asked: "I moved too fast", told: "you moved too fast" },
 };
 
 export const COACHES: readonly Coach[] = [MABEL, GUS];
