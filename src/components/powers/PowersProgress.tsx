@@ -30,7 +30,7 @@ export function PowersProgress() {
         <p className="mt-3">
           Finish a game to get your Powers rating.{" "}
           <Link href="/powers" className="font-bold underline">
-            Pick your element
+            Pick your power
           </Link>
         </p>
       ) : (

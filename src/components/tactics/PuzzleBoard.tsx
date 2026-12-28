@@ -105,7 +105,7 @@ export function PuzzleBoard({ puzzle, daily, final, change, score, onAnswer, onN
   return (
     <GameShell
       strip={
-        <p className="flex min-h-11 items-center justify-between gap-2 border-2 border-ink bg-paper px-3 font-display leading-tight">
+        <p className="rounded-lg border border-ink/15 flex min-h-11 items-center justify-between gap-2 bg-paper px-3 font-display leading-tight">
           {side === "white" ? "White" : "Black"} to move
           <span className="font-sans text-base font-bold">{done || daily ? score : call ? "Your move" : "Real or ghost?"}</span>
         </p>
@@ -158,7 +158,7 @@ export function PuzzleBoard({ puzzle, daily, final, change, score, onAnswer, onN
             </ActionButton>
           )}
           {hints > 0 && !done && (
-            <div aria-live="polite" className="mt-3 border-2 border-ink bg-board-light p-3">
+            <div aria-live="polite" className="note mt-3">
               <strong className="block">{coach.name}</strong>
               <p>
                 {puzzle.kind === "real" ? "It's real. " : "It's a ghost. "}
@@ -187,7 +187,7 @@ export function PuzzleBoard({ puzzle, daily, final, change, score, onAnswer, onN
                   ? `Tactics rating: ${change.after} (${signed(change.after - change.before)})`
                   : "You used help, so your rating stays the same."}
               </p>
-              <div className="mt-3 border-2 border-ink bg-board-light p-3">
+              <div className="note mt-3">
                 <strong className="block">{coach.name}</strong>
                 {puzzle.kind === "ghost" && <p className="mb-2 font-bold">{refutation(story)}</p>}
                 <p>
@@ -228,7 +228,7 @@ function CallButton({ icon, onClick, children }: { icon: ReactNode; onClick: () 
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1 border-4 border-ink bg-paper px-1 py-1 text-left font-display text-base md:flex-col md:py-3 md:text-center md:text-lg leading-tight hover:bg-gold"
+      className="option flex items-center gap-1 px-1 py-1 text-left font-display text-base md:flex-col md:py-3 md:text-center md:text-lg leading-tight"
     >
       {icon}
       {children}
@@ -255,7 +255,7 @@ function Ending({ puzzle, end, found, played }: EndingProps) {
     <div
       ref={box}
       role="status"
-      className={`mt-2 scroll-mb-44 border-2 border-ink p-3 ${end === "right" ? "bg-gold" : ""}`}
+      className={`mt-2 scroll-mb-44 rounded-lg p-3 ${end === "right" ? "bg-mist" : "bg-stone-100"}`}
     >
       <div className="flex items-center gap-3">
         <Icon className="size-16 shrink-0" />

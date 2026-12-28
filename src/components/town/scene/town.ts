@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cityVisitors, type Visitor, type Member } from "@/core/road/visitors";
 import { STOPS, stopKeys, type Stop } from "@/core/road/explore";
 import { citySeed, district, seededRandom } from "@/core/road/district";
 import { CHAIR, chairIsKept } from "@/core/road/chapters/chair";
@@ -62,6 +63,8 @@ export interface TownOptions {
   hero: Hero;
   useModel: boolean;
   modelResidents: boolean;
+  members:Member[];
+  onVisitor:(guest:Visitor)=>void;
   flagUrl: string | null;
   start: Cell;
   /** Quem ganha a exclamação em cima da cabeça. */
@@ -94,7 +97,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
   const touch = matchMedia("(pointer: coarse)").matches;
   const venue = district(mapOf(place, chapter), options.country);
   const map = options.outside ? { ...venue, doors: [] } : venue;
-  const residents: (Resident & {stop?:Stop})[] = options.visiting ? [] : peopleIn(place, road, chapter).slice(0, touch ? CROWD + FEWER_FRIENDS : undefined);
+  const residents: (Resident & {stop?:Stop; guest?:Visitor})[] = options.visiting ? [] : peopleIn(place, road, chapter).slice(0, touch ? CROWD + FEWER_FRIENDS : undefined);
   if (!map.indoor) {
     for (const stop of stopKeys) {
       const {id,cell} = STOPS[stop];
@@ -124,6 +127,14 @@ export async function createTown(options: TownOptions): Promise<Town> {
     const cell = spots.find(c => world.isFree(c) && !sameCell(c, options.start) && !sameCell(c, map.start));
     if (cell) residents.push({ id: "victor", cell, facing: cell[0]===9?"east":"south" });
   }
+  if(!map.indoor){
+    const paths=createWorld(map,residents.map(r=>r.cell));
+    const styles:PersonId[]=["kit","tom","gwen","carl","bea","hugo","vendor","bishop"];
+    for(const guest of cityVisitors(options.country,chapter,options.members,touch)){
+      if(!paths.isFree(guest.cell) || sameCell(guest.cell,options.start) || map.doors.some(d=>sameCell(d.cell,guest.cell))) continue;
+      residents.push({guest,id:styles[["street","punk","royal","shadow","star","cadet","varsity","casual"].indexOf(guest.outfit)],cell:guest.cell,facing:guest.cell[0]%2?"south":"east"});
+    }
+  }
   const [hero, art, hall, cast] = await Promise.all([
     createWalker(options.hero.look, ageIn(options.visiting ? chapterOf(road) : chapter), options.useModel,road),
     villageArt(map),
@@ -145,6 +156,15 @@ export async function createTown(options: TownOptions): Promise<Town> {
   scene.background = new THREE.Color(map.indoor ? HALL_NIGHT : LANDS[map.land].sky);
   const view = createView(map);
   const signs = createSigns(view, tip, tag, marker);
+  const tables = options.visiting ? [] : map.plazaTables ?? [];
+  const plaques = tables.map(({ board, duel }, i) => {
+    const badge = document.createElement("span");
+    badge.setAttribute("aria-hidden", "true");
+    badge.className = "pointer-events-none absolute left-0 top-0 grid size-5 place-items-center rounded-full border border-[#f7cf80] bg-[#322517] text-xs font-bold text-[#ffdc91] shadow-md group-data-covered/town:invisible";
+    badge.textContent = duel && road.won.includes(duel) ? "\u2713" : String(i + 1);
+    container.appendChild(badge);
+    return { badge, board };
+  });
   const time = { value: 0 };
   const sun = addLights(scene, touch, map);
   const seed = citySeed(options.country, map.land);
@@ -166,7 +186,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
     ...map.bunting.map(([from, to]) => createBunting(from, to)),
   ];
   // Se o rival está em outro lugar, ou o capítulo já acabou, a exclamação aponta para a porta.
-  const rivalHere = residents.find(({ id }) => id === options.rival)?.cell;
+  const rivalHere = residents.find(({ id,guest }) => !guest && id === options.rival)?.cell;
   const rivalCell = options.rival && (rivalHere ?? map.doors[0]?.cell);
   let world = createWorld(map, residents.map(({ cell }) => cell));
 
@@ -276,7 +296,8 @@ export async function createTown(options: TownOptions): Promise<Town> {
     talking = person;
     route = [];
     facing = angleTo(here, person.cell);
-    if (person.stop) options.onStop(person.stop);
+    if(person.guest) options.onVisitor(person.guest);
+    else if (person.stop) options.onStop(person.stop);
     else options.onTalk(person.id);
   }
 
@@ -290,6 +311,15 @@ export async function createTown(options: TownOptions): Promise<Town> {
     const [touched] = people
       .map((person) => ({ person, distance: distanceTo(person.cell, x, y) }))
       .sort((a, b) => a.distance - b.distance);
+    if (tables.length) {
+      const table = tables.find(({ board }) => distanceTo(board, x, y) < Math.min(30, touched?.distance ?? Infinity));
+      const host = table && people.find(p => !p.guest && !p.stop && p.id === table.host);
+      if (host) {
+        goal = host;
+        route = pathToTalk(world, from, host.cell) ?? [];
+        return;
+      }
+    }
     if (touched?.distance < TOUCH_REACH) {
       goal = touched.person;
       route = pathToTalk(world, from, goal.cell) ?? [];
@@ -391,6 +421,10 @@ export async function createTown(options: TownOptions): Promise<Town> {
     if (keeper && !vacant && !talking && ![here, next].some((cell) => cell && sameCell(cell, CHAIR))) keeper.goTo(CHAIR);
     stroll(dt);
     for (const person of people) {
+      if(person.guest || person.stop){
+        person.actor.root.visible=Math.abs(person.cell[0]-here[0])<12 && Math.abs(person.cell[1]-here[1])<10;
+        if(!person.actor.root.visible) continue;
+      }
       if(walkers.some(w=>w.person===person && w.target)) continue;
       if (person === victor && keeper?.walk(dt, time.value)) continue;
       const spoken = person === talking;
@@ -413,13 +447,19 @@ export async function createTown(options: TownOptions): Promise<Town> {
     const free = !talking && !next && !left;
     const person = free ? nearby() : undefined;
     let shown: Tip = null;
-    if (person?.stop) shown = {cell:person.cell,height:2.14,label:STOPS[person.stop].action};
+    if(person?.guest) shown={cell:person.cell,height:2.14,label:person.guest.nickname+" · "+(person.guest.kind==="npc"?"NPC":"Player")+" · "+person.guest.rating};
+    else if (person?.stop) shown = {cell:person.cell,height:2.14,label:STOPS[person.stop].action};
     else if (person) shown = { cell: person.cell, height: 2.14, label: `Talk to ${[standingOf(person.id, chapter)?.letters, personIn(person.id, chapter).name].filter(Boolean).join(" ")}` };
     else if (free && map.scoreboard && atScoreboard()) shown = { cell: map.scoreboard, height: 1, label: "See the standings" };
+    for (const { badge, board } of plaques) {
+      const { x, y } = view.onScreen(board, 0.12);
+      badge.style.visibility = talking || left ? "hidden" : "";
+      badge.style.transform = "translate(" + Math.round(x - 10) + "px," + Math.round(y - 10) + "px)";
+    }
     signs.showTip(shown);
     // Com alguém por perto, a etiqueta taparia o rosto de quem está atrás.
     signs.showTag(shown || talking || left ? null : hero.root.position, heroTop);
-    const met = talking !== null || person?.id === options.rival;
+    const met = talking !== null || (!person?.guest && person?.id === options.rival);
     signs.showMarker(rivalCell && !met ? { cell: rivalCell, atDoor: !rivalHere } : null);
   }
 
@@ -482,7 +522,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
       canvas.focus({ preventScroll: true });
       const from = next ?? here;
       eager = false;
-      goal = people.find(person => person.id === options.rival) ?? null;
+      goal = people.find(person => !person.guest && person.id === options.rival) ?? null;
       route = (goal ? pathToTalk(world, from, goal.cell)
         : world.findPath(from, cell => sameCell(cell, rivalCell))) ?? [];
     },
@@ -519,6 +559,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
       renderer.setAnimationLoop(null);
       observer.disconnect();
       keys.dispose();
+      plaques.forEach(({ badge }) => badge.remove());
 
       hero.dispose();
       disposeAll(scene);
@@ -540,6 +581,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
 
 interface Neighbor extends Resident {
   stop?: Stop;
+  guest?: Visitor;
   actor: Figure;
 }
 

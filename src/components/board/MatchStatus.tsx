@@ -23,19 +23,19 @@ interface MatchStatusProps {
 export function MatchStatus({ result, phase, outcome, player, myTurn }: MatchStatusProps) {
   if (phase === "flagged") {
     return (
-      <p className="border-2 border-ink p-3 font-bold">
+      <p className="rounded-lg bg-stone-100 p-3 font-bold">
         {outcome === "draw" ? "You ran out of time, but your opponent only has a king." : "You ran out of time."}
       </p>
     );
   }
-  if (phase === "resigned") return <p className="border-2 border-ink p-3 font-bold">You resigned this one.</p>;
+  if (phase === "resigned") return <p className="rounded-lg bg-stone-100 p-3 font-bold">You resigned this one.</p>;
   if (result.kind === "playing") return <TurnStatus myTurn={myTurn} />;
   if (result.kind === "checkmate") {
     return result.winner === player ? (
-      <p className="border-2 border-ink bg-gold p-3 font-bold">You gave checkmate.</p>
+      <p className="rounded-lg bg-mist p-3 font-bold text-lagoon">You gave checkmate.</p>
     ) : (
-      <p className="border-2 border-ink p-3 font-bold">You were checkmated.</p>
+      <p className="rounded-lg bg-stone-100 p-3 font-bold">You were checkmated.</p>
     );
   }
-  return <p className="border-2 border-ink p-3 font-bold">{DRAWS[result.kind]}</p>;
+  return <p className="rounded-lg bg-stone-100 p-3 font-bold">{DRAWS[result.kind]}</p>;
 }

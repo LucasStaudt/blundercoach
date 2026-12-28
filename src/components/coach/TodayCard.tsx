@@ -29,9 +29,7 @@ export function TodayCard() {
       </p>
       <Link
         href="/coach/today"
-        className={`mt-3 flex min-h-12 items-center justify-center border-2 border-ink px-4 font-bold ${
-          challenge?.left ? "bg-gold hover:bg-paper" : "hover:bg-board-light"
-        }`}
+        className={`mt-3 ${challenge?.left ? "action-main" : "action-quiet"}`}
       >
         {challenge?.left ? "Take today's challenge" : "See the challenge"}
       </Link>

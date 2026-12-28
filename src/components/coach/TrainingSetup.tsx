@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ActionButton } from "@/components/board/MatchPanel";
 import { StartingPoint } from "@/components/play/PlayerRating";
-import { ColorPicker, EngineCredit, OPTION, type ColorChoice } from "@/components/play/SetupChoices";
+import { ColorPicker, EngineCredit, type ColorChoice } from "@/components/play/SetupChoices";
 import { Panel } from "@/components/ui/Panel";
 import { StickyAction } from "@/components/ui/StickyAction";
 import type { FactKind } from "@/core/coach/facts";
@@ -55,7 +55,7 @@ export function TrainingSetup(props: TrainingSetupProps) {
           take the move back. It&apos;s a lesson, so no rating changes.
         </p>
         {saved && (
-          <div className="mt-3 border-2 border-ink bg-board-light p-3">
+          <div className="note mt-3">
             <p>You have an unfinished lesson, at move {Math.floor(saved.game.moves.length / 2) + 1}.</p>
             <ActionButton onClick={() => onResume(saved)} main>
               Continue
@@ -70,7 +70,7 @@ export function TrainingSetup(props: TrainingSetupProps) {
           <select
             value={focus}
             onChange={(event) => onFocus(event.target.value as FocusChoice)}
-            className="mt-1 block min-h-12 w-full border-2 border-ink bg-paper px-3 font-medium"
+            className="rounded-lg border border-ink/15 mt-1 block min-h-12 w-full bg-paper px-3 font-medium"
           >
             <option value="coach">Let {coach.name} choose</option>
             {TESTABLE.map((kind) => (
@@ -84,7 +84,7 @@ export function TrainingSetup(props: TrainingSetupProps) {
         <ColorPicker choice={choice} onChoice={onChoice} />
         <fieldset className="mt-4">
           <legend className="font-bold">How strong should {coach.name} play?</legend>
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="segments mt-2">
             {EFFORTS.map(({ value, name }) => (
               <Option key={value} name="effort" checked={value === effort} onChange={() => onEffort(value)}>
                 {name}
@@ -109,7 +109,7 @@ export function TrainingSetup(props: TrainingSetupProps) {
 
 function Option({ children, ...input }: { children: ReactNode; name: string; checked: boolean; onChange: () => void }) {
   return (
-    <label className={`${OPTION} py-2 text-center text-base font-bold`}>
+    <label>
       <input type="radio" className="sr-only" {...input} />
       {children}
     </label>

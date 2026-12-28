@@ -9,7 +9,7 @@ import type { Level } from "@/core/engine/levels";
 import type { Progress } from "@/core/progress/progress";
 import { PlayerRating } from "./PlayerRating";
 import type { SavedMatch } from "./savedMatch";
-import { ColorPicker, EngineCredit, OpponentChoice, OPTION, type ColorChoice } from "./SetupChoices";
+import { ColorPicker, EngineCredit, OpponentChoice, type ColorChoice } from "./SetupChoices";
 
 const CONTROLS: { name: string; control: TimeControl | null }[] = [
   { name: "None", control: null },
@@ -40,7 +40,7 @@ export function PlaySetup(props: PlaySetupProps) {
     <Panel className="p-5">
       <h1 className="font-display text-3xl">Play</h1>
       {saved && (
-        <div className="mt-3 border-2 border-ink bg-board-light p-3">
+        <div className="note mt-3">
           <p>
             You have an unfinished game against <strong>{saved.level.name}</strong>. Starting a new one counts as
             resigning it.
@@ -53,14 +53,14 @@ export function PlaySetup(props: PlaySetupProps) {
       {progress && <PlayerRating progress={progress} />}
       <OpponentChoice level={level} marks={progress?.marks} onLevel={onLevel} />
       <ColorPicker choice={choice} onChoice={onChoice} />
-      <Link href="/pieces" className="mt-1 inline-flex min-h-11 items-center text-base font-bold underline">
+      <Link href="/pieces" className="text-link mt-1">
         Change how your pieces look
       </Link>
       <fieldset className="mt-4">
         <legend className="font-bold">Clock</legend>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <div className="segments mt-2">
           {CONTROLS.map(({ name, control: option }) => (
-            <label key={name} className={`${OPTION} py-2 text-center text-base font-bold`}>
+            <label key={name}>
               <input
                 type="radio"
                 name="clock"

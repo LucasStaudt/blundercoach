@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TrailIcon } from "@/components/ui/TrailIcon";
 import { savedRival, savedTraining } from "@/components/coach/savedTraining";
 import { useChallengeLeft } from "@/components/coach/TodayCard";
 import { playMatch } from "@/components/play/savedMatch";
@@ -41,12 +42,18 @@ export function PickUp() {
   ].filter((item) => item !== null && item !== undefined && item !== false);
   if (items.length === 0) return null;
   return (
-    <ul aria-label="Pick up where you left off" className="mt-5 flex flex-wrap gap-3">
+    <ul aria-label="Pick up where you left off" className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3">
       {items.map(({ href, title, text }) => (
         <li key={href}>
-          <Link href={href} className="block border-4 border-ink bg-gold px-4 py-2 leading-tight hover:bg-paper">
-            <strong className="block font-display text-lg font-normal">{title}</strong>
-            <span className="text-base">{text}</span>
+          <Link
+            href={href}
+            className="flex h-full items-center gap-3 rounded-xl bg-harbor px-4 py-3 leading-tight text-white hover:bg-[#1e4443]"
+          >
+            <span className="min-w-0 flex-1">
+              <strong className="block font-display text-lg">{title}</strong>
+              <span className="text-base text-stone-300">{text}</span>
+            </span>
+            <TrailIcon name="forward" className="size-5 shrink-0 text-amberlight" />
           </Link>
         </li>
       ))}

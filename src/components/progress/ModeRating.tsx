@@ -10,7 +10,7 @@ export function ModeRating({ mode }: { mode: Mode["href"] }) {
   const rating = progress && ratingsOf(progress)[mode];
   if (!rating) return null;
   return (
-    <span className="border-2 border-ink bg-gold px-2 text-base font-bold tabular-nums">
+    <span className="tag text-base tabular-nums">
       <span className="sr-only">Your rating: </span>
       <span aria-hidden="true">You: </span>
       {Math.round(rating)}

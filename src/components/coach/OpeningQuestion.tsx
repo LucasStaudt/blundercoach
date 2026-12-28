@@ -166,7 +166,7 @@ export function OpeningQuestion(props: OpeningQuestionProps) {
           </p>
           <h1 className="font-display text-2xl leading-tight">{name ?? "Your move"}</h1>
           <p className="mt-1 text-base">{lineText(path)}</p>
-          <div aria-live="polite" className="mt-3 border-2 md:min-h-28 border-ink bg-board-light p-3">
+          <div aria-live="polite" className="note mt-3 md:min-h-28">
             <strong className="block">{coach.name}</strong>
             {step.name === "watching" && <p>Watch my move…</p>}
             {step.name === "checking" && <p>Let me look at that…</p>}

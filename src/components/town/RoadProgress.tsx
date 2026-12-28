@@ -28,10 +28,10 @@ export function RoadProgress() {
     <Panel id="road-to-gm" className="p-5">
       <h2 className="font-display text-2xl">Road To GM</h2>
       <CampaignMedals road={road}/>
-      <Link href="/road-to-gm" className="mt-2 inline-block font-bold underline">Choose difficulty</Link>
+      <Link href="/road-to-gm" className="text-link">Choose difficulty</Link>
       {hero ? (
         <>
-          <div className="mt-3 flex items-center justify-between gap-3 border-2 border-ink bg-board-light px-3 py-2">
+          <div className="note mt-3 flex items-center justify-between gap-3">
             <div>
               <h3 className="font-bold">
                 <Letters letters={title.letters} />
@@ -45,7 +45,7 @@ export function RoadProgress() {
                 {storyWins(road)} of {DUEL_IDS.length} duels won
               </p>
             </div>
-            <strong className="font-display text-3xl font-normal">{ratingOf(road)}</strong>
+            <strong className="font-display text-3xl tabular-nums">{ratingOf(road)}</strong>
           </div>
           {won.length > 0 && (
             <div className="mt-4">
@@ -62,9 +62,9 @@ export function RoadProgress() {
           {things.length > 0 && (
             <>
               <h3 className="mt-5 font-bold">Things you&apos;ve won</h3>
-              <dl className="mt-2 grid max-h-72 gap-px overflow-y-auto border-2 border-ink" tabIndex={0}>
+              <dl className="mt-2 grid max-h-72 overflow-y-auto rounded-lg bg-stone-50" tabIndex={0}>
                 {things.map(({ name, text }) => (
-                  <div key={name} className="px-3 py-1.5 leading-snug even:bg-board-light">
+                  <div key={name} className="px-3 py-1.5 leading-snug even:bg-stone-100">
                     <dt className="font-bold">{name}</dt>
                     <dd className="text-base">{text}</dd>
                   </div>

@@ -47,7 +47,7 @@ export function FamousList({ cards }: { cards: readonly FamousCard[] }) {
               </p>
               {result && (
                 <p className="mt-auto pt-2">
-                  <span className={`border-2 border-ink px-2 text-base font-bold ${result.best === "none" ? "" : "bg-gold"}`}>
+                  <span className={`rounded-md px-2 text-base font-bold ${result.best === "none" ? "bg-stone-100" : "bg-amberlight"}`}>
                     {LABELS[result.best]}
                   </span>
                 </p>

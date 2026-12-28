@@ -13,7 +13,7 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
         {COACHES.map((option) => (
           <label
             key={option.id}
-            className="cursor-pointer border-2 border-ink px-3 py-2 leading-tight hover:bg-board-light has-checked:bg-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+            className="option px-3 py-2 leading-tight"
           >
             <input
               type="radio"
@@ -27,7 +27,7 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
           </label>
         ))}
       </div>
-      <p aria-live="polite" className="mt-3 border-2 border-ink bg-board-light p-3">
+      <p aria-live="polite" className="note mt-3">
         “{openings ? coach.openingsGreeting : coach.greeting}”
       </p>
     </fieldset>

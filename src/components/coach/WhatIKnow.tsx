@@ -29,7 +29,7 @@ export function WhatIKnow({ coach: memory }: { coach: CoachProgress }) {
       {spots.length > 0 && (
         <ol className="mt-3 grid gap-2">
           {spots.map(({ kind, games: found, of, tried, passed, sure }) => (
-            <li key={kind} className="border-2 border-ink px-3 py-2 leading-tight">
+            <li key={kind} className="rounded-lg border border-ink/15 px-3 py-2 leading-tight">
               <strong className="block">
                 {HABIT_NAMES[kind].name}
                 {!sure && <span className="font-medium"> (just a guess for now)</span>}
@@ -69,7 +69,7 @@ export function WhatIKnow({ coach: memory }: { coach: CoachProgress }) {
         </ul>
       )}
       {spots[0] && (
-        <Link href="/coach/game" className="mt-3 inline-flex min-h-11 items-center font-bold underline">
+        <Link href="/coach/game" className="text-link mt-2">
           Practice {SKILL_NAMES[spots[0].kind].toLowerCase()} in a game
         </Link>
       )}

@@ -12,22 +12,6 @@
   transform-origin: 22px 41px;
   animation: rise 0.4s cubic-bezier(0.2, 1.6, 0.5, 1) backwards;
 }
-.flowRight,
-.flowRightSlow {
-  animation: flow 2.4s linear infinite;
-}
-.flowLeft,
-.flowLeftSlow {
-  animation: flow 2.4s linear infinite reverse;
-}
-.flowRightSlow,
-.flowLeftSlow {
-  animation-duration: 3.6s;
-}
-.spin {
-  transform-origin: 22.5px 22.5px;
-  animation: spin 3s linear infinite;
-}
 .pulse {
   animation: pulse 1s ease-in-out infinite alternate;
 }
@@ -39,19 +23,12 @@
 @keyframes rise {
   from { transform: scale(1.1, 0); }
 }
-@keyframes flow {
-  from { transform: translateX(0); }
-  to { transform: translateX(45px); }
-}
-@keyframes spin {
-  to { transform: rotate(-360deg); }
-}
 @keyframes pulse {
   to { opacity: 0.95; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flame, .flameInner, .rise, .flowRight, .flowRightSlow, .flowLeft, .flowLeftSlow, .spin, .pulse {
+  .flame, .flameInner, .rise, .pulse {
     animation: none;
   }
 }

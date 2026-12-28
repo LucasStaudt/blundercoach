@@ -11,8 +11,12 @@ export const metadata: Metadata = {
 // A versão em português de /privacy. As duas precisam dizer a mesma coisa.
 const SECTIONS: LegalSection[] = [
   {
+    title:"Clube opcional de jogadores",
+    text:"Ao participar, você compartilha apelido, avatar, ratings de Play e duelos, número de partidas, posição e presença online com jogadores autenticados. O avatar pode aparecer mesmo offline. Para jogar ao vivo, armazenamos convites, lances e resultados no servidor. O próximo convite limpa partidas expiradas. Sair do clube remove seu perfil público e as partidas associadas, mantendo sua conta e o progresso solo.",
+  },
+  {
     title: "Em poucas palavras",
-    text: "Você pode jogar tudo sem conta, e aí seu progresso nunca sai deste navegador. Com uma conta, guardamos seu nome, e-mail, foto e progresso, para você encontrar tudo em qualquer aparelho. Não vendemos seus dados. Anúncios são opcionais e começam desligados.",
+    text: "Você pode jogar sozinho sem conta, e aí seu progresso nunca sai deste navegador. Com uma conta, guardamos seu nome, e-mail, foto e progresso, para você encontrar tudo em qualquer aparelho. Não vendemos seus dados. Anúncios são opcionais e começam desligados.",
   },
   {
     title: "Quem é responsável pelos seus dados",
@@ -20,7 +24,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Jogar sem conta",
-    text: "Seu progresso fica neste navegador, e nós não o recebemos. Ele tem seu nível, ratings, resultados com data, peões ganhos, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, badges com a data em que você ganhou, os dias em que você jogou, a pontuação do Daily Five e o personagem do Road To GM (nome, aparência e país). O navegador também guarda suas últimas 10 partidas terminadas, o caderno do treinador (explicado abaixo), as partidas, a aula e a posição de táticas que você deixou pela metade, o treinador que você escolheu e onde você está na cidade. Resultados contra o rival, referências a erros no caderno, se você os corrigiu, medalhas e respostas do último Daily Five também ficam neste navegador.",
+    text: "Seu progresso fica neste navegador, e nós não o recebemos. Ele tem seu nível, ratings, resultados com data, peões ganhos, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, elementos do modo Powers, badges com a data em que você ganhou, os dias em que você jogou, a pontuação do Daily Five e o personagem do Road To GM (nome, aparência e país). O navegador também guarda suas últimas 10 partidas terminadas, o caderno do treinador (explicado abaixo), as partidas, a aula e a posição de táticas que você deixou pela metade, o treinador que você escolheu e onde você está na cidade. Resultados contra o rival, referências a erros no caderno, se você os corrigiu, medalhas e respostas do último Daily Five também ficam neste navegador.",
   },
   {
     title: "O que guardamos quando você tem conta",
@@ -31,14 +35,14 @@ const SECTIONS: LegalSection[] = [
       },
       {
         name: "Seu progresso",
-        text: "Nível, ratings, resultados com data, peões ganhos, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, badges com a data em que você ganhou, os dias em que você jogou, a pontuação do Daily Five e personagem do Road To GM. A conta também guarda dificuldades e vitórias da campanha, medalhas e os últimos 100 resultados contra o rival com ratings, temas de treino e estado da correção. As posições de revisão ficam no aparelho em que você jogou.",
+        text: "Nível, ratings, resultados com data, peões ganhos, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, elementos do modo Powers, badges com a data em que você ganhou, os dias em que você jogou, a pontuação do Daily Five e personagem do Road To GM. A conta também guarda dificuldades e vitórias da campanha, medalhas e os últimos 100 resultados contra o rival com ratings, temas de treino e estado da correção. As posições de revisão ficam no aparelho em que você jogou.",
       },
       {
         name: "Registros de entrada",
         text: "Quando você entrou, seu endereço IP e o tipo do seu navegador. Eles ajudam a proteger as contas.",
       },
     ],
-    after: "Guardamos tudo isso até você excluir sua conta. Os lances das partidas que você joga ou traz ficam no seu navegador.",
+    after: "Guardamos tudo isso até você excluir sua conta. Os lances das partidas solo e importadas ficam no seu navegador.",
   },
   {
     title: "Por que a lei nos deixa usar",
@@ -46,11 +50,11 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Sua idade",
-    text: `Para criar uma conta, você precisa ter ${MINIMUM_AGE} anos ou mais. Perguntamos o mês e o ano em que você nasceu antes de você entrar e conferimos no seu navegador. Não guardamos a data. Quem é mais novo pode jogar tudo sem conta.`,
+    text: `Para criar uma conta, você precisa ter ${MINIMUM_AGE} anos ou mais. Perguntamos o mês e o ano em que você nasceu antes de você entrar e conferimos no seu navegador. Não guardamos a data. Quem é mais novo pode jogar sozinho sem conta.`,
   },
   {
     title: "Partidas que o treinador lê",
-    text: "O treinador lê as partidas que você joga aqui sem ajuda, as aulas e as partidas que você traz. Tudo acontece no seu navegador. Nós não recebemos as partidas nem os nomes dos jogadores.",
+    text: "O treinador lê as partidas que você joga aqui sem ajuda, as aulas e as partidas que você traz. Tudo acontece no seu navegador. A análise do treinador fica neste dispositivo.",
     items: [
       {
         name: "Vai com seu progresso, e para sua conta, se você tiver uma",
@@ -106,7 +110,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Como protegemos",
-    text: "O banco de dados deixa cada conta chegar só aos próprios dados, e o site não lida com senhas. Nenhum site pode prometer que nada vai dar errado. Se um vazamento puder prejudicar você, vamos avisar você e a autoridade.",
+    text: "Somente o titular acessa o progresso privado da conta, e o site não lida com senhas. Nenhum site pode prometer que nada vai dar errado. Se um vazamento puder prejudicar você, vamos avisar você e a autoridade.",
   },
   {
     title: "Mudanças",

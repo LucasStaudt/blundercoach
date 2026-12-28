@@ -32,7 +32,7 @@ export function LegalPage({ title, updated, sections, other }: LegalPageProps) {
             <h2 className="font-display text-xl">{section.title}</h2>
             {section.text && <p className="mt-1">{section.text}</p>}
             {section.items && (
-              <ul className="mt-2 flex flex-col gap-2 border-l-4 border-ink pl-4">
+              <ul className="mt-2 flex flex-col gap-2 border-l border-ink/10 pl-4">
                 {section.items.map(({ name, text }) => (
                   <li key={name}>
                     <strong>{name}.</strong> {text}

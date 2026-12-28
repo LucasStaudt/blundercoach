@@ -50,7 +50,7 @@ const SOURCES: { id: Source; name: string }[] = [
 ];
 /** Quantas partidas do Chess.com aparecem na lista. */
 const SHOWN = 10;
-const FIELD = "mt-1 block w-full border-2 border-ink bg-paper px-3";
+const FIELD = "rounded-lg border border-ink/15 mt-1 block w-full bg-paper px-3";
 
 /** De onde vem a partida que o treinador vai olhar. */
 export function GamePicker({ onPick, onPickAll }: GamePickerProps) {
@@ -62,16 +62,13 @@ export function GamePicker({ onPick, onPickAll }: GamePickerProps) {
     <section id="review" className="scroll-mt-4">
       <h2 className="font-display text-xl">Fix your mistakes</h2>
       <p className="mt-1">Bring a finished game you have permission to use. Analysis runs in this browser.</p>
-      <div className="mt-2 grid auto-cols-fr grid-flow-col gap-2">
+      <div className="segments mt-2">
         {SOURCES.filter(({id}) => chessComEnabled || id !== "chesscom").map(({ id, name }) => (
           <button
             key={id}
             type="button"
             aria-pressed={id === source}
             onClick={() => setSource(id)}
-            className={`min-h-11 border-2 border-ink px-1 text-base font-bold leading-tight ${
-              id === source ? "bg-gold" : "hover:bg-board-light"
-            }`}
           >
             {name}
           </button>
@@ -170,7 +167,7 @@ function FromChessCom({ onPick, onPickAll }: GamePickerProps) {
         Your browser asks Chess.com for public games, so Chess.com sees this username and your IP address. BlunderCoach
         is not affiliated with Chess.com.
       </p>
-      <button type="submit" className="mt-3 min-h-12 w-full border-2 border-ink bg-sun px-4 font-display hover:bg-gold">
+      <button type="submit" className="action-main mt-3 w-full">
         Find my games
       </button>
       <div aria-live="polite" className="mt-3">
@@ -236,7 +233,7 @@ function LearnOpenings({ games, prepare }: { games: ChessComGame[]; prepare: (ga
 
   if (read === games.length) {
     return (
-      <p className="mb-3 border-2 border-ink bg-board-light p-3">
+      <p className="note mb-3">
         Your coach now knows how your openings go.{" "}
         <Link href="/coach/openings" className="font-bold underline">
           See them
@@ -249,7 +246,7 @@ function LearnOpenings({ games, prepare }: { games: ChessComGame[]; prepare: (ga
       type="button"
       onClick={() => void learn()}
       disabled={read !== null}
-      className="mb-3 min-h-12 w-full border-2 border-ink px-4 py-1 font-bold leading-tight hover:bg-board-light"
+      className="action-quiet mb-3 w-full py-1 leading-tight"
     >
       {read === null ? `Learn my openings from all ${games.length} games` : `Reading game ${read + 1} of ${games.length}…`}
     </button>
@@ -313,7 +310,7 @@ function AllGames({ picks, onPickAll }: { picks: PickedGame[]; onPickAll: (picke
       <button
         type="button"
         onClick={() => onPickAll(picks)}
-        className="min-h-12 w-full border-2 border-ink bg-sun px-4 font-bold hover:bg-gold"
+        className="action-main w-full"
       >
         Find what I repeat in all {picks.length}
       </button>
@@ -328,7 +325,7 @@ function GameRow({ children, detail, onClick }: { children: ReactNode; detail: s
       <button
         type="button"
         onClick={onClick}
-        className="block w-full border-2 border-ink px-3 py-1.5 text-left leading-tight hover:bg-board-light"
+        className="option block w-full px-3 py-1.5 text-left leading-tight"
       >
         <strong className="break-words">{children}</strong>
         <span className="block text-base">{detail}</span>

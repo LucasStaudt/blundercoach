@@ -19,7 +19,7 @@ export function ClockFace({ clock, side, label, small = false }: { clock: Clock;
   const left = timeLeft(clock, side, Math.max(now, clock.since));
   if (small) {
     return (
-      <span className={`flex items-center border-l-2 border-ink px-2 ${background(running, left)}`}>
+      <span className={`flex items-center border-l border-ink/10 px-2 ${background(running, left)}`}>
         <span className="sr-only">{label}</span>
         <strong role="timer" className="font-display text-base font-normal tabular-nums">
           {formatTime(left)}
@@ -28,7 +28,7 @@ export function ClockFace({ clock, side, label, small = false }: { clock: Clock;
     );
   }
   return (
-    <div className={`border-2 border-ink px-3 py-1 ${background(running, left)}`}>
+    <div className={`rounded-lg border border-ink/15 px-3 py-1 ${background(running, left)}`}>
       <span className="block text-base leading-tight">{label}</span>
       <strong role="timer" className="font-display text-2xl font-normal tabular-nums">
         {formatTime(left)}
@@ -39,5 +39,5 @@ export function ClockFace({ clock, side, label, small = false }: { clock: Clock;
 
 function background(running: boolean, left: number) {
   if (running && left < LOW_TIME_MS) return "bg-sun";
-  return running ? "bg-gold" : "bg-paper";
+  return running ? "bg-lagoon text-white" : "bg-paper";
 }

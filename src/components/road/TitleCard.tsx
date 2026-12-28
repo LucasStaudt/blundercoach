@@ -13,10 +13,10 @@ export function TitleCard({ title, hero, onClose }: { title: Title; hero: string
       <section
         {...modal}
         aria-label={`New title: ${title.name}`}
-        className="flex max-h-full w-full max-w-md flex-col border-4 border-ink bg-paper text-center shadow-none! outline-none!"
+        className="flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-xl bg-paper text-center shadow-none! outline-none!"
       >
         <div className="min-h-0 overflow-y-auto">
-          <div className="overflow-hidden border-b-4 border-ink bg-gold px-5 py-8">
+          <div className="overflow-hidden bg-amberlight px-5 py-8">
             <p className="font-bold">Your new title</p>
             <p className={`mt-2 font-display leading-none ${title.letters ? "text-8xl" : "text-5xl"} ${styles.stamp}`}>
               {title.letters ?? title.name}
@@ -36,7 +36,7 @@ export function TitleCard({ title, hero, onClose }: { title: Title; hero: string
             )}
           </div>
         </div>
-        <div className="shrink-0 border-t-2 border-ink px-5 pb-4">
+        <div className="shrink-0 border-t border-ink/10 px-5 pb-4">
           <ActionButton onClick={onClose} main>
             Shake hands
           </ActionButton>

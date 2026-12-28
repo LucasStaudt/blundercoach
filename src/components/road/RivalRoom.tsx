@@ -30,7 +30,7 @@ import hood from "@/assets/people/victor3.webp";
 import crown from "@/assets/people/victor5.webp";
 import { SideQuest } from "./SideQuest";
 
-const BACK = "mt-4 inline-block font-bold underline";
+const BACK = "text-link mt-2";
 export function RivalRoom() {
   const book = useRivalBook();
   const progress = useProgress();
@@ -63,15 +63,15 @@ export function RivalRoom() {
     return <SideQuest>
       <Panel className="p-5">
         <div className="flex items-center gap-4">
-          <Image src={portrait} alt="" className="rounded-full border-2 border-ink bg-gold w-24 shrink-0 sm:w-32"/>
+          <Image src={portrait} alt="" className="rounded-full bg-amberlight w-24 shrink-0 sm:w-32"/>
           <div>
-            <p className="font-bold uppercase tracking-widest">Nemesis {chapter > 0 && " / Chapter " + chapter}</p>
+            <p className="font-bold text-ink-soft">Nemesis{chapter > 0 && " · Chapter " + chapter}</p>
             <h1 className="font-display text-3xl sm:text-4xl">Victor Knell</h1>
             <p className="text-base">{last ? <>Your record · {wins}W · {losses}L · {draws}D</> : "First meeting · Unrated"}</p>
           </div>
         </div>
         {progress.rating && ratings}
-        <blockquote className="mt-4 border-2 border-ink bg-gold p-3 font-bold">
+        <blockquote className="mt-4 rounded-lg border-l-4 border-amberlight bg-[#fff6e8] p-3 font-semibold">
           {rivalGreeting(book) ?? (evidence ? QUESTS[focus[0]][1] : "I’m Victor. My friends call me Vic. You can call me when you find your rook.")}
         </blockquote>
         <h2 className="mt-4 font-display text-xl">{QUESTS[focus[0]][0]}</h2>
@@ -105,21 +105,21 @@ export function RivalRoom() {
   const line = training.tests.at(-1);
   const move = training.game.moves.length;
   const status = step.name === "mine" ? "Your turn" : step.name === "failed" ? "Connection lost" : "Victor is thinking…";
-  return <GameShell finished={!playing} strip={<p className="border-2 border-ink bg-gold p-2 font-bold">You {matchup.player} · Victor {matchup.victor} · {playing ? status : "Duel over"}</p>}
+  return <GameShell finished={!playing} strip={<p className="rounded-lg bg-paper p-2 font-bold">You {matchup.player} · Victor {matchup.victor} · {playing ? status : "Duel over"}</p>}
     board={<GameBoard {...board} orientation={training.player}/>}
     panel={<Panel className="p-5">
-      <div className="flex items-center gap-3"><Image src={portrait} alt="" className="rounded-full border-2 border-ink bg-gold size-16"/><h1 className="font-display text-2xl">Victor Knell</h1></div>
+      <div className="flex items-center gap-3"><Image src={portrait} alt="" className="rounded-full bg-amberlight size-16"/><h1 className="font-display text-2xl">Victor Knell</h1></div>
       {ratings}
       {playing ? <>
         <p role="status" className="mt-3 font-bold">{status}</p>
-        <p className="mt-3 border-2 border-ink bg-board-light p-3">
+        <p className="note mt-3">
           {line?.passed && move % 8 < 3 ? "You saw that coming. Who leaked my notes?" : move < 6 ? "Good luck. I’ve already named your pawns." :
             move < 20 ? "I know a shortcut. It goes through your king." : "I had a plan. Now I have a much more interesting problem."}
         </p>
         {step.name === "failed" && <ActionButton main onClick={duel.retry}>Retry</ActionButton>}
         <ActionButton onClick={duel.stop}>Resign</ActionButton>
       </> : <>
-        <h2 role="status" className="mt-4 bg-gold p-3 font-display text-xl">{result === "win" ? "You beat Victor!" : result === "draw" ? "Draw!" : "Victor wins"}</h2>
+        <h2 role="status" className={`mt-4 rounded-lg p-3 font-display text-xl ${result === "win" ? "bg-mist text-lagoon" : "bg-stone-100"}`}>{result === "win" ? "You beat Victor!" : result === "draw" ? "Draw!" : "Victor wins"}</h2>
         <p className="mt-3">{result === "win" ? "Best of three? Five? I have all afternoon." : result === "draw" ? "Half a trophy each. I’ll bring a saw." : "I’ll save you a seat for the rematch."}</p>
         {training.tests.length > 0 && <p>You passed {training.tests.filter(t=>t.passed).length} of {training.tests.length} targeted tests.</p>}
         {turningPoint && <>

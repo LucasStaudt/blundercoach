@@ -73,9 +73,9 @@ export function TrainingGame() {
   return (
     <GameShell
       strip={
-        <div className="flex min-h-11 items-stretch border-2 border-ink bg-paper leading-tight">
+        <div className="flex min-h-11 items-stretch overflow-hidden rounded-lg border border-ink/15 bg-paper leading-tight">
           <strong className="flex min-w-0 flex-1 items-center px-3 font-display text-base font-normal">{coach.name}</strong>
-          <span className={`flex shrink-0 items-center border-l-2 border-ink px-3 text-base font-bold ${step.name === "coach" ? "" : "bg-gold"}`}>
+          <span className={`flex shrink-0 items-center border-l border-ink/10 px-3 text-base font-bold ${step.name === "coach" ? "" : "bg-mist text-lagoon"}`}>
             {status}
           </span>
         </div>
@@ -109,7 +109,7 @@ export function TrainingGame() {
                             key={thought}
                             type="button"
                             onClick={() => lesson.think(thought)}
-                            className="min-h-11 border-2 border-ink px-2 py-1 text-left text-base leading-tight font-bold hover:bg-board-light"
+                            className="option min-h-11 px-2 py-1 text-left text-base leading-tight font-bold"
                           >
                             {THOUGHT_NAMES[thought].asked}
                           </button>
@@ -141,7 +141,7 @@ export function TrainingGame() {
                 <p className="mt-3 border-l-4 border-gold pl-3 font-bold">Before moving, what could their last piece attack next? Find one reply to your candidate move.</p>
               )}
               {plan && step.name === "mine" && !help && (
-                <details key={training.game.moves.length} className="mt-3 border-2 border-ink px-3 py-2">
+                <details key={training.game.moves.length} className="rounded-lg border border-ink/15 mt-3 px-3 py-2">
                   <summary className="font-bold">Check my read of your last move</summary>
                   <p className="mt-1">{coach.training.plan(plan)}</p>
                 </details>
@@ -189,7 +189,7 @@ function refutation(step: Step): MoveInput | null {
 function Speech({ coach, step, said }: { coach: Coach; step: Step; said: string }) {
   const lines = speech(coach, step, said);
   return (
-    <div aria-live="polite" className="mt-3 border-2 border-ink bg-board-light p-3 max-md:mt-0 md:min-h-28">
+    <div aria-live="polite" className="note mt-3 max-md:mt-0 md:min-h-28">
       <strong className="block">{coach.name}</strong>
       {lines.map((line) => (
         <p key={line} className="not-last:mb-2">

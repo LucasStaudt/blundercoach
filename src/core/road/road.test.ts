@@ -5,7 +5,7 @@ import { CHARACTERS, CHOICES, parseLook, randomLook, type Look } from "./looks";
 import { countryAt, destinations, spotOf, tripTo, WORLD_SIZE } from "./journey";
 import { district } from "./district";
 import { CHAIR, chairIsKept, EMPTY_CHAIR, KEPT_AGAIN, KEPT_CHAIR } from "./chapters/chair";
-import { CLUB_EXIT, mapOf, placeIn, TOWN, type Cell, type PlaceId } from "./map";
+import { PLAZA_TABLES, CLUB_EXIT, mapOf, placeIn, TOWN, type Cell, type PlaceId } from "./map";
 import { play, talkWith } from "./people";
 import { returnLine } from "./encounters";
 import { peopleIn, type Resident } from "./residents";
@@ -15,7 +15,7 @@ import { titleAt } from "./titles";
 import { createWorld, isBeside, pathToTalk, sameCell, talkAngle } from "./world";
 
 const hero: Hero = { name: "Sam", look: CHARACTERS[0].look, country: "BR" };
-const world = createWorld(TOWN, peopleIn("town", EMPTY_ROAD, 1).map(({ cell }) => cell));
+const world = createWorld(mapOf("town", 1), peopleIn("town", EMPTY_ROAD, 1).map(({ cell }) => cell));
 /** A história depois de tantos duelos vencidos. */
 const roadAfter = (wins: number): Road => ({ hero, won: DUEL_IDS.slice(0, wins) });
 
@@ -157,8 +157,7 @@ describe("cidade", () => {
       const [x, z] = all[index];
       expect(world.canStep([x, z], cell[0] - x, cell[1] - z)).toBe(true);
     }
-    // O bispo fica em [19, 8]: dali para a diagonal não dá para passar raspando.
-    expect(world.canStep([18, 8], 1, 1)).toBe(false);
+    expect(world.canStep([16, 8], 1, 1)).toBe(false);
   });
 
   it("não acha caminho para dentro de uma casa nem para fora do mapa", () => {
@@ -181,14 +180,36 @@ describe("progresso do Road To GM", () => {
     expect(parseRoad({ hero: { ...hero, name: `  ${"a".repeat(40)}`, country: "XX" } }).hero).toEqual({ ...hero, name: "a".repeat(16), country: "" });
   });
 
-  it("libera um duelo por vez, na ordem, e deixa repetir", () => {
+  it("offers five reachable tables and qualifies in either order", () => {
+    const map = district(mapOf("town", 1), "BR");
+    const hosts = peopleIn("town", EMPTY_ROAD, 1);
+    const street = createWorld(map, hosts.map(p => p.cell));
+    expect(PLAZA_TABLES).toHaveLength(5);
+    for (const { host, board, side } of PLAZA_TABLES) {
+      expect(map.objects).toContainEqual(["mesa", ...board]);
+      const person = hosts.find(p => p.id === host)!;
+      expect(person.cell).toEqual([board[0] + side, board[1]]);
+      expect(pathToTalk(street, map.start, person.cell)).not.toBeNull();
+    }
+    expect(talkWith("bishop", EMPTY_ROAD, 1).challenge).toBe("bishop");
+    const first = winDuel(EMPTY_ROAD, "bishop");
+    expect(talkWith("master", first, 1).challenge).toBeUndefined();
+    expect(canPlay(first, "master")).toBe(false);
+    expect(ratingOf(first)).toBe(ratingOf(roadAfter(1)));
+    expect(canPlay(first, "simul")).toBe(true);
+    const both = winDuel(winDuel(first, "simul"), "kid");
+    expect(nextDuel(both)).toBe("master");
+    expect(chapterOf(winDuel(both, "master"))).toBe(2);
+  });
+
+  it("keeps tournament order and permits rematches", () => {
     let road: Road = { ...EMPTY_ROAD, hero };
     for (const [index, id] of DUEL_IDS.entries()) {
       expect(nextDuel(road)).toBe(id);
-      expect(DUEL_IDS.filter((duel) => canPlay(road, duel))).toEqual(DUEL_IDS.slice(0, index + 1));
+      expect(DUEL_IDS.filter((duel) => canPlay(road, duel))).toEqual(DUEL_IDS.slice(0, Math.max(2, index + 1)));
       expect(talkWith(id, road, chapterOfDuel(id)).challenge).toBe(id);
       const locked = DUEL_IDS[index + 1];
-      if (locked && chapterOfDuel(locked) === chapterOfDuel(id)) {
+      if (index > 0 && locked && chapterOfDuel(locked) === chapterOfDuel(id)) {
         expect(talkWith(locked, road, chapterOfDuel(id)).challenge).toBeUndefined();
       }
       road = winDuel(road, id);

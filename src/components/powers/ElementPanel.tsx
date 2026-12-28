@@ -1,117 +1,123 @@
-import type { ReactNode } from "react";
 import type { Color } from "@/core/chess/game";
-import { CHARGES, other } from "@/core/elements/elements";
-import { chargesOf, positionOf, type ElementGame } from "@/core/elements/game";
-import { MAP_EVENTS, SECOND_WAVE } from "@/core/elements/map";
+import { ActionButton } from "@/components/board/MatchPanel";
+import { COSTS, other } from "@/core/elements/elements";
+import { energyOf, positionOf, type Cast, type ElementGame } from "@/core/elements/game";
 import { ElementIcon, EventIcon } from "./elementArt";
-import { ELEMENT_TEXT, EVENT_TEXT, forecast, POWER_RULES, secondWave, tellNews } from "./powerText";
+import { ELEMENT_TEXT, forecast, POWER_RULES, SCENE_TEXT, tellNews } from "./powerText";
 
-interface PowerButtonProps {
+interface PowerPanelProps {
   game: ElementGame;
   player: Color;
-  casting: boolean;
-  disabled: boolean;
-  onToggle: () => void;
+  myTurn: boolean;
+  /** O poder já solto nesta vez, que ainda dá para desfazer. */
+  cast: Cast | null;
+  aiming: boolean;
+  /** Se há alguma casa em que soltar o poder. */
+  usable: boolean;
+  onAim: (aiming: boolean) => void;
+  onUndo: () => void;
 }
 
-/** O botão que troca os lances comuns pelos poderes, e quantos restam a cada lado. */
-export function PowerButton({ game, player, casting, disabled, onToggle }: PowerButtonProps) {
+/** A barra que carrega e o botão que solta o poder em uma casa. Embaixo, a barra do adversário. */
+export function PowerPanel({ game, player, myTurn, cast, aiming, usable, onAim, onUndo }: PowerPanelProps) {
   const element = game.elements[player];
-  const rival = game.elements[other(player)];
   const { name, how } = ELEMENT_TEXT[element];
-  const left = chargesOf(game, player);
+  const energy = cast ? 0 : energyOf(game, player);
+  const full = energy >= COSTS[element];
+  const missing = COSTS[element] - energy;
+  let say = `${missing} more to charge. Captures count double.`;
+  if (cast) say = "Now make your move.";
+  else if (aiming) say = how;
+  else if (full) say = myTurn && !usable ? "No target right now." : "Ready! Use it before any move.";
   return (
-    <div className="mt-4 md:mt-3">
-      <button
-        type="button"
-        aria-pressed={casting}
-        disabled={disabled}
-        onClick={onToggle}
-        className={`flex min-h-14 w-full items-center gap-3 border-4 border-ink px-3 text-left font-display text-xl enabled:hover:bg-gold disabled:cursor-not-allowed disabled:opacity-60 ${
-          casting ? "bg-gold" : "bg-paper"
-        }`}
-      >
+    <div className="mt-4 text-base leading-tight md:mt-3">
+      <div className="flex items-center gap-3">
         <ElementIcon element={element} className="size-9 shrink-0" />
-        <span className="flex-1">{casting ? "Cancel" : `Use ${name}`}</span>
-        <Charges left={left} total={CHARGES[element]} />
-      </button>
-      <p aria-live="polite" className="mt-1.5 text-base leading-tight">
-        {casting ? how : left === 0 ? "You've used all your power." : "Using it takes your turn."}
-      </p>
-      <p className="mt-1.5 flex items-center gap-2 text-base leading-tight">
-        <ElementIcon element={rival} className="size-6 shrink-0" />
-        <span className="flex-1">Opponent: {ELEMENT_TEXT[rival].name}</span>
-        <Charges left={chargesOf(game, other(player))} total={CHARGES[rival]} />
-      </p>
+        <div className="min-w-0 flex-1">
+          <Bar name={`Your ${name}`} energy={energy} cost={COSTS[element]} />
+          <p aria-live="polite" className={`mt-1.5 ${full || cast ? "font-semibold" : "text-ink-soft"}`}>
+            {say}
+          </p>
+        </div>
+      </div>
+      {cast ? (
+        <ActionButton onClick={onUndo}>Undo</ActionButton>
+      ) : (
+        <ActionButton onClick={() => onAim(!aiming)} main={!aiming} disabled={!usable}>
+          {aiming ? "Cancel" : `Use ${name}`}
+        </ActionButton>
+      )}
+      <Rival game={game} side={other(player)} />
     </div>
   );
 }
 
-function Charges({ left, total }: { left: number; total: number }) {
+function Rival({ game, side }: { game: ElementGame; side: Color }) {
+  const element = game.elements[side];
   return (
-    <span className="flex gap-1">
-      {Array.from({ length: total }, (_, index) => (
-        <span key={index} className={`size-3.5 border-2 border-ink ${index < left ? "bg-ink" : "bg-paper"}`} />
-      ))}
-      <span className="sr-only">{left} left</span>
-    </span>
+    <div className="mt-3 flex items-center gap-3 text-ink-soft">
+      <ElementIcon element={element} className="ml-1.5 size-6 shrink-0" />
+      <span>Opponent</span>
+      <div className="flex-1">
+        <Bar name={`Opponent's ${ELEMENT_TEXT[element].name}`} energy={energyOf(game, side)} cost={COSTS[element]} small />
+      </div>
+    </div>
   );
 }
 
-/** O que está acontecendo no tabuleiro, o que vem e o que o último lance causou. */
+function Bar({ name, energy, cost, small = false }: { name: string; energy: number; cost: number; small?: boolean }) {
+  return (
+    <div
+      role="meter"
+      aria-label={name}
+      aria-valuemin={0}
+      aria-valuemax={cost}
+      aria-valuenow={energy}
+      className={`overflow-hidden rounded-full bg-ink/10 ${small ? "h-2" : "h-4"}`}
+    >
+      <div
+        className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${energy >= cost ? "bg-gold" : "bg-lagoon"}`}
+        style={{ width: `${(energy / cost) * 100}%` }}
+      />
+    </div>
+  );
+}
+
+/** O que vem no tabuleiro e o que o último lance causou. Some quando não há nada a contar. */
 export function BoardNews({ game, player, playing }: { game: ElementGame; player: Color; playing: boolean }) {
   const { map, ply, turn } = positionOf(game);
-  const active = map?.active(ply);
-  const coming = map?.coming(ply);
-  const again = active ? active.start + SECOND_WAVE - ply : 0;
+  const coming = playing ? map?.coming(ply) : null;
   const last = game.moves.at(-1);
   const news = last ? tellNews(last, (turn > 0 ? "black" : "white") === player, player) : "";
   return (
-    <div className="mt-3 border-2 border-ink text-base leading-tight">
-      {playing && active && (
-        <Line icon={<EventIcon event={active.kind} className="size-6 shrink-0" />}>
-          {EVENT_TEXT[active.kind].now} {again > 0 && active.kind !== "whirlwind" && secondWave(active, again)}
-        </Line>
-      )}
-      {playing && coming && (
-        <Line icon={<EventIcon event={coming.kind} className="size-6 shrink-0" />} strong>
+    <div aria-live="polite" className="mt-3 grid gap-2 text-base leading-tight empty:hidden">
+      {coming && (
+        <p className="flex items-center gap-2 rounded-lg bg-gold/40 px-3 py-2 font-semibold">
+          <EventIcon event={coming.kind} className="size-6 shrink-0" />
           {forecast(coming, ply)}
-        </Line>
+        </p>
       )}
-      {playing && !active && !coming && <Line>The board is quiet. For now.</Line>}
-      <p aria-live="polite" className="px-2.5 py-1.5 empty:hidden not-first:border-t-2 not-first:border-ink">
-        {news}
-      </p>
+      {news && <p>{news}</p>}
     </div>
-  );
-}
-
-function Line({ icon, strong = false, children }: { icon?: ReactNode; strong?: boolean; children: ReactNode }) {
-  return (
-    <p className={`flex min-h-10 items-center gap-2 px-2.5 py-1.5 not-first:border-t-2 not-first:border-ink ${strong ? "bg-gold font-bold" : ""}`}>
-      {icon}
-      <span>{children}</span>
-    </p>
   );
 }
 
 /** As regras à mão durante a partida. */
 export function ElementHelp({ game }: { game: ElementGame }) {
   const { white, black } = game.elements;
+  const { name, text } = SCENE_TEXT[game.scene];
   return (
-    <details className="mt-3 text-base leading-tight">
-      <summary className="py-1 font-bold">How it works</summary>
-      <ul className="mt-1 grid gap-1.5">
+    <details className="mt-1 text-base leading-snug">
+      <summary className="py-2 font-semibold">How it works</summary>
+      <ul className="grid gap-2">
         {[...new Set([white, black])].map((id) => (
           <li key={id}>
             <strong>{ELEMENT_TEXT[id].name}.</strong> {ELEMENT_TEXT[id].text}
           </li>
         ))}
-        {MAP_EVENTS.map((kind) => (
-          <li key={kind}>
-            <strong>{EVENT_TEXT[kind].name}.</strong> {EVENT_TEXT[kind].text}
-          </li>
-        ))}
+        <li>
+          <strong>{name}.</strong> {text}
+        </li>
         {POWER_RULES.map((rule) => (
           <li key={rule}>{rule}</li>
         ))}

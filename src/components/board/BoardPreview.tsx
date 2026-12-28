@@ -53,7 +53,7 @@ export function BoardPreview({ position, label, board = "classic", arrows = [], 
       viewBox="0 0 360 360"
       role="img"
       aria-label={label}
-      className="block aspect-square w-full border-4 border-ink"
+      className="block aspect-square w-full shadow-block"
     >
       <rect width="360" height="360" fill={BOARDS[board].light} />
       {Array.from({ length: 32 }, (_, i) => {

@@ -24,7 +24,7 @@ export function SetsCard() {
         {SETS.map((set) => {
           const mine = owned.includes(set);
           return (
-            <li key={set.id} className={`border-2 border-ink ${mine ? "bg-gold" : "bg-board-light"}`}>
+            <li key={set.id} className={`rounded-lg ${mine ? "bg-amberlight" : "bg-stone-100"}`}>
               <SkinIcon set={set.id} piece="k" className={`w-full p-1 ${mine ? "" : "opacity-40 grayscale"}`} />
               <span className="sr-only">
                 {set.name}, {mine ? "yours" : "locked"}

@@ -123,11 +123,11 @@ export default function LearnPage() {
       <div className="mt-4 flex flex-wrap gap-3">
         <Link
           href="/road-to-gm/duel/kid"
-          className="flex min-h-14 items-center border-4 border-ink bg-sun px-5 font-display text-xl hover:bg-gold"
+          className="action-main"
         >
           Start with a pawn race
         </Link>
-        <Link href="/play" className="flex min-h-14 items-center border-2 border-ink px-5 font-bold hover:bg-board-light">
+        <Link href="/play" className="action-quiet">
           Play a full game
         </Link>
       </div>

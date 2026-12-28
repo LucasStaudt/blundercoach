@@ -75,7 +75,9 @@ export function nextStop(road: Road): DuelId | null {
 
 /** Dá para jogar o próximo e repetir os que já venceu. */
 export function canPlay(road: Road, duel: DuelId) {
-  return road.won.includes(duel) || duel === nextDuel(road) || (duel === "simul" && road.won.includes("kid"));
+  if (duel === "kid" || duel === "bishop") return true;
+  if (duel === "simul") return winsIn(1, road) > 0;
+  return road.won.includes(duel) || duel === nextDuel(road);
 }
 
 export function winDuel(road: Road, duel: DuelId): Road {
@@ -190,5 +192,7 @@ const RATINGS: Record<DuelId, number> = {
 };
 
 export function ratingOf({ won }: Road) {
-  return Math.max(START_RATING, ...won.map((duel) => RATINGS[duel]));
+  // The two opening badges give the same milestones in either order.
+  return Math.max(START_RATING, ...won.map(duel =>
+    duel === "bishop" && !won.includes("kid") ? RATINGS.kid : RATINGS[duel]));
 }

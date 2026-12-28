@@ -7,7 +7,7 @@ export function VersusVictor({matchup, name, previous}: {matchup:Matchup; name?:
   const forecasts = forecast(victor);
   const best = forecasts.filter(f=>f.verdict === "Favorite").at(-1);
   return <div className="mt-3">
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-2 border-ink bg-board-light px-2 py-2 text-center">
+    <div className="note grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
       <div className="min-w-0"><p className="truncate text-base font-bold">{name || "You"}</p>
         <strong className="font-display text-2xl tabular-nums">{player}</strong></div>
       <span className="text-base font-bold">vs</span>

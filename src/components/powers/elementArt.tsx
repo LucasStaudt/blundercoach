@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Terrain } from "@/core/elements/game";
-import type { MapEventKind } from "@/core/elements/map";
+import type { MapEventKind, Scene } from "@/core/elements/map";
 import type { Element } from "@/core/elements/elements";
 import styles from "./elements.module.css";
 
@@ -18,22 +18,19 @@ const GLYPHS: Record<Element, ReactNode> = {
       <path d="M8.5 15a3.5 3.5 0 0 0 3 3.5" fill="none" stroke="var(--color-paper)" />
     </>
   ),
-  earth: (
+  ice: (
     <>
-      <path d="M2 20l3-9 5-6 6 2 5 6 1 7z" fill="var(--color-stone)" />
-      <path d="M10 5l2 7-4 8M12 12l6 2" fill="none" strokeWidth="1.4" />
+      <path d="M12 1.5l6.5 7L12 22.5 5.5 8.5z" fill="var(--color-ice)" />
+      <path d="M12 1.5v21M5.5 8.5l6.5 3 6.5-3" fill="none" strokeWidth="1.3" />
+      <path d="M8.3 8l2.4-2.8" fill="none" stroke="var(--color-paper)" />
     </>
   ),
-  air: (
-    <path
-      d="M2 9h12a3 3 0 1 0-3-3M2 13h17a3 3 0 1 1-3 3M2 17h8a2.5 2.5 0 1 1-2.5 2.5"
-      fill="none"
-      strokeWidth="2.6"
-    />
-  ),
+  lightning: <path d="M14.5 1.5L4.5 13.5h6L8.5 22.5l11-13h-6.5z" fill="var(--color-bolt)" />,
 };
 
-const EVENT_GLYPH: Record<MapEventKind, Element> = { volcano: "fire", river: "water", quake: "earth", whirlwind: "air" };
+const EVENT_GLYPH: Record<MapEventKind, Element> = { lava: "fire", tide: "water", iceberg: "ice", bolts: "lightning" };
+/** O desenho de cada cenário, que é o do elemento que manda nele. */
+export const SCENE_GLYPH: Record<Scene, Element> = { volcano: "fire", sea: "water", glacier: "ice", storm: "lightning" };
 
 export function ElementIcon({ element, className }: { element: Element; className?: string }) {
   return (
@@ -61,18 +58,18 @@ const turnsUntil = (moves: number) => Math.ceil(moves / 2);
 /** O chão de uma casa, em uma grade de 45 x 45 como a das peças. */
 export function TerrainShape({ terrain, square }: { terrain: Terrain; square?: string }) {
   if (terrain.kind === "warning") {
-    // A onda ocupa duas fileiras inteiras: a contagem aparece só de onde ela vem, e as outras casas mostram para onde vai.
+    // A maré ocupa duas fileiras inteiras: a contagem aparece só de onde ela vem, e as outras casas mostram para onde vai.
     const start = terrain.of !== "wave" || square?.[0] === (terrain.flow > 0 ? "a" : "h");
     return <Warning of={terrain.of} moves={terrain.in} flow={terrain.of === "wave" ? terrain.flow : 0} counted={start} />;
   }
-  if (terrain.kind === "river") return <River flow={terrain.flow} />;
-  return { fire: <Fire />, rock: <Rock />, whirlwind: <Whirlwind /> }[terrain.kind];
+  return { fire: <Fire />, rock: <Iceberg /> }[terrain.kind];
 }
 
 export function TerrainTile({ terrain, square, turned }: { terrain: Terrain; square: string; turned: boolean }) {
+  const seen = turned && "flow" in terrain ? { ...terrain, flow: -terrain.flow as 1 | -1 } : terrain;
   return (
     <svg viewBox="0 0 45 45" aria-hidden="true" className="absolute inset-0 size-full overflow-hidden">
-      <TerrainShape terrain={turned && "flow" in terrain ? { ...terrain, flow: -terrain.flow as 1 | -1 } : terrain} square={turned ? mirror(square) : square} />
+      <TerrainShape terrain={seen} square={turned ? mirror(square) : square} />
     </svg>
   );
 }
@@ -95,56 +92,23 @@ function Fire() {
   );
 }
 
-function Rock() {
+function Iceberg() {
   return (
     <g stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" className={styles.rise}>
-      <path d="M3 41l3-15 9-15 13-5 11 13 3 22z" fill="var(--color-stone)" />
-      <path d="M15 11l6 11-6 19H3l3-15z" fill="#6d7b74" />
+      <path d="M3 41l3-15 9-15 13-5 11 13 3 22z" fill="var(--color-ice)" />
+      <path d="M15 11l6 11-6 19H3l3-15z" fill="#5aa6d0" />
       <path d="M21 22l12 3 6-6" fill="none" strokeWidth="1.5" />
       <path d="M33 25l-2 16" fill="none" strokeWidth="1.5" />
-      <path d="M19 9l8-1 5 6-8 4z" fill="#c3cdc8" stroke="none" />
+      <path d="M19 9l8-1 5 6-8 4z" fill="#e9f8ff" stroke="none" />
     </g>
-  );
-}
-
-function River({ flow }: { flow: 1 | -1 }) {
-  // Cada onda se repete a cada casa, então uma casa continua na outra.
-  const wave = (y: number) => `M-45 ${y}${"q11.25 -7 22.5 0t22.5 0".repeat(3)}`;
-  return (
-    <>
-      <rect width="45" height="45" fill="var(--color-water)" />
-      <g fill="none" stroke="var(--color-paper)" strokeWidth="2.2" opacity="0.75">
-        <g className={flow > 0 ? styles.flowRight : styles.flowLeft}>
-          <path d={wave(10)} />
-          <path d={wave(38)} />
-        </g>
-        <g className={flow > 0 ? styles.flowRightSlow : styles.flowLeftSlow}>
-          <path d={wave(24)} />
-        </g>
-      </g>
-    </>
-  );
-}
-
-function Whirlwind() {
-  return (
-    <>
-      <rect width="45" height="45" fill="var(--color-air)" />
-      <g className={styles.spin} fill="none" stroke="var(--color-ink)" strokeWidth="2.2" strokeLinecap="round">
-        <circle cx="22.5" cy="22.5" r="20" stroke="none" />
-        <path d="M22.5 22.5c0-4 6-4 6 1 0 7-12 8-13-1-1-11 16-13 19-1 2 12-13 19-22 12" />
-        <path d="M5 21c1-9 8-16 17-17" strokeWidth="3" />
-        <path d="M41 26c-2 8-8 14-16 15" strokeWidth="3" />
-      </g>
-    </>
   );
 }
 
 const WARNINGS = {
   fire: { element: "fire", color: "var(--color-sun)" },
-  rock: { element: "earth", color: "var(--color-stone)" },
+  rock: { element: "ice", color: "var(--color-ice)" },
   wave: { element: "water", color: "var(--color-water)" },
-  whirlwind: { element: "air", color: "var(--color-air)" },
+  bolt: { element: "lightning", color: "var(--color-bolt)" },
 } as const;
 
 /** Moldura tracejada, com o desenho do que vem e em quantas rodadas. */
@@ -175,5 +139,29 @@ function Warning({ of, moves, flow, counted }: { of: keyof typeof WARNINGS; move
         </text>
       </g>}
     </>
+  );
+}
+
+/** O que prende uma peça que não pode jogar: um bloco de gelo ou faíscas em volta dela. */
+export function HeldTile({ by }: { by: "ice" | "lightning" }) {
+  return (
+    <svg viewBox="0 0 45 45" className="absolute inset-0 size-full">
+      {by === "ice" ? (
+        <g stroke="var(--color-ink)" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M6 9l10-6 20 3 6 10-3 21-9 6-20-2-7-12z" fill="var(--color-ice)" opacity="0.42" />
+          <path d="M6 9l10-6 20 3 6 10-3 21-9 6-20-2-7-12z" fill="none" />
+          <path d="M11 14l6-5M12 21l9-9M31 36l5-6" fill="none" stroke="var(--color-paper)" strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      ) : (
+        <g className={styles.pulse} fill="none" strokeLinejoin="round" strokeLinecap="round">
+          {["M4 16l6 3-3 5 6 3", "M41 13l-7 3 4 5-6 4", "M15 5l4 4 4-5 4 5", "M14 41l5-4 4 4 5-5 4 4"].map((d) => (
+            <g key={d}>
+              <path d={d} stroke="var(--color-ink)" strokeWidth="5" />
+              <path d={d} stroke="#b9b2ff" strokeWidth="2.4" />
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
   );
 }

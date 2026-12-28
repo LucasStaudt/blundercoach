@@ -7,7 +7,7 @@ Escrito em 25/12/2026. Não substitui um advogado. Se o código mudar o que guar
 | Dado | De onde vem | Para quê | Base legal | Onde fica | Até quando |
 | --- | --- | --- | --- | --- | --- |
 | Nome, e-mail, foto e ID do Google | Login do Google | Reconhecer a conta | Contrato (LGPD art. 7º, V; GDPR art. 6(1)(b)) | Supabase, Estados Unidos (us-east-1) | Exclusão da conta |
-| Progresso: nível, ratings, resultados com data, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, badges com data, dias em que jogou (o primeiro e os 400 mais recentes), pontuação dos 100 Daily Five mais recentes, personagem | A pessoa jogando | Achar o progresso em qualquer aparelho | Contrato | Supabase, só com conta. Sem conta, só no navegador | Exclusão da conta, ou limpeza do navegador |
+| Progresso: nível, ratings, resultados com data, respostas de táticas e de abertura, anotações do treinador, conjuntos de peças, elementos do modo Powers, badges com data, dias em que jogou (o primeiro e os 400 mais recentes), pontuação dos 100 Daily Five mais recentes, personagem | A pessoa jogando | Achar o progresso em qualquer aparelho | Contrato | Supabase, só com conta. Sem conta, só no navegador | Exclusão da conta, ou limpeza do navegador |
 | IP, navegador e hora da entrada | Acesso | Segurança | Legítimo interesse (LGPD art. 7º, IX; GDPR art. 6(1)(f)) | Registros do Supabase e da hospedagem | Prazo de cada empresa |
 | Mês e ano de nascimento | A pessoa, antes do login | Conferir a idade mínima | Obrigação legal | Só no navegador, não é guardado | Na hora |
 | Usuário do Chess.com e IP | A pessoa, no treinador, se a integração for ativada | Buscar partidas públicas | A pedido da pessoa | Vai do navegador direto ao Chess.com | Não guardamos |
@@ -46,3 +46,9 @@ O caderno do treinador (`blundercoach.notebook`, em `src/core/coach/notebook.ts`
 2. **Anotar:** o que aconteceu, quando soubemos, quais dados e quantas pessoas. Guardar o registro por 5 anos.
 3. **Avisar:** se houver risco relevante às pessoas, comunicar a ANPD e quem foi afetado em até 3 dias úteis. O prazo conta em dobro para agente de pequeno porte (Resolução CD/ANPD nº 15/2024). Pelo GDPR, são 72 horas.
 4. **Corrigir** a causa antes de voltar.
+
+## Clube de jogadores
+
+Adesão opcional. Contas autenticadas veem apelido escolhido, avatar, presença, ratings, posição e contagem de duelos. A API do servidor valida a sessão, restringe partidas aos participantes e confere os lances. O banco guarda convites por um minuto de validade, partidas por até 15 minutos de inatividade e resultados visíveis por dois minutos. A limpeza dos registros expirados ocorre no próximo convite. Sair do clube apaga o perfil e as partidas vinculadas. Excluir a conta também remove a inscrição.
+
+Para ativar, aplicar supabase/migrations/0003_player_ladder.sql e configurar SUPABASE_SERVICE_ROLE_KEY exclusivamente no ambiente do servidor, além da configuração pública normal do Supabase. Nunca colocar o segredo em NEXT_PUBLIC. No localhost em desenvolvimento sem Supabase, cada aba usa uma identidade temporária e os dados ficam em memória no processo.

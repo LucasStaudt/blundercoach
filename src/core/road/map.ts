@@ -25,6 +25,7 @@ export interface TownMap {
   /** Dentro de uma casa não há grama, mata nem lago. */
   indoor: boolean;
   square: Area | null;
+  plazaTables?: typeof PLAZA_TABLES;
   pond: Area | null;
   flagpole: Cell | null;
   paths: readonly Area[];
@@ -189,6 +190,29 @@ const GARDENS: TownMap = {
   bunting: [[[10, 2], [15, 2]]],
 };
 
+// One source for the scenery, seats, click targets and table directory.
+export const PLAZA_TABLES = [
+  { host: "kid", board: [10, 9], side: -1, duel: "kid", game: "Pawn race" },
+  { host: "bishop", board: [16, 9], side: 1, duel: "bishop", game: "Three pawns vs. a bishop" },
+  { host: "master", board: [13, 7], side: 1, duel: "master", game: "Qualifier \u00b7 Bishops vs. knights" },
+  { host: "victor", board: [10, 12], side: -1, duel: null, game: "Friendly \u00b7 Rival match" },
+  { host: "sylvie", board: [16, 12], side: 1, duel: "simul", game: "Bonus \u00b7 Survive 15 moves" },
+] as const;
+
+const PLAZA: TownMap = {
+  ...TOWN,
+  square: [8, 7, 19, 14],
+  plazaTables: PLAZA_TABLES,
+  pond: [20, 13, 23, 16],
+  flagpole: [19, 12],
+  flowerBeds: [[9, 15, 10, 15], [15, 4, 15, 4], [15, 15, 16, 15]],
+  objects: [
+    ...PLAZA_TABLES.map(({ board }): Placed => ["mesa", ...board]),
+    ["poste", 8, 7], ["poste", 19, 7], ["poste", 8, 14], ["poste", 19, 14],
+    ["banco", 10, 7], ["banco", 16, 7], ["barraca", 22, 10], ["placa", 20, 8],
+  ],
+};
+
 const AWAY: Partial<Record<number, TownMap>> = { 2: HARBOR, 3: SNOW };
 const CLUB_CHAPTERS = { first: 2, last: 5 };
 const LEGENDS_CHAPTER = 5;
@@ -196,7 +220,7 @@ const LEGENDS_CHAPTER = 5;
 /** Cada lugar, no capítulo em que a pessoa está. */
 export function mapOf(place: PlaceId, chapter: number): TownMap {
   if (place === "hall") return chapter === LEGENDS_CHAPTER ? LEGENDS_HALL : { ...HALL, land: AWAY[chapter]?.land ?? "home" };
-  if (chapter < CLUB_CHAPTERS.first) return TOWN;
+  if (chapter < CLUB_CHAPTERS.first) return PLAZA;
   if (chapter > CLUB_CHAPTERS.last) return GARDENS;
   return {
     ...(AWAY[chapter] ?? GARDENS),

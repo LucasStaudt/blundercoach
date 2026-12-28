@@ -1,6 +1,7 @@
 "use client";
 
 import { DifficultyPicker, CampaignMedals } from "@/components/road/DifficultyPicker";
+import { TrailIcon } from "@/components/ui/TrailIcon";
 import Link from "next/link";
 import { useState } from "react";
 import { ChessAtlas, WinterTrip } from "@/components/road/ChessAtlas";
@@ -25,9 +26,10 @@ export function StartRoad() {
     <DifficultyPicker />
     <Link
       href="/road-to-gm/town"
-      className="mt-4 inline-flex min-h-14 items-center border-4 border-ink bg-sun px-6 font-display text-xl hover:bg-gold"
+      className="action-main mt-5"
     >
       {hero ? (storyWins(road) ? `Continue as ${hero.name}` : `Start as ${hero.name}`) : "Start your journey"}
+      <TrailIcon name="forward" />
     </Link>
     <div className="mt-3 flex flex-wrap gap-x-4 text-base font-bold underline">
       <button className="min-h-11" onClick={()=>show("atlas")}>World chess atlas</button>
@@ -49,8 +51,8 @@ export function StartRoad() {
 
 function AtlasDialog({home,close}:{home:string; close:()=>void}) {
   const modal = useModal(undefined,close);
-  return <section {...modal} aria-label="World chess atlas" className="flex max-h-[90dvh] w-full max-w-xl flex-col border-4 border-ink bg-paper">
+  return <section {...modal} aria-label="World chess atlas" className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-paper">
     <ChessAtlas home={home}/>
-    <button className="min-h-11 shrink-0 border-t-2 border-ink bg-gold font-bold" onClick={close}>Close</button>
+    <button className="action-main m-3 shrink-0" onClick={close}>Close</button>
   </section>;
 }

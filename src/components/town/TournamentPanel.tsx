@@ -27,7 +27,7 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
       <section
         {...modal}
         aria-label={title}
-        className="flex max-h-full w-full max-w-3xl flex-col border-4 border-ink bg-paper shadow-none! outline-none!"
+        className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-paper shadow-none! outline-none!"
       >
         <div tabIndex={0} className="min-h-0 overflow-y-auto p-4 sm:p-5">
           <h2 className="font-display text-2xl leading-tight">{over ? champion : title}</h2>
@@ -50,7 +50,7 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
             </div>
           </div>
         </div>
-        <div className="shrink-0 border-t-2 border-ink px-4 pb-4 sm:px-5">
+        <div className="shrink-0 border-t border-ink/10 px-4 pb-4 sm:px-5">
           <ActionButton onClick={onClose} main>
             {over ? "Take a bow" : "To the boards"}
           </ActionButton>
@@ -62,8 +62,8 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
 
 function Standings({ tournament, played, road, hero }: { tournament: Tournament; played: number; road: Road; hero: Hero }) {
   return (
-    <table className="mt-1 w-full border-2 border-ink text-base">
-      <thead className="bg-ink text-left text-paper">
+    <table className="mt-1 w-full text-base">
+      <thead className="text-left text-ink-soft">
         <tr>
           <th scope="col" className="w-8 py-1 pl-2">
             <span className="sr-only">Place</span>#
@@ -81,7 +81,7 @@ function Standings({ tournament, played, road, hero }: { tournament: Tournament;
       </thead>
       <tbody>
         {rowsAfter(tournament, played, road, hero).map(({ id, place, name, letters, rating, points, you }) => (
-          <tr key={id} className={`border-t border-ink/25 ${you ? "bg-gold font-bold" : ""}`}>
+          <tr key={id} className={`border-t border-ink/10 ${you ? "bg-mist font-bold" : ""}`}>
             <td className="py-0.5 pl-2 tabular-nums">{place}</td>
             <th scope="row" className={`py-0.5 text-left ${you ? "" : "font-normal"}`}>
               {tournament.flags && <Flag id={id} hero={hero} />}
@@ -110,11 +110,11 @@ function Games({ title, pairings, hero, flags = false, done = false }: GamesProp
   return (
     <section>
       <h3 className="font-display text-lg">{title}</h3>
-      <ol className="mt-1 border-2 border-ink text-base">
+      <ol className="mt-1 text-base">
         {pairings.map(({ players: [first, second], score }, board) => (
           <li
             key={first}
-            className={`grid grid-cols-[1.5rem_1fr_auto_1fr] items-center gap-2 px-2 py-1 not-first:border-t not-first:border-ink/25 ${first === "you" ? "bg-gold font-bold" : ""}`}
+            className={`grid grid-cols-[1.5rem_1fr_auto_1fr] items-center gap-2 px-2 py-1 not-first:border-t not-first:border-ink/10 ${first === "you" ? "rounded-lg bg-mist font-bold" : ""}`}
           >
             <span className="tabular-nums">
               <span className="sr-only">Board </span>

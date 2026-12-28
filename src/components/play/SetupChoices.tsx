@@ -33,7 +33,7 @@ export function OpponentChoice({ level, marks, withMarks = true, onLevel }: Oppo
         {LEVELS.map((option) => (
           <label
             key={option.id}
-            className={`${OPTION} grid min-h-12 grid-cols-[1fr_auto] items-center gap-x-1 px-2 py-1 leading-tight`}
+            className={`${OPTION} grid min-h-12 grid-cols-[1fr_auto] content-center items-center gap-x-1 px-2.5 py-1 leading-tight`}
           >
             <input
               type="radio"
@@ -62,9 +62,9 @@ export function ColorPicker({ choice, onChoice }: { choice: ColorChoice; onChoic
   return (
     <fieldset className="mt-4">
       <legend className="font-bold">Your pieces</legend>
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div className="segments mt-2">
         {COLOR_CHOICES.map(({ value, name }) => (
-          <label key={value} className={`${OPTION} py-2 text-center text-base font-bold`}>
+          <label key={value}>
             <input
               type="radio"
               name="color"
@@ -96,5 +96,5 @@ export function EngineCredit() {
   );
 }
 
-export const OPTION =
-  "cursor-pointer border-2 border-ink hover:bg-board-light has-checked:bg-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
+/** Uma escolha entre várias. As cores ficam em `globals.css`. */
+export const OPTION = "option";

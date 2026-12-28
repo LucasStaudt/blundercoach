@@ -41,15 +41,15 @@ export const STORY: Record<DuelId, DuelStory> = {
   kid: {
     rival: "kid",
     title: "Pawn race",
-    goal: "Race the Kid Champion, down the path south of the square",
+    goal: "Race the Kid Champion at the west table",
     challenge: "Pick a pawn. Give it a name if you like. Mine's called Lightning.",
     rules: ["Get a pawn to the far end of the board before she does.", LOSING_RULE],
-    victory: "Lightning wants a rematch. I told him to get in line. Bishop called next.",
+    victory: "Lightning wants a rematch. I told him to get in line.",
     rematch: {
       challenge: "Lightning has a new name. Lightning the Second. Same pawn, though.",
       victory: "Right. Lightning the Third. Has a nice ring to it.",
     },
-    prize: { piece: "p", text: "Your first win. Look for Bishop by the chapel." },
+    prize: { piece: "p", text: "You earned the pawn badge." },
     tips: {
       outrun: "You were so busy running you forgot I was running too. Block my fastest pawn with your king.",
       "no-pawns": "Your pawns were all alone. Keep them side by side. When one steps forward, its neighbor guards it.",
@@ -61,7 +61,7 @@ export const STORY: Record<DuelId, DuelStory> = {
   bishop: {
     rival: "bishop",
     title: "Duel with Bishop",
-    goal: "Beat Bishop, by the chapel on the east side",
+    goal: "Beat Bishop at the east table",
     challenge: "See that pale path across the board? That's my road. Can you get a pawn past me?",
     rules: ["Get a pawn to the far end of the board.", LOSING_RULE],
     victory: "You found a road I couldn't take. I'll cover the diagonals from now on.",

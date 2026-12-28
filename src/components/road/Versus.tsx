@@ -20,7 +20,7 @@ export function Versus({ rival, road, hero, chapter }: VersusProps) {
   const yours = yourPlace(road, chapter);
   const title = titleAt(ratingOf(road));
   return (
-    <dl className="mt-3 border-2 border-ink leading-tight">
+    <dl className="mt-4 overflow-hidden rounded-lg bg-stone-50 leading-tight">
       <Player
         name={personIn(rival, chapter).name}
         letters={standing?.letters}
@@ -43,14 +43,14 @@ interface PlayerProps {
 
 function Player({ country, name, letters, rating, note, you = false }: PlayerProps) {
   return (
-    <div className={`flex items-center justify-between gap-3 px-3 py-1.5 ${you ? "border-t-2 border-ink bg-board-light" : ""}`}>
+    <div className={`flex items-center justify-between gap-3 px-3 py-2.5 ${you ? "border-t border-ink/5 bg-[#e4f3ef]" : ""}`}>
       <dt className="min-w-0">
         <strong className="block truncate">
           <Letters letters={letters} />
           {country && <PlayerFlag country={country}/>}{name}
           {you && <span className="sr-only"> (you)</span>}
         </strong>
-        <span className="text-base text-ink-soft">{note}</span>
+        <span className="text-sm text-ink-soft">{note}</span>
       </dt>
       {rating !== undefined && (
         <dd className="font-display text-xl tabular-nums">

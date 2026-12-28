@@ -40,7 +40,7 @@ export function BadgeBoard() {
               <Panel>
                 <h2
                   id={`badges-${id}`}
-                  className="flex items-center justify-between gap-3 border-b-4 border-ink px-4 py-2 font-display text-xl"
+                  className="flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-2 font-display text-xl"
                 >
                   {name}
                   <span className="text-base tabular-nums">
@@ -92,7 +92,7 @@ function Square({ badge: { id, name }, earned, fresh, chosen, onPick }: SquarePr
       type="button"
       aria-pressed={chosen}
       onClick={onPick}
-      className="group relative flex h-full w-full flex-col items-center gap-1 px-1 pt-3 pb-2 text-center aria-pressed:bg-gold focus-visible:z-1"
+      className="group relative flex h-full w-full flex-col items-center gap-1 px-1 pt-3 pb-2 text-center aria-pressed:bg-amberlight focus-visible:z-1"
     >
       <BadgePin
         id={id}
@@ -101,7 +101,7 @@ function Square({ badge: { id, name }, earned, fresh, chosen, onPick }: SquarePr
       />
       <span className="flex flex-1 items-center text-base leading-tight font-bold text-balance">{name}</span>
       <span className="sr-only">{earned ? "Won" : "Not won yet"}</span>
-      {fresh && <span className="absolute top-1 right-1 border-2 border-ink bg-sun px-1 text-sm font-bold">New</span>}
+      {fresh && <span className="tag absolute top-1 right-1 text-sm">New</span>}
     </button>
   );
 }
@@ -139,9 +139,9 @@ function Details({ badge, progress, isNext }: { badge: Badge; progress: Progress
                     aria-valuenow={have}
                     aria-valuemin={0}
                     aria-valuemax={goal.need}
-                    className="h-4 flex-1 border-2 border-ink bg-board-light"
+                    className="meter flex-1"
                   >
-                    <div className="h-full bg-sun" style={{ width: `${(have / goal.need) * 100}%` }} />
+                    <div style={{ width: `${(have / goal.need) * 100}%` }} />
                   </div>
                   <span className="text-base font-bold tabular-nums">
                     {have}/{goal.need}
@@ -150,7 +150,7 @@ function Details({ badge, progress, isNext }: { badge: Badge; progress: Progress
               )}
               <Link
                 href={href}
-                className="mt-3 inline-flex min-h-11 items-center border-2 border-ink bg-sun px-3 font-display text-base hover:bg-gold"
+                className="action-main mt-3 inline-flex"
               >
                 Go for it
               </Link>

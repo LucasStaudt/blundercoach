@@ -7,9 +7,8 @@ interface PanelProps {
   id?: string;
 }
 
-/** Painel branco de contorno grosso, a forma básica do site. */
 export function Panel({ children, className = "", id }: PanelProps) {
   return (
-    <div id={id} className={`scroll-mt-20 border-4 border-ink bg-paper shadow-block ${className}`}>{children}</div>
+    <div id={id} className={`scroll-mt-20 rounded-xl bg-paper shadow-block ${className}`}>{children}</div>
   );
 }

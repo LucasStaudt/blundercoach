@@ -11,7 +11,7 @@ const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-const FIELD = "mt-1 block min-h-11 w-full border-2 border-ink bg-paper px-3";
+const FIELD = "rounded-lg border border-ink/15 mt-1 block min-h-11 w-full bg-paper px-3";
 
 type Step = "asking" | "too-young" | "opening" | "failed";
 
@@ -31,7 +31,7 @@ export function AgeCheck() {
 
   if (step === "too-young") {
     return (
-      <p role="status" className="mt-3 border-2 border-ink bg-board-light p-3">
+      <p role="status" className="note mt-3">
         We can&apos;t create an account for you. You can still play everything, and your progress
         stays on this device.
       </p>
@@ -60,7 +60,7 @@ export function AgeCheck() {
       <button
         type="submit"
         disabled={step === "opening"}
-        className="mt-4 min-h-14 w-full border-4 border-ink bg-sun px-4 font-display text-xl hover:bg-gold"
+        className="action-main mt-4 w-full"
       >
         {step === "opening" ? "Opening Google…" : "Continue with Google"}
       </button>

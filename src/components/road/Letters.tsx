@@ -6,7 +6,7 @@ export function Letters({ letters }: { letters?: Title["letters"] }) {
   return (
     <abbr
       title={TITLES.find((title) => title.letters === letters)?.name}
-      className="mr-1.5 inline-block border-2 border-ink bg-gold px-1 font-display text-ink text-[0.8em] leading-tight font-normal no-underline"
+      className="mr-1.5 inline-block rounded bg-[#a64038] px-1 py-0.5 text-[0.75em] leading-tight font-bold text-white no-underline"
     >
       {letters}
     </abbr>

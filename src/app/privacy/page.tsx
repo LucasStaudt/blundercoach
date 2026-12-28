@@ -11,8 +11,12 @@ export const metadata: Metadata = {
 // Mudou aqui? Mude também em /privacidade e em docs/dados-pessoais.md.
 const SECTIONS: LegalSection[] = [
   {
+    title:"Optional players’ club",
+    text:"Joining shares your chosen nickname, avatar, Play rating, duel rating, games count, rank and online status with signed-in players. Avatars can appear while offline. We store invitations, game moves and results on the server for live play. Expired matches are cleaned up when another invitation is sent. Leaving the club deletes your entry and associated matches. Your account and solo progress remain.",
+  },
+  {
     title: "The short version",
-    text: "You can play everything without an account, and then your progress never leaves this browser. With an account, we store your name, email, picture and progress, so you find them on any device. We don't sell your data. Ads are optional and off by default.",
+    text: "You can play solo without an account, and then your progress never leaves this browser. With an account, we store your name, email, picture and progress, so you find them on any device. We don't sell your data. Ads are optional and off by default.",
   },
   {
     title: "Who is responsible for your data",
@@ -20,7 +24,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Playing without an account",
-    text: "Your progress stays in this browser, and we don't receive it. It holds your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero (name, look and country). The browser also keeps your last 10 finished games, your coach's notebook (described below), any game, lesson or tactics position you left halfway, the coach you chose and where you are in the town. Rival results, links to mistakes in your notebook, whether you solved them, quest badges and answers to the latest Daily Five stay in this browser too.",
+    text: "Your progress stays in this browser, and we don't receive it. It holds your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, Powers elements, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero (name, look and country). The browser also keeps your last 10 finished games, your coach's notebook (described below), any game, lesson or tactics position you left halfway, the coach you chose and where you are in the town. Rival results, links to mistakes in your notebook, whether you solved them, quest badges and answers to the latest Daily Five stay in this browser too.",
   },
   {
     title: "What we store when you have an account",
@@ -31,14 +35,14 @@ const SECTIONS: LegalSection[] = [
       },
       {
         name: "Your progress",
-        text: "Your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero. Your account also stores campaign difficulties and wins, medals and the last 100 rival results with ratings, training topics and correction status. Replay positions stay on the device where you played.",
+        text: "Your level, ratings, results with dates, pawns, tactics and opening answers, coach notes, piece sets, Powers elements, badges with the date you won them, the days you played, Daily Five scores and Road To GM hero. Your account also stores campaign difficulties and wins, medals and the last 100 rival results with ratings, training topics and correction status. Replay positions stay on the device where you played.",
       },
       {
         name: "Sign-in records",
         text: "When you signed in, your IP address and your browser type. They help keep accounts safe.",
       },
     ],
-    after: "We keep all this until you delete your account. The moves of the games you play or bring stay in your browser.",
+    after: "We keep all this until you delete your account. Moves from solo games and imports stay in your browser.",
   },
   {
     title: "Why the law lets us use it",
@@ -46,11 +50,11 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Your age",
-    text: `You need to be ${MINIMUM_AGE} or older to create an account. We ask for your birth month and year before you sign in and check them in your browser. We don't save the date. Younger players can play everything without an account.`,
+    text: `You need to be ${MINIMUM_AGE} or older to create an account. We ask for your birth month and year before you sign in and check them in your browser. We don't save the date. Younger players can play solo without an account.`,
   },
   {
     title: "Games your coach reads",
-    text: "Your coach reads the games you play here without help, your lessons and the games you bring. All of it happens in your browser. We don't receive the games or the players' names.",
+    text: "Your coach reads the games you play here without help, your lessons and the games you bring. All of it happens in your browser. Coach analysis stays on this device.",
     items: [
       {
         name: "Goes with your progress, and to your account if you have one",
@@ -106,7 +110,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "Keeping it safe",
-    text: "The database lets each account reach only its own data, and the site doesn't handle passwords. No site can promise that nothing will ever go wrong. If a leak could harm you, we'll tell you and the authority.",
+    text: "Private progress is restricted to its owner, and the site doesn't handle passwords. No site can promise that nothing will ever go wrong. If a leak could harm you, we'll tell you and the authority.",
   },
   {
     title: "Changes",

@@ -1,20 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { demoOf } from "@/core/elements/demos";
-import { ELEMENTS, type Element } from "@/core/elements/elements";
-import type { MapEventKind } from "@/core/elements/map";
+import { demoOf, type Show } from "@/core/elements/demos";
 import { ElementBoard } from "./ElementBoard";
-import { ELEMENT_TEXT, EVENT_TEXT } from "./powerText";
+import { describeShow } from "./powerText";
 
-const FRAME_MS = 1500;
+const FRAME_MS = 2000;
 const PAUSE_MS = 3000;
 const STILL = () => {};
 
-const isElement = (show: Element | MapEventKind): show is Element => ELEMENTS.some((one) => one === show);
-
-/** O tabuleiro antes da partida: uma cena curta, que se repete, do elemento ou do acontecimento escolhido. */
-export function ElementDemo({ show }: { show: Element | MapEventKind }) {
+/** O tabuleiro antes da partida: uma cena curta, que se repete, do que a pessoa escolheu ver. */
+export function ElementDemo({ show }: { show: Show }) {
   const frames = useMemo(() => demoOf(show), [show]);
   const [{ frame, round }, setScene] = useState({ frame: 0, round: 0 });
   const last = frame === frames.length - 1;
@@ -27,13 +23,13 @@ export function ElementDemo({ show }: { show: Element | MapEventKind }) {
     return () => clearTimeout(timer);
   }, [frame, round, last]);
 
-  const { name, text } = isElement(show) ? ELEMENT_TEXT[show] : EVENT_TEXT[show];
+  const { name, text } = describeShow(show);
   return (
     <figure>
       <div inert>
-        <ElementBoard key={round} game={frames[frame]} orientation="white" moves={[]} onMove={STILL} />
+        <ElementBoard key={round} game={frames[frame]} orientation="white" moves={[]} silent onMove={STILL} />
       </div>
-      <figcaption className="mt-2 border-2 border-ink bg-paper px-3 py-2 leading-snug max-md:sr-only">
+      <figcaption className="mt-3 rounded-lg bg-paper px-3 py-2 leading-snug max-md:sr-only">
         <strong>{name}.</strong> {text}
       </figcaption>
     </figure>

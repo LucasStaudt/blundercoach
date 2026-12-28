@@ -30,7 +30,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         Download my data
       </ActionButton>
       {erasing ? (
-        <div className="mt-4 border-2 border-ink bg-board-light p-3">
+        <div className="note mt-4">
           <p className="font-bold">Erase everything BlunderCoach saved on this device? This can&apos;t be undone.</p>
           <ActionButton onClick={() => setErasing(false)}>Keep it</ActionButton>
           <ActionButton onClick={erase}>Erase it all</ActionButton>

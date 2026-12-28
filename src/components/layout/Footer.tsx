@@ -13,11 +13,11 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="border-t-4 border-ink bg-paper pb-20 lg:pb-0">
+    <footer className="border-t border-white/10 bg-harbor text-stone-200 [&_aside]:text-stone-300 pb-20 lg:pb-0">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
         <AdPreferences />
         <AdSlot placement="footer" />
-        <div className="flex flex-wrap items-center justify-between gap-x-8 text-base text-ink-soft">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 text-sm text-stone-300">
           <p>
             {siteConfig.name}. {siteConfig.tagline}
           </p>

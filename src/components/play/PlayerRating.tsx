@@ -11,7 +11,7 @@ import { updateProgress } from "./useProgress";
 /** A pergunta de onde a pessoa deve começar. A resposta vale para todos os modos. */
 export function StartingPoint({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-3 border-2 border-ink bg-board-light p-3">
+    <div className="note mt-3">
       <h2 className="font-bold">How well do you play?</h2>
       <p className="text-base leading-snug">{children}</p>
       <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -20,10 +20,10 @@ export function StartingPoint({ children }: { children: ReactNode }) {
             key={value}
             type="button"
             onClick={() => updateProgress((current) => chooseStart(current, value))}
-            className="flex min-h-11 flex-col justify-between border-2 border-ink bg-paper px-2 py-1 text-left text-base leading-tight font-bold hover:bg-gold"
+            className="option min-h-11 px-3 py-1.5 text-left leading-tight"
           >
-            {name}
-            <span className="font-medium">{value}</span>
+            <strong className="block font-display text-lg tabular-nums">{value}</strong>
+            <span className="text-base">{name}</span>
           </button>
         ))}
       </div>
@@ -68,12 +68,12 @@ interface RatingBoxProps {
 
 export function RatingBox({ title, rating, canChange = false, children }: RatingBoxProps) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-3 border-2 border-ink bg-board-light px-3 py-2">
+    <div className="note mt-3 flex items-center justify-between gap-3">
       <div>
         <h2 className="font-bold">{title}</h2>
         <div className="text-base">{isProvisional(rating) && !canChange ? "Still settling" : children}</div>
       </div>
-      <strong className="font-display text-3xl font-normal">{Math.round(rating.value)}</strong>
+      <strong className="font-display text-3xl tabular-nums">{Math.round(rating.value)}</strong>
     </div>
   );
 }
@@ -96,7 +96,7 @@ export function ReportCard({ report, title = "Your rating" }: { report: GameRepo
   const { rating, helped, review } = report;
   const change = rating ? rating.after - rating.before : 0;
   return (
-    <div aria-live="polite" className="mt-3 border-2 border-ink p-3">
+    <div aria-live="polite" className="note mt-3">
       {rating ? (
       <p className="flex items-baseline justify-between gap-3">
         <strong>{title}</strong>

@@ -24,7 +24,7 @@ export function LevelCard() {
   return (
     <Panel className="p-5">
       <div className="flex items-center gap-4">
-        <PieceIcon piece={rank.piece} className="size-20 shrink-0 border-2 border-ink bg-gold p-1" />
+        <PieceIcon piece={rank.piece} className="size-20 shrink-0 rounded-xl bg-amberlight p-1" />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl">
             Level {number} · {rank.name}
@@ -35,9 +35,9 @@ export function LevelCard() {
             aria-valuenow={done}
             aria-valuemin={0}
             aria-valuemax={size}
-            className="mt-2 h-5 border-2 border-ink bg-board-light"
+            className="meter mt-2"
           >
-            <div className="h-full bg-sun" style={{ width: `${(done / size) * 100}%` }} />
+            <div style={{ width: `${(done / size) * 100}%` }} />
           </div>
           <p className="mt-1 text-base">
             {size - done} points to level {number + 1}
@@ -47,9 +47,9 @@ export function LevelCard() {
       <p className="mt-4">Everything you do here counts, and your level never goes down.</p>
       <details className="mt-2">
         <summary className="cursor-pointer font-bold">How to earn points</summary>
-        <dl className="mt-2 border-2 border-ink">
+        <dl className="mt-2 overflow-hidden rounded-lg border border-ink/15">
           {WAYS.map(({ name, points }) => (
-            <div key={name} className="flex justify-between gap-3 px-3 py-1 even:bg-board-light">
+            <div key={name} className="flex justify-between gap-3 px-3 py-1 even:bg-stone-100">
               <dt>{name}</dt>
               <dd className="shrink-0 font-bold">{points}</dd>
             </div>

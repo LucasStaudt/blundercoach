@@ -37,8 +37,8 @@ export const MODES: Mode[] = [
     href: "/powers",
     name: "Powers",
     piece: "q",
-    summary: "Chess on a living board. Command fire, water, earth or air, and mind the lava.",
-    action: "Pick your element",
+    summary: "Chess with one power: charge it with your moves, then unleash it on any square.",
+    action: "Pick your power",
   },
   {
     href: "/road-to-gm",

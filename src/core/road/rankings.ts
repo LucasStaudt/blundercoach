@@ -4,11 +4,28 @@ import { RANKED, ratingIn, type Home } from "./rankedPeople";
 import { ratingOf, type Road } from "./road";
 import { strangersOf } from "./strangers";
 import { titleAt, type Title } from "./titles";
+import brazil from "./brazil-ranking.json";
+import world from "./world-ranking.json";
+import countries from "./federations.json";
 
 /** Uma lista de melhores. Cada uma contém as anteriores. */
 export type Scope = Home;
 /** Quantos aparecem em cada lista. */
 export const LIST_SIZE = 100;
+export type RatedPlayer = { name: string; rating: number; id?: string; fed?: string };
+export type Ratings = { country: readonly RatedPlayer[]; world: readonly RatedPlayer[] };
+
+const leaders: Record<string, RatedPlayer[]> = countries;
+export function bundledRatings(country = ""): Ratings {
+  return { country: country === "BR" ? brazil : leaders[country] ?? [], world };
+}
+
+// Only insert the hero at a position supported by the available rows.
+// Real players keep their source order and win ties against a simulated rating.
+export function projectedPlace(rows: readonly RatedPlayer[], rating: number) {
+  const index = rows.findIndex(player => player.rating < rating);
+  return index < 0 || index >= LIST_SIZE ? null : index + 1;
+}
 const SCOPES: readonly Scope[] = ["city", "region", "country", "world", "galaxy"];
 /** A galáxia só tem lista depois que ela aparece. */
 const GALAXY_CHAPTER = 6;
@@ -56,21 +73,33 @@ function everyoneIn(scope: Scope, road: Road, chapter: number): Entry[] {
 }
 
 /** O Top 100 de um lugar. A pessoa só aparece se estiver nele. */
-export function topOf(scope: Scope, road: Road, chapter: number): Entry[] {
+export function topOf(scope: Scope, road: Road, chapter: number, ratings = bundledRatings(road.hero?.country)): Entry[] {
+  if (scope === "world" || scope === "country") {
+    const rows = ratings[scope];
+    const entries: Entry[] = rows.map(({ name, rating, id, fed }, i) => ({
+      id: "fide:" + (id ?? i), name, rating, known: false, country: fed,
+    }));
+    const rating = ratingOf(road);
+    const place = projectedPlace(rows, rating);
+    if (place) entries.splice(place - 1, 0, { id: "you", name: "", rating, known: true });
+    return entries.slice(0, LIST_SIZE);
+  }
   return everyoneIn(scope, road, chapter).slice(0, LIST_SIZE);
 }
 
 /** O lugar de alguém em cada lista em que entra, da cidade para fora. */
-function placesOf(id: string, road: Road, chapter: number): Place[] {
+function placesOf(id: string, road: Road, chapter: number, ratings = bundledRatings(road.hero?.country)): Place[] {
   return scopesIn(chapter).flatMap((scope) => {
-    const place = topOf(scope, road, chapter).findIndex((entry) => entry.id === id) + 1;
+    const place = scope === "country" || scope === "world"
+      ? id === "you" && projectedPlace(ratings[scope], ratingOf(road))
+      : topOf(scope, road, chapter, ratings).findIndex((entry) => entry.id === id) + 1;
     return place ? [{ scope, place }] : [];
   });
 }
 
 /** A lista que a pessoa está subindo agora: a maior em que ela já entrou. */
-export function yourPlace(road: Road, chapter: number): Place | null {
-  return placesOf("you", road, chapter).at(-1) ?? null;
+export function yourPlace(road: Road, chapter: number, ratings?: Ratings): Place | null {
+  return placesOf("you", road, chapter, ratings).at(-1) ?? null;
 }
 
 /** O lugar de que alguém mais se orgulha: o primeiro da região vale mais que o octogésimo do país. */
@@ -104,11 +133,11 @@ export interface Climb {
 const SHOWN_MOVES = 2;
 
 /** O que uma vitória mudou. Quem já tinha rating maior não muda nada. */
-export function climbOf(duel: DuelId, before: Road, after: Road, chapter: number): Climb | null {
+export function climbOf(duel: DuelId, before: Road, after: Road, chapter: number, ratings?: Ratings): Climb | null {
   const [from, to] = [ratingOf(before), ratingOf(after)];
   if (before.won.includes(duel) || from === to) return null;
-  const places = placesOf("you", before, chapter);
-  const moves = placesOf("you", after, chapter)
+  const places = placesOf("you", before, chapter, ratings);
+  const moves = placesOf("you", after, chapter, ratings)
     .map(({ scope, place }) => ({ scope, before: places.find((old) => old.scope === scope)?.place, after: place }))
     .filter((move) => move.before !== move.after);
   const title = titleAt(to);

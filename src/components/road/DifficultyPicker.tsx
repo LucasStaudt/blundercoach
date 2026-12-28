@@ -18,11 +18,10 @@ export function DifficultyPicker() {
   const road = useProgress()?.road;
   return <fieldset className="mt-4">
     <legend className="font-display text-lg">Campaign difficulty</legend>
-    <div className="mt-1 grid grid-cols-3 gap-1">
+    <div className="segments mt-2">
       {DIFFICULTIES.map(mode => <button key={mode} type="button" disabled={!road}
         aria-pressed={difficultyOf(road)===mode}
-        onClick={()=>updateRoad(current=>selectDifficulty(current,mode,Date.now()))}
-        className="min-h-11 border-2 border-ink bg-paper px-1 font-bold hover:bg-board-light aria-pressed:bg-gold">
+        onClick={()=>updateRoad(current=>selectDifficulty(current,mode,Date.now()))}>
         {LABEL[mode]}
       </button>)}
     </div>
@@ -38,7 +37,7 @@ export function CampaignMedals({road}: {road: Road}) {
       {DIFFICULTIES.map(mode => {
         const count = DUEL_IDS.filter(id=>winsAt(road,mode).includes(id)).length;
         const done = count === DUEL_IDS.length;
-        return <li key={mode} className={"grid justify-items-center border-2 border-ink p-2 text-base " + (done?"bg-gold":"bg-board-light")}>
+        return <li key={mode} className={"grid justify-items-center rounded-lg p-2 text-sm " + (done?"bg-amberlight":"bg-stone-50")}>
           <PieceIcon piece="k" className={done?"size-9":"size-9 opacity-40"}/>
           <strong>{LABEL[mode]}</strong>
           <span>{done?"Cleared":count + "/" + DUEL_IDS.length}</span>

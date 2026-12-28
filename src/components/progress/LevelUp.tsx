@@ -32,7 +32,7 @@ export function LevelUp() {
   return (
     <div role="status">
       {level && (
-        <p className="flex items-center gap-3 border-4 border-ink bg-gold py-2 pr-5 pl-3 font-display text-xl shadow-block">
+        <p className="flex items-center gap-3 rounded-xl bg-amberlight py-2 pr-5 pl-3 font-display text-xl shadow-lg">
           <PieceIcon piece={level.rank.piece} className="size-10" />
           {level.number === level.rank.from ? `Level ${level.number}! You are a ${level.rank.name} now.` : `Level ${level.number}!`}
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
+import { TrailIcon } from "@/components/ui/TrailIcon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import anderssen from "@/assets/people/anderssen.webp";
@@ -175,18 +176,18 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
     if (phase === "setup") {
       return (
         <Panel className="p-5">
-          <Link href={back.href} className="text-base font-bold underline">
+          <Link href={back.href} className="text-link text-base">
             {back.label}
           </Link>
           <p className="mt-2 text-base font-bold">{LABEL[mode]} · Story ratings are fictional</p>
-          {test && !road?.won.includes(id) && <div className="mt-3 border-2 border-ink bg-gold p-3">
+          {test && !road?.won.includes(id) && <div className="note mt-3">
             <strong>{test.letters} · {final ? "Qualifier won · 2/2" : "Title qualifier · 1/2"}</strong>
             <p>{final ? "Win this final to earn your campaign title." : "Win this duel to unlock a special title match. Both wins count as one tournament round."}</p>
           </div>}
-          {id === "simul" && <div className="mt-2 border-2 border-ink bg-board-light p-2 text-base">
+          {id === "simul" && <div className="note mt-2 text-base">
             <strong>Optional exhibition</strong>
             <p>Survive 15 moves for a signed pawn. You can skip this and still earn your crown.</p>
-            {road && !road.won.includes("bishop") && <Link className="mt-2 inline-block font-bold underline" href="/road-to-gm/duel/bishop">Continue the story with Bishop</Link>}
+            {road && chapterOf(road) === 1 && <Link className="text-link" href="/road-to-gm/town">Choose another table</Link>}
           </div>}
           {event && (
             <p className="mt-2 text-base text-ink-soft">
@@ -245,7 +246,16 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
         next={
           match.outcome === "win" ? (
             nextRound ? <div>
-              <BackLink href={"/road-to-gm/duel/" + nextRound} label={"Next round · " + STORY[nextRound].title} main />
+              <Link href={"/road-to-gm/duel/" + nextRound} className="action-main mt-4 justify-start gap-3 py-3 text-left">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-black/15 text-amberlight">
+                  <TrailIcon name="cup" className="size-6" />
+                </span>
+                <span className="min-w-0 grow">
+                  <span className="block text-xs font-semibold tracking-widest text-[#b3f3df] uppercase">Next round</span>
+                  <span className="block text-lg font-bold tracking-tight">{STORY[nextRound].title}</span>
+                </span>
+                <TrailIcon name="forward" className="size-6 shrink-0 text-white" />
+              </Link>
               <BackLink {...back} />
             </div> : <BackLink {...back} main />
           ) : (
@@ -267,7 +277,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
           ) : match.outcome === "win" ? (
             <>
               {prize && road && id === "overlord" && cleared(road,mode) &&
-                <Link href="/road-to-gm" className="mb-3 block border-4 border-ink bg-gold p-3 text-center">
+                <Link href="/road-to-gm" className="mb-3 block rounded-lg bg-amberlight p-3 text-center">
                   <PieceIcon piece="k" className="mx-auto size-12"/>
                   <strong className="block font-display text-xl">Campaign cleared · {LABEL[mode]}</strong>
                   <span className="underline">See your crowns</span>
@@ -275,7 +285,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
               <Victory id={id} story={story} prize={prize} climb={climb} />
             </>
           ) : (
-            <>{exam && <p className="mb-2 bg-board-light p-3">{exam.hint} Your qualification is safe.</p>}<Defeat
+            <>{exam && <p className="note mb-2">{exam.hint} Your qualification is safe.</p>}<Defeat
               id={id}
               story={story}
               cause={phase === "resigned" ? "resigned" : (result.kind as DuelLoss)}
@@ -354,7 +364,7 @@ function Speech({ id, children }: { id: DuelId; children: string }) {
         sizes="96px"
         className="w-16 shrink-0 md:w-20"
       />
-      <p className="border-2 border-ink bg-paper p-3 leading-snug">{children}</p>
+      <p className="rounded-lg border border-ink/10 bg-paper p-3 leading-snug">{children}</p>
     </div>
   );
 }
@@ -369,12 +379,12 @@ interface VictoryProps {
 
 function Victory({ id, story, prize, climb }: VictoryProps) {
   return (
-    <div className="flex flex-col border-2 border-ink bg-gold p-3">
+    <div className="flex flex-col rounded-lg bg-[#fff1da] p-3">
       <p className="font-display text-xl max-md:sr-only">{DUELS[id].goal === "survive" ? "You're still here!" : "You won!"}</p>
       <Speech id={id}>{(!prize && story.rematch?.victory) || story.victory}</Speech>
       {/* No celular o prêmio vem antes da fala, para aparecer sem rolar. */}
       {prize && (
-        <div className="mt-3 border-2 border-ink bg-paper p-2 leading-snug max-md:-order-1 max-md:mt-0">
+        <div className="mt-3 rounded-lg bg-paper p-2 leading-snug max-md:-order-1 max-md:mt-0">
           {"piece" in story.prize ? (
             <p className="flex items-center gap-2 font-bold">
               <PieceIcon piece={story.prize.piece} className="size-10 shrink-0" />
@@ -423,7 +433,7 @@ interface DefeatProps {
 function Defeat({ id, story, cause, losses }: DefeatProps) {
   const tip = story.tips[cause];
   return (
-    <div className="border-2 border-ink p-3">
+    <div className="rounded-lg bg-stone-100 p-3">
       <p className="font-display text-xl">Not this time.</p>
       <p className="mt-1">{CAUSES[cause]}</p>
       {tip && <Speech id={id}>{tip}</Speech>}
@@ -453,12 +463,9 @@ function BackLink({ href, label, main = false }: Back & { main?: boolean }) {
   return (
     <Link
       href={href}
-      className={`mt-4 flex items-center justify-center border-ink px-4 ${
-        main
-          ? "min-h-14 border-4 bg-sun font-display text-xl hover:bg-gold"
-          : "min-h-12 border-2 font-bold hover:bg-board-light"
-      }`}
+      className={main ? "action-main mt-4" : "action-quiet mt-2 bg-transparent text-sm hover:bg-[#edf4f2]"}
     >
+      <TrailIcon name="back" />
       {label}
     </Link>
   );

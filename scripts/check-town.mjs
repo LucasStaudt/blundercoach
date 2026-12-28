@@ -6,7 +6,7 @@ const { wardrobe, residentArt, figure } = await import("../src/components/town/s
 const { addVale, villageArt } = await import("../src/components/town/scene/vale.ts");
 const { peopleIn } = await import("../src/core/road/residents.ts");
 const { loadModels } = await import("../src/components/town/scene/models.ts");
-const { addScenery } = await import("../src/components/town/scene/scenery.ts");
+const { addHall, hallArt } = await import("../src/components/town/scene/hall.ts");
 const { createView } = await import("../src/components/town/scene/view.ts");
 const { mapOf } = await import("../src/core/road/map.ts");
 const { CHARACTERS, CHOICES } = await import("../src/core/road/looks.ts");
@@ -18,18 +18,25 @@ TextureLoader.prototype.loadAsync = async url => {
   return new Texture(sizes.get(url));
 };
 const context = {
-  createRadialGradient:()=>({addColorStop(){}}),fillRect(){},drawImage(){},
+  save(){},restore(){},translate(){},rotate(){},clip(){},arc(){},quadraticCurveTo(){},scale(){},
+  createRadialGradient:()=>({addColorStop(){}}),fillRect(){},strokeRect(){},drawImage(){},
   getImageData:()=>({data:[]}),putImageData(){},beginPath(){},moveTo(){},
   lineTo(){},ellipse(){},fill(){},stroke(){},roundRect(){},closePath(){},
 };
-globalThis.document={createElement:()=>({getContext:()=>context})};
+globalThis.ImageData=class { constructor(width,height){Object.assign(this,{width,height,data:[]});} };
+globalThis.Path2D=class { addPath(){} moveTo(){} quadraticCurveTo(){} lineTo(){} arc(){} closePath(){} ellipse(){} roundRect(){} };
+globalThis.document={createElement:()=> {
+  const canvas = {getContext:()=>pen};
+  const pen = {...context,canvas};
+  return canvas;
+}};
 const looks = CHARACTERS.map(c=>c.look);
 for (const [part,options] of Object.entries(CHOICES)) {
   for (const choice of options) looks.push({...looks[0],[part]:choice});
 }
 for (const look of looks) {
   const frames = await wardrobe(look);
-  assert.equal(frames.length,7);
+  assert.equal(frames.length,6);
   for (const age of ["kid","teen","adult"]) {
     const actor = figure(frames,age,look.build);
     for(const angle of [0,Math.PI/2,-Math.PI/2,Math.PI]) {
@@ -39,9 +46,10 @@ for (const look of looks) {
         for(const sign of [1,-1]){
           actor.pose(angle,sign*Math.PI/2,true,1,false,calm);
           assert(Number.isFinite(sprite.scale.x));
-          assert.equal(sprite.material.map,frames[side?(sign===1?3:6):angle===0?4:5]);
+          assert.equal(sprite.material.map,frames[side?3:angle===0?4:5]);
           assert.equal(sprite.material.map.repeat.x,side?Math.sign(angle):sign);
-          assert.equal(sprite.position.y>0,!calm);
+          assert.equal(sprite.position.y,0);
+          assert.equal(sprite.scale.y < actor.height,!calm);
         }
         actor.pose(angle,1,false,1,false,calm);
         assert.equal(sprite.material.map,frames[side?2:angle===0?0:1]);
@@ -70,9 +78,9 @@ for (let chapter=1;chapter<=6;chapter++) {
     const scene = new Scene();
     const art = await villageArt(map);
     if (art) {
-      addVale(scene,map,art,{value:0},Math.random,true);
+      addVale(scene,map,art,{value:0},Math.random,true,chapter);
       for(const [name] of map.houses) if(!art[name]) scene.add(models.copy(name));
-    } else addScenery(scene,models,map,{value:0},true);
+    } else addHall(scene,map,await hallArt(),{rows:null,font:"sans-serif",world:chapter===4});
     const residents=peopleIn(place,{won:[]},chapter);
     for(const id of ["victor",...residents.map(r=>r.id)]) {
       await new TextureLoader().loadAsync("/town/vale/"+residentArt(id,chapter)+".webp");

@@ -1,5 +1,7 @@
 "use client";
 
+import { TrailIcon } from "@/components/ui/TrailIcon";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flagOf } from "@/components/town/flag";
 import { useModal } from "@/components/ui/useModal";
@@ -7,6 +9,7 @@ import { LIST_SIZE, scopesIn, topOf, yourPlace, type Entry, type Scope } from "@
 import { ratingOf, type Hero, type Road } from "@/core/road/road";
 import { titleAt, TITLES } from "@/core/road/titles";
 import { ChessAtlas } from "./ChessAtlas";
+import { useRanking } from "./useFide";
 import { Letters } from "./Letters";
 
 const TABS: Record<Scope | "titles" | "atlas", string> = {
@@ -29,31 +32,48 @@ interface RankingsPanelProps {
 /** Os Top 100 da história e a escada de títulos. */
 export function RankingsPanel({ road, hero, chapter, onClose }: RankingsPanelProps) {
   const modal = useModal(undefined, onClose);
+  const [story, setStory] = useState(false);
   const [tab, setTab] = useState<keyof typeof TABS>(() => yourPlace(road, chapter)?.scope ?? "city");
   return (
-    <div className="absolute inset-0 z-2 flex items-center justify-center p-3">
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4">
       <section
         {...modal}
         aria-label="Rankings"
-        className="flex h-full max-h-[44rem] w-full max-w-xl flex-col border-4 border-ink bg-paper shadow-none! outline-none!"
+        className="flex h-full max-h-[44rem] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-[#192f31] text-stone-100 shadow-2xl outline-none!"
       >
-        <div className="flex shrink-0 flex-wrap gap-1.5 border-b-2 border-ink p-2 sm:p-3">
+        <header className="flex shrink-0 items-center gap-3 px-4 py-1 sm:px-5 sm:py-2">
+          <h2 className="mr-auto flex items-center gap-2 text-lg font-bold tracking-tight"><TrailIcon name="cup" className="size-5 text-amberlight" />Rankings</h2>
+          <Link className="flex min-h-11 items-center gap-1 text-sm font-semibold text-mint hover:underline" href="/road-to-gm/players">
+            Players <span aria-hidden="true">↗</span>
+          </Link>
+          <button type="button" aria-label="Close rankings" onClick={onClose}
+            className="grid size-11 place-items-center rounded-lg text-2xl text-stone-300 hover:bg-white/10 hover:text-white">&times;</button>
+        </header>
+        <div className="flex shrink-0 overflow-x-auto border-b border-white/10 px-2 sm:px-4">
           {[...scopesIn(chapter), "titles" as const, "atlas" as const].map((option) => (
             <button
               key={option}
               type="button"
               aria-pressed={option === tab}
-              onClick={() => setTab(option)}
-              className={`min-h-11 border-2 border-ink px-2 text-base sm:px-2.5 font-bold ${option === tab ? "bg-gold" : "hover:bg-board-light"}`}
+              onClick={() => { setTab(option); setStory(false); }}
+              className="min-h-11 flex-auto border-b-2 border-transparent px-2 text-sm font-semibold text-stone-300 hover:text-white aria-pressed:border-amberlight aria-pressed:text-amberlight"
             >
               {TABS[option]}
             </button>
           ))}
-          <button type="button" onClick={onClose} className="ml-auto min-h-11 border-2 border-ink bg-sun px-2 font-display sm:px-3 text-base hover:bg-gold">
-            Close
-          </button>
         </div>
-        {tab === "atlas" ? <ChessAtlas home={hero.country}/> : tab === "titles" ? <Ladder road={road} /> : <Top key={tab} scope={tab} road={road} hero={hero} chapter={chapter} />}
+        {(tab === "world" || (tab === "country" && hero.country)) && (
+          <div className="mx-4 mt-3 flex w-fit shrink-0 gap-1 rounded-lg bg-black/25 p-1">
+            {["FIDE Classical", "Story"].map((label, i) => (
+              <button key={label} type="button" aria-pressed={story === Boolean(i)}
+                className="min-h-11 rounded-md px-3 text-sm font-semibold text-stone-300 hover:text-white aria-pressed:bg-[#26514f] aria-pressed:text-mint"
+                onClick={() => setStory(Boolean(i))}>{label}</button>
+            ))}
+          </div>
+        )}
+        {!story && (tab === "world" || (tab === "country" && hero.country))
+          ? <RealRanking key={tab} country={tab === "country" ? hero.country : undefined} />
+          : tab === "atlas" ? <div className="min-h-0 overflow-y-auto bg-paper text-ink"><ChessAtlas home={hero.country}/></div> : tab === "titles" ? <Ladder road={road} /> : <Top key={tab} scope={tab} road={road} hero={hero} chapter={chapter} />}
       </section>
     </div>
   );
@@ -72,19 +92,13 @@ function Top({ scope, road, hero, chapter }: { scope: Scope; road: Road; hero: H
 
   return (
     <>
-      <div className="shrink-0 px-4 pt-3 pb-2 leading-snug">
-        <h2 className="font-display text-xl">{titleOf(scope, hero)}</h2>
-        <p className="text-base">{summary(entries, place, road)}</p>
+      <div className="shrink-0 px-4 py-3 leading-snug">
+        <h2 className="text-base font-semibold">Story · {titleOf(scope, hero)}</h2>
+        <p className="mt-1 text-sm text-stone-300">{summary(entries, place, road)}</p>
       </div>
-      <div ref={box} tabIndex={0} className="relative min-h-0 flex-1 overflow-y-auto border-t-2 border-ink">
-        <table className="w-full text-base">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">Place</th>
-              <th scope="col">Player</th>
-              <th scope="col">Rating</th>
-            </tr>
-          </thead>
+      <div ref={box} tabIndex={0} className="relative min-h-0 flex-1 overflow-y-auto">
+        <table className="w-full text-sm sm:text-base">
+          <RankingHead />
           <tbody>
             {entries.map((entry, index) => (
               <Row key={entry.id} entry={entry} place={index + 1} scope={scope} hero={hero} ref={entry.id === "you" ? you : undefined} />
@@ -93,6 +107,53 @@ function Top({ scope, road, hero, chapter }: { scope: Scope; road: Road; hero: H
         </table>
       </div>
     </>
+  );
+}
+
+function RankingHead({ federation = false }: { federation?: boolean }) {
+  return (
+    <thead className="sticky top-0 bg-harbor text-left text-xs tracking-wide text-stone-300 uppercase">
+      <tr>
+        <th scope="col" className="w-12 py-2 text-center">#</th>
+        <th scope="col">Player</th>
+        {federation && <th scope="col">Fed.</th>}
+        <th scope="col" className="pr-4 text-right">Rating</th>
+      </tr>
+    </thead>
+  );
+}
+
+function RealRanking({ country }: { country?: string }) {
+  const { edition, rows, local } = useRanking(country);
+  const region = country ? new Intl.DisplayNames(["en"], { type: "region" }).of(country) : "World";
+  const [source, url] = !local ? ["FIDE", "https://ratings.fide.com/download_lists.phtml"]
+    : !country ? ["WR Chess News", "https://wrchessnews.com/ratings"]
+    : country === "BR" ? ["ChessHunter", "https://chesshunter.com/players/federation/bra"]
+    : ["OpenPawn / GeorgeLiChess", "https://openpawn.org/ratings/countries"];
+  return (
+    <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
+      <table className="w-full text-sm sm:text-base">
+        <caption className="px-4 py-3 text-left text-sm text-stone-300">
+          <strong className="text-base text-white">{region} {rows.length === 100 ? "Top 100" : "leaders"} · {edition}</strong>{" · "}
+          <a className="underline" target="_blank" rel="noreferrer" href={url}>{source}</a>
+          {!rows.length && <span className="block">No verified entry in this edition.</span>}
+        </caption>
+        <RankingHead federation={!country} />
+        <tbody>
+          {rows.map(({ name, rating, fed, id }, index) => (
+            <tr key={id ?? name} className="border-b border-white/5 hover:bg-white/5">
+              <td className="w-12 py-2.5 text-center text-stone-400 tabular-nums">{index + 1}</td>
+              <th scope="row" className="py-2.5 text-left font-medium">
+                {id ? <a className="hover:underline" target="_blank" rel="noreferrer"
+                  href={"https://ratings.fide.com/profile/" + id}>{name}</a> : name}
+              </th>
+              {!country && <td>{fed}</td>}
+              <td className="py-2.5 pr-4 text-right font-semibold tabular-nums">{rating}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -108,8 +169,8 @@ function Row({ entry: { id, name, rating, letters, country, known }, place, scop
   const you = id === "you";
   const flag = you ? flagOf(hero.country) : scope === "world" ? flagOf(country ?? hero.country) : null;
   return (
-    <tr ref={ref} className={`not-first:border-t not-first:border-ink/20 ${you ? "bg-gold" : ""} ${known ? "font-bold" : ""}`}>
-      <td className="w-11 py-1 pr-2 text-right tabular-nums">{place}</td>
+    <tr ref={ref} className={`border-b border-white/5 ${you ? "bg-[#26514f] text-mint" : "hover:bg-white/5"} ${known ? "font-bold" : ""}`}>
+      <td className="w-12 py-2.5 text-center text-stone-300 tabular-nums">{place}</td>
       <th scope="row" className={`py-1 text-left ${known ? "" : "font-normal"}`}>
         {flag && (
           // eslint-disable-next-line @next/next/no-img-element -- são SVGs pequenos, que o next/image não melhora.
@@ -118,7 +179,7 @@ function Row({ entry: { id, name, rating, letters, country, known }, place, scop
         <Letters letters={letters} />
         {you ? `${hero.name} (you)` : name}
       </th>
-      <td className="py-1 pr-3 text-right tabular-nums">{rating}</td>
+      <td className="py-2.5 pr-4 text-right font-semibold tabular-nums">{rating}</td>
     </tr>
   );
 }
@@ -147,7 +208,7 @@ function Ladder({ road }: { road: Road }) {
           <li
             key={title.name}
             aria-current={title === current || undefined}
-            className={`flex items-center justify-between gap-3 border-b border-ink/20 px-4 py-2 leading-snug ${title === current ? "bg-gold" : ""}`}
+            className={`flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 leading-snug ${title === current ? "bg-[#26514f]" : ""}`}
           >
             <div>
               <strong>
@@ -161,7 +222,7 @@ function Ladder({ road }: { road: Road }) {
           </li>
         ))}
       </ol>
-      <p className="px-4 py-3 text-base text-ink-soft">
+      <p className="px-4 py-3 text-sm text-stone-300">
         NM, FM, IM and GM are real chess titles, and these are the usual ratings for them. IM and GM also take three great tournaments, called norms. In this
         story you win them by winning duels, so they belong to your hero.
       </p>

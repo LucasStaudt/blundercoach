@@ -72,7 +72,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                 setLook(randomLook(Math.random));
                 setView("body");
               }}
-              className="float-right cursor-pointer px-2 text-base font-bold underline hover:bg-gold"
+              className="float-right px-2 text-base font-bold underline"
             >
               Surprise me
             </button>
@@ -81,7 +81,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                 <label
                   key={option.id}
                   title={option.title}
-                  className="cursor-pointer border-2 border-ink bg-board-light hover:bg-gold has-checked:bg-gold has-checked:outline-3 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+                  className="option overflow-hidden"
                 >
                   <input
                     type="radio"
@@ -116,7 +116,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                 aria-invalid={nameless}
                 aria-describedby="hero-name-note"
                 autoComplete="off"
-                className="mt-1 block min-h-12 w-full border-2 border-ink px-3"
+                className="rounded-lg border border-ink/15 mt-1 block min-h-12 w-full px-3"
               />
             </label>
             <div className="flex items-end gap-2">
@@ -125,7 +125,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
                 <select
                   value={country}
                   onChange={(event) => setCountry(event.target.value)}
-                  className="mt-1 block min-h-12 w-full border-2 border-ink bg-paper px-3"
+                  className="rounded-lg border border-ink/15 mt-1 block min-h-12 w-full bg-paper px-3"
                 >
                   <option value={NO_COUNTRY}>No country</option>
                   {countries.map(({ code, name: label }) => (
@@ -137,9 +137,9 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
               </label>
               {flag ? (
                 // eslint-disable-next-line @next/next/no-img-element -- o SVG já vem pronto em public
-                <img src={flag} alt="" className="h-12 w-16 shrink-0 border-2 border-ink object-cover" />
+                <img src={flag} alt="" className="rounded-lg border border-ink/15 h-12 w-16 shrink-0 object-cover" />
               ) : (
-                <span className="grid h-12 w-16 shrink-0 place-items-center border-2 border-ink bg-gold">
+                <span className="grid h-12 w-16 shrink-0 place-items-center rounded-lg bg-amberlight">
                   <PieceIcon piece="p" className="size-9" />
                 </span>
               )}
@@ -149,7 +149,7 @@ export function HeroForm({ hero, age, onDone, onCancel }: HeroFormProps) {
           <p className="mt-1 text-base text-ink-soft">Touch the map to pick a country. Your story starts in its capital.</p>
           <Federation country={country}/>
           {!hero && <DifficultyPicker />}
-          <div className="sticky bottom-17 z-3 -mx-4 -mb-4 mt-4 border-t-2 border-ink bg-paper px-4 pb-4 sm:-mx-5 sm:-mb-5 sm:px-5 lg:static lg:mx-0 lg:mt-0 lg:mb-0 lg:border-0 lg:p-0">
+          <div className="sticky bottom-17 z-3 -mx-4 -mb-4 mt-4 border-t border-ink/10 bg-paper px-4 pb-4 sm:-mx-5 sm:-mb-5 sm:px-5 lg:static lg:mx-0 lg:mt-0 lg:mb-0 lg:border-0 lg:p-0">
             <div className={hero ? "grid grid-cols-2 gap-3" : ""}>
               {hero && <ActionButton onClick={onCancel}>Cancel</ActionButton>}
               <ActionButton type="submit" main>

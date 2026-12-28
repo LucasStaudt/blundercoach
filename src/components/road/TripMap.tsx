@@ -32,7 +32,7 @@ export function TripMap({ trip: { from, to, host } }: { trip: Trip }) {
     <svg
       viewBox={`${left} ${top} ${width} ${height}`}
       aria-hidden="true"
-      className="mb-4 w-full border-2 border-ink bg-board-dark"
+      className="rounded-lg border border-ink/15 mb-4 w-full bg-board-dark"
     >
       <image href="/world.svg" width={WORLD_SIZE.width} height={WORLD_SIZE.height} />
       <path

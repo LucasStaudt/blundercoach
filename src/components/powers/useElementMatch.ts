@@ -5,14 +5,16 @@ import type { Hint, MatchPhase } from "@/components/board/useMatch";
 import type { Color, Outcome } from "@/core/chess/game";
 import { other, type ElementMove, type Elements } from "@/core/elements/elements";
 import {
+  castOn,
   createElementGame,
   outcomeOfElements,
   playElementMove,
   rewindElements,
   turnOf,
+  type Cast,
   type ElementGame,
 } from "@/core/elements/game";
-import { drawSeed } from "@/core/elements/map";
+import { drawSeed, type Scene } from "@/core/elements/map";
 import type { Sight } from "@/core/engine/sight";
 import { showTime } from "./timing";
 import { Thinker } from "./thinker";
@@ -34,10 +36,12 @@ interface ElementMatchSettings {
 export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
   const [phase, setPhase] = useState<MatchPhase>("setup");
   const [player, setPlayer] = useState<Color>("white");
-  const [game, setGame] = useState<ElementGame>(() => createElementGame({ white: "fire", black: "water" }, null));
+  const [game, setGame] = useState<ElementGame>(() => createElementGame({ white: "fire", black: "water" }, "volcano", null));
   const [engineFailed, setEngineFailed] = useState(false);
   const [helped, setHelped] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
+  /** O poder que a pessoa já soltou, à espera do lance que vem com ele. */
+  const [cast, setCast] = useState<Cast | null>(null);
   const [round, setRound] = useState(0);
   const thinker = useRef<Thinker | null>(null);
   // Muda a cada partida, para ignorar respostas que chegam atrasadas.
@@ -83,13 +87,14 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
     setGame(state.game);
     setHelped(state.helped);
     setHint(null);
+    setCast(null);
     setPhase("playing");
     // No celular o botão de começar fica abaixo do tabuleiro.
     window.scrollTo({ top: 0 });
   }
 
-  function begin(side: Color, elements: Elements) {
-    open({ player: side, game: createElementGame(elements, drawSeed()), helped: false });
+  function begin(side: Color, elements: Elements, scene: Scene) {
+    open({ player: side, game: createElementGame(elements, scene, drawSeed()), helped: false });
   }
 
   const earlier = game.moves.length - (turnOf(game) === player ? 2 : 1);
@@ -97,6 +102,7 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
   function takeBack() {
     match.current++;
     setHint(null);
+    setCast(null);
     setHelped(true);
     setEngineFailed(false);
     setGame(rewindElements(game, earlier));
@@ -104,6 +110,8 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
 
   async function askHint() {
     setHelped(true);
+    // A dica é para a vez inteira, com o poder, então o que já foi solto volta.
+    setCast(null);
     if (hint && hint.status !== "thinking") return setHint({ ...hint, status: "move" });
     setHint({ status: "thinking" });
     const id = match.current;
@@ -122,6 +130,7 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
     match.current++;
     setEngineFailed(false);
     setHint(null);
+    setCast(null);
     setPhase(next);
   }
 
@@ -148,9 +157,10 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
   }, [round]);
 
   function move(input: ElementMove) {
-    const next = myTurn && playElementMove(game, input);
+    const next = myTurn && playElementMove(game, { ...input, ...(cast && { cast: cast.square }) });
     if (!next) return;
     setGame(next);
+    setCast(null);
     setHint(null);
     if (!finishIfOver(next, player)) void reply(next, player);
   }
@@ -173,6 +183,15 @@ export function useElementMatch({ opponent, onEnd }: ElementMatchSettings) {
     begin,
     resume: open,
     move,
+    cast,
+    /** Solta o poder em uma casa. A dica de antes já não vale. */
+    castOn(square: string) {
+      const next = myTurn && !cast ? castOn(game, square) : null;
+      if (!next) return;
+      setHint(null);
+      setCast(next);
+    },
+    undoCast: () => setCast(null),
     askHint: () => void askHint(),
     takeBack,
     retry: () => void reply(game, player),

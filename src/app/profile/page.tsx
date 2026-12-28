@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Your profile" };
 async function SignInError({ searchParams }: Pick<PageProps<"/profile">, "searchParams">) {
   if ((await searchParams).signin !== "failed") return null;
   return (
-    <p role="alert" className="mt-4 border-4 border-ink bg-sun p-3 font-bold">
+    <p role="alert" className="mt-4 rounded-xl bg-sun p-3 font-bold">
       Google sign-in did not finish. Your progress is safe, so please try again.
     </p>
   );
@@ -31,25 +31,22 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
       <Suspense>
         <SignInError searchParams={searchParams} />
       </Suspense>
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid gap-8">
-          <LevelCard />
-          <BadgesCard />
-          <BlunderDNA />
-          <Ratings />
-          <EstimateCard />
-          <SetsCard />
-        </div>
-        <div className="grid items-start gap-8 lg:col-span-2 lg:grid-cols-2">
-          <PlayProgress />
-          <TacticsProgressPanel />
-          <CoachProgress />
-          <PowersProgress />
-          <RoadProgress />
-        </div>
-        <div className="lg:col-start-2 lg:row-start-1">
-          <AccountData />
-        </div>
+      <div className="mt-6 grid gap-6">
+        <LevelCard />
+        <Ratings />
+      </div>
+      {/* Os cartões têm alturas bem diferentes: em colunas, um preenche o vão do outro. */}
+      <div className="mt-6 *:mb-6 *:break-inside-avoid lg:columns-2 lg:gap-6">
+        <EstimateCard />
+        <BlunderDNA />
+        <PlayProgress />
+        <TacticsProgressPanel />
+        <CoachProgress />
+        <PowersProgress />
+        <RoadProgress />
+        <BadgesCard />
+        <SetsCard />
+        <AccountData />
       </div>
     </>
   );

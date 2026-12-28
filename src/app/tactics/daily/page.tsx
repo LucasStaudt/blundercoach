@@ -50,7 +50,7 @@ export default function DailyRoom() {
         {ghosts < puzzles.length && <li>Winning tactics solved · {score-spotted}/{puzzles.length-ghosts}</li>}
         {ghosts > 0 && <li>Traps avoided · {spotted}/{ghosts}</li>}
       </ul>
-      <p className="mt-4 border-2 border-ink bg-board-light p-3">{score === 5 ? "Five clean solves! Try playing Victor without hints." :
+      <p className="note mt-4">{score === 5 ? "Five clean solves! Try playing Victor without hints." :
         missed ? "Before taking material, check which pieces could take yours in reply." :
         "Look at checks and captures before choosing a quiet move."}</p>
       <ActionButton main onClick={async()=>{
@@ -59,7 +59,7 @@ export default function DailyRoom() {
         catch { window.prompt("Copy your score",share); }
       }}>{copied ? "Copied!" : "Copy score and link"}</ActionButton>
       <p className="mt-2 text-base">New set at midnight UTC. Hints count as misses.</p>
-      <Link href={score===5?"/road-to-gm/nemesis":"/tactics/twins"} className="mt-4 block font-bold underline">{score===5?"Face Victor":"Try twin positions"}</Link>
+      <Link href={score===5?"/road-to-gm/nemesis":"/tactics/twins"} className="text-link mt-2">{score===5?"Face Victor":"Try twin positions"}</Link>
     </Panel>;
   }
   return <PuzzleBoard key={date+index} puzzle={puzzles[index]} daily final={index===4}

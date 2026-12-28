@@ -69,7 +69,7 @@ function Known({ book, games, busy, onPractice }: YourOpeningsProps & { book: Bo
             {weak.map((line) => (
               <li
                 key={`${line.side} ${line.path.join(" ")}`}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-2 border-ink px-3 py-2 leading-tight"
+                className="rounded-lg border border-ink/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 leading-tight"
               >
                 <div>
                   <strong className="block">{line.name ?? "Uncommon line"}</strong>
@@ -82,7 +82,7 @@ function Known({ book, games, busy, onPractice }: YourOpeningsProps & { book: Bo
                   type="button"
                   disabled={busy}
                   onClick={() => onPractice(courseOf(line))}
-                  className="min-h-11 border-2 border-ink bg-sun px-4 font-bold hover:bg-gold max-sm:w-full"
+                  className="action-main max-sm:w-full"
                 >
                   Practice
                 </button>

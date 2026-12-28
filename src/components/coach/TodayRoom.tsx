@@ -97,7 +97,7 @@ export function TodayRoom() {
                 setIndex(firstOpen(challenge));
                 window.scrollTo({ top: 0 });
               }}
-              className="mt-4 min-h-14 w-full border-4 border-ink bg-sun px-4 font-display text-xl hover:bg-gold"
+              className="action-main mt-4 w-full"
             >
               {open === challenge.slips.length ? "Start" : "Continue"}
             </button>
@@ -120,7 +120,7 @@ function Done({ challenge, coach, total }: { challenge: Challenge; coach: Coach;
   const all = challenge.slips.length;
   return (
     <>
-      <div className="mt-3 border-2 border-ink bg-board-light p-3">
+      <div className="note mt-3">
         <strong className="block">{coach.name}</strong>
         <p>
           You got {right} of {all} on your first try.{" "}
@@ -154,7 +154,7 @@ function Next() {
   return (
     <Link
       href="/coach/game"
-      className="mt-4 flex min-h-12 items-center justify-center border-2 border-ink px-4 font-bold hover:bg-board-light"
+      className="action-quiet mt-4"
     >
       Play your coach
     </Link>

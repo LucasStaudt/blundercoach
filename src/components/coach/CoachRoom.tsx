@@ -151,16 +151,16 @@ export function CoachRoom() {
       <h1 className="font-display text-3xl">Coach</h1>
       {stage.name === "picking" && (
         <>
-          <Link href="/coach/past" className="mt-2 inline-block font-bold underline">Play your past self</Link>
+          <Link href="/coach/past" className="text-link">Play your past self</Link>
           <CoachChoice />
           {stage.failed && (
-            <p role="alert" className="mt-3 border-2 border-ink bg-sun p-3 font-bold">
+            <p role="alert" className="mt-3 rounded-lg bg-sun p-3 font-bold">
               We couldn&apos;t read that game. Please try again.
             </p>
           )}
           <Link
             href="/coach/game"
-            className="mt-4 flex min-h-14 items-center justify-center border-4 border-ink bg-sun px-4 text-center font-display text-xl hover:bg-gold"
+            className="action-main mt-4"
           >
             Play {coach.name}
           </Link>
@@ -169,7 +169,7 @@ export function CoachRoom() {
             move back.
           </p>
           {memory && <WhatIKnow coach={memory} />}
-          <div className="mt-6 grid gap-6 border-t-2 border-ink/20 pt-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
+          <div className="mt-6 grid gap-6 border-t border-ink/10 pt-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
             <GamePicker onPick={(picked) => void read([picked])} onPickAll={(picked) => void read(picked)} />
             <div className="grid content-start gap-6 max-md:order-first">
               <TodayCard />
@@ -180,7 +180,7 @@ export function CoachRoom() {
                 </p>
                 <Link
                   href="/coach/openings"
-                  className="mt-3 flex min-h-12 items-center justify-center border-2 border-ink px-4 font-bold hover:bg-board-light"
+                  className="action-quiet mt-3"
                 >
                   Choose an opening
                 </Link>
@@ -216,7 +216,7 @@ export function CoachRoom() {
       )}
       {stage.name === "lessons" && (
         <div className="mt-3">
-          <div className="border-2 border-ink bg-board-light p-3">
+          <div className="note">
             <strong className="block">{coach.name}</strong>
             <p>{stage.exercises.length === 0 ? coach.clean : summary(stage.firstTry, stage.exercises.length)}</p>
           </div>
@@ -233,7 +233,7 @@ export function CoachRoom() {
           <ActionButton onClick={stop} main>
             Choose another game
           </ActionButton>
-          <Link href="/road-to-gm/nemesis" className="mt-3 block font-bold underline">Try your side quest or face Victor</Link>
+          <Link href="/road-to-gm/nemesis" className="text-link mt-2">Try your side quest or face Victor</Link>
         </div>
       )}
     </Panel>

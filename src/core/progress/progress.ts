@@ -5,6 +5,7 @@ import { LEVELS, type Level, type LevelId } from "../engine/levels";
 import { EMPTY_COACH, parseCoach, type CoachProgress } from "../coach/habits";
 import { parseAnswers, type OpeningAnswer } from "../openings/training";
 import { EMPTY_TACTICS, parseTactics, type TacticsProgress } from "../tactics/record";
+import { EMPTY_ARSENAL, parseArsenal, type Arsenal } from "../elements/arsenal";
 import { EMPTY_ROAD, parseRoad, type Road } from "../road/road";
 import { parseRating, startRating, updateRating, type Rating } from "./glicko";
 import { parseForm, type FormGame } from "./form";
@@ -38,6 +39,8 @@ export interface Progress extends RatedMode {
   marks: Partial<Record<LevelId, Marks>>;
   /** O modo Powers. O nome mudou com as regras: `powers` guardava o rating dos poderes antigos, que era outro jogo. */
   elements: RatedMode;
+  /** Os elementos que a pessoa ganhou no modo Powers e o que ela usa. */
+  arsenal: Arsenal;
   tactics: TacticsProgress;
   /** Como a pessoa jogou em cada partida revisada, para estimar o rating dela. */
   form: readonly FormGame[];
@@ -60,6 +63,7 @@ export const EMPTY_PROGRESS: Progress = {
   games: [],
   marks: {},
   elements: { rating: null, games: [] },
+  arsenal: EMPTY_ARSENAL,
   tactics: EMPTY_TACTICS,
   form: [],
   coach: EMPTY_COACH,
@@ -131,13 +135,15 @@ export function parseProgress(text: string | null): Progress {
     const saved = JSON.parse(text ?? "null");
     if (saved?.version !== 1) return EMPTY_PROGRESS;
     const ids = LEVELS.map(({ id }) => id);
+    const elements = parseRated(saved.elements);
     const progress = {
       version: 1 as const,
       ...parseRated(saved),
       marks: Object.fromEntries(
         ids.filter((id) => [1, 2, 3].includes(saved.marks?.[id])).map((id) => [id, saved.marks[id]]),
       ),
-      elements: parseRated(saved.elements),
+      elements,
+      arsenal: parseArsenal(saved.arsenal, elements),
       tactics: parseTactics(saved.tactics),
       form: parseForm(saved.form),
       coach: parseCoach(saved.coach),

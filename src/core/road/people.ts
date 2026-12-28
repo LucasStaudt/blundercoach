@@ -8,7 +8,7 @@ import { EPILOGUE_LINES } from "./chapters/epilogue";
 import type { Lines, RivalLines } from "./chapters/types";
 import { VICTOR_AT_THE_PARTY, VICTOR_LINES } from "./chapters/victor";
 import type { Look } from "./looks";
-import { chapterOfDuel, DUELS_PER_CHAPTER, EPILOGUE_CHAPTER, nextDuel, winsIn, type Road } from "./road";
+import { canPlay, chapterOfDuel, DUELS_PER_CHAPTER, EPILOGUE_CHAPTER, nextDuel, winsIn, type Road } from "./road";
 import { TOURNAMENTS } from "./tournament";
 
 export type PersonId = StoryDuelId | "victor" | "vendor" | "gwen" | "carl" | "tom" | "kit" | "bea" | "hugo";
@@ -139,7 +139,7 @@ export function talkWith(id: PersonId, road: Road, chapter: number): Talk {
 /** A campeã do mundo na praça, antes de ser rival. Ela joga com a cidade inteira ao mesmo tempo. */
 function simulTalk(road: Road, chapter: number): Talk {
   const grown = chapter > 1;
-  if (!road.won.includes("kid")) {
+  if (!canPlay(road, "simul")) {
     return {
       lines: [
         "Oh. Hi. Sorry, am I on your square? I'm Sylvie. I'm, um, the best player in the world. Sorry.",
@@ -206,12 +206,13 @@ function earlyTalk(id: PersonId, road: Road, chapter: number): Talk {
             challenge: "kid",
           };
     case "bishop":
-      if (!beaten("kid")) {
+      if (!beaten("kid") && !beaten("bishop")) {
         return {
           lines: [
             "They call me Bishop because I only think in diagonals.",
-            "You look new. Win a pawn race against the Kid Champion and we'll talk. She's down the path, south of the square.",
+            "Three pawns against my bishop. Get one across and I'll join your team.",
           ],
+          challenge: "bishop",
         };
       }
       if (beaten("theory")) {
@@ -240,11 +241,11 @@ function earlyTalk(id: PersonId, road: Road, chapter: number): Talk {
           };
     case "master":
       if (grown) return { lines: ARBITER_LINES[rounds], challenge: "master" };
-      if (!beaten("bishop")) {
+      if (!beaten("bishop") || !beaten("kid")) {
         return {
           lines: [
             "I've sat here every day since before you were born. A fellow called Pete said he'd be back in five minutes.",
-            "Pawns are slow, but no other piece can turn into something else. Come back when you have more than pawns.",
+            "Beat the Kid Champion and Bishop at the two front tables. Then play me for a seat in the regional tournament.",
           ],
         };
       }
@@ -356,9 +357,9 @@ function earlyTalk(id: PersonId, road: Road, chapter: number): Talk {
 function vendorLine(road: Road) {
   switch (nextDuel(road)) {
     case "kid":
-      return "The Kid Champion is down the path, by the white fence. She pays in chocolate coins. A man once paid my mother with a glowing button.";
+      return "The Kid Champion plays at the west table. She pays in chocolate coins. A man once paid my mother with a glowing button.";
     case "bishop":
-      return "You're on the city's Top 100! Near the bottom, but it's a nice bottom. Bishop's next, right behind me, by the chapel. He walks home diagonally.";
+      return "You're on the city's Top 100! Near the bottom, but it's a nice bottom. Bishop plays at the east table. He walks home diagonally.";
     case "master":
       return "The Park Master hasn't left that table since breakfast. I'm not sure which breakfast.";
     case "speed":

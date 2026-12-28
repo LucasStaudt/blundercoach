@@ -48,8 +48,8 @@ function Review({game, player, scan, training}: Props) {
   useEffect(()=>{
     if(training && Array.isArray(data)) updateNotebook(book=>fileDuel(book,game,player,data,new Date()));
   },[training,data,game,player]);
-  return <section className="mt-4 border-2 border-ink bg-paper text-base" aria-label="Game review">
-    <h2 className="bg-ink px-3 py-2 font-display text-xl text-paper">Game review</h2>
+  return <section className="mt-4 overflow-hidden rounded-lg border border-ink/15 bg-paper text-base" aria-label="Game review">
+    <h2 className="bg-harbor px-3 py-2 font-display text-lg text-paper">Game review</h2>
     {Array.isArray(data) ? <Summary game={game} player={player} positions={data}/> :
       data === "failed" ? <button className="w-full p-3 font-bold underline" onClick={() => {setResult(0); retry(attempt + 1);}}>Analysis unavailable. Try again</button> :
       <p role="status" className="p-3">Stockfish is reviewing your moves… {typeof data === "number" && data + "%"}</p>}
@@ -78,7 +78,7 @@ function Summary({game, player, positions}: Props & {positions: ScoredPosition[]
     <div className={grid + " bg-board-light text-sm font-bold"}><span/><span>You</span><span>Rival</span></div>
     <div className={grid}><span className="text-left">Accuracy</span>{sides.map((s,i) =>
       <strong key={i}>{s.accuracy == null ? "—" : s.accuracy + "%"}</strong>)}</div>
-    <div className={grid + " bg-gold"}><span className="text-left">Est. rating</span>{sides.map((s,i) =>
+    <div className={grid + " bg-mist"}><span className="text-left">Est. rating</span>{sides.map((s,i) =>
       <strong key={i}>{s.rating ?? "—"}</strong>)}</div>
     <p className="px-2 py-2 text-sm leading-tight">Rough performance for this game only. {sides.some(s => !s.rating) && <>Needs {MIN_MOVES} moves per side. </>}
       {game.start !== DEFAULT_POSITION && "Standard chess evaluation. Special objectives can skew these scores."}</p>
@@ -86,9 +86,9 @@ function Summary({game, player, positions}: Props & {positions: ScoredPosition[]
       <span className="text-left"><b className={"mr-1 inline-block w-6 text-center " + badges[i]}>{symbols[i]}</b>{grade}</span>
       {sides.map((s,j) => <span key={j}>{s.counts[i]}</span>)}
     </div>)}
-    <div className="border-t-2 border-ink p-2">
+    <div className="border-t border-ink/10 p-2">
       <div className="flex justify-between font-bold"><span>Your evaluation</span><span>{evaluation(row.before)} → {evaluation(row.after)}</span></div>
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="my-2 h-16 w-full border border-ink bg-board-light" role="img" aria-label="Win chances from your perspective, higher is better">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="my-2 h-16 w-full rounded-lg bg-board-light" role="img" aria-label="Win chances from your perspective, higher is better">
         <path d="M0 20H100" stroke="currentColor" strokeDasharray="2 2" strokeWidth=".4"/>
         <polyline points={points} stroke="#086247" strokeWidth="1.6" fill="none"/>
         <path d={`M${100*(index+1)/rows.length} 0v40`} stroke="#ba4321" strokeWidth="1"/>
@@ -106,12 +106,12 @@ function Summary({game, player, positions}: Props & {positions: ScoredPosition[]
         <p className="text-sm">Green shows the engine choice. {row.played !== row.best && "Orange shows the move played."}</p>
       </details>
       <div className="grid grid-cols-2 gap-2">
-        <button className="min-h-11 border-2 font-bold disabled:opacity-40" disabled={!index} onClick={() => select(index-1)}>← Previous</button>
-        <button className="min-h-11 border-2 font-bold disabled:opacity-40" disabled={index===rows.length-1} onClick={() => select(index+1)}>Next →</button>
+        <button className="action-quiet px-2 disabled:opacity-40" disabled={!index} onClick={() => select(index-1)}>← Previous</button>
+        <button className="action-quiet px-2 disabled:opacity-40" disabled={index===rows.length-1} onClick={() => select(index+1)}>Next →</button>
       </div>
       <div className="mt-2 grid max-h-44 grid-cols-2 overflow-auto">
         {rows.map((r,i) => <button key={i} aria-pressed={i===index} onClick={() => select(i)}
-          className="flex min-h-11 items-center justify-between px-1 aria-pressed:bg-gold">
+          className="flex min-h-11 items-center justify-between px-1 aria-pressed:bg-mist">
           {r.label}<span aria-label={r.grade} className={"w-6 font-bold " + badges[grades.indexOf(r.grade)]}>{symbols[grades.indexOf(r.grade)]}</span>
         </button>)}
       </div>

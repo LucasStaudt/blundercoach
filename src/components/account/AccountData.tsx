@@ -98,7 +98,7 @@ export function AccountData() {
       )}
       {account.status === "signed-out" && <AgeCheck />}
       <ActionButton onClick={download}>Download my data</ActionButton>
-      <label className="mt-4 flex min-h-12 cursor-pointer items-center justify-center border-2 border-ink px-4 font-bold hover:bg-board-light has-focus-visible:outline-3 has-focus-visible:outline-offset-2">
+      <label className="action-quiet mt-4 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2">
         Restore from a file
         <input type="file" accept="application/json,.json" onChange={restore} className="sr-only" />
       </label>
@@ -106,7 +106,7 @@ export function AccountData() {
         <ActionButton onClick={() => leave(stuck)}>{stuck ? "Sign out anyway" : "Sign out"}</ActionButton>
       )}
       {deleting ? (
-        <div className="mt-4 border-2 border-ink bg-board-light p-3">
+        <div className="note mt-4">
           <p className="font-bold">
             {signedIn
               ? "Delete your account, ratings, games, pawns, coach notes and Road To GM hero? This can't be undone."
@@ -116,8 +116,8 @@ export function AccountData() {
           <ActionButton onClick={erase}>{signedIn ? "Delete my account" : "Erase it all"}</ActionButton>
         </div>
       ) : (
-        <div className="mt-6 border-t-2 border-ink/20 pt-2">
-          <button type="button" onClick={() => setDeleting(true)} className="min-h-11 text-base font-bold underline">
+        <div className="mt-4 border-t border-ink/10 pt-2">
+          <button type="button" onClick={() => setDeleting(true)} className="text-link text-base">
             {signedIn ? "Delete account" : "Erase progress"}
           </button>
         </div>

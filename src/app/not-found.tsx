@@ -11,7 +11,7 @@ export default function NotFound() {
       <p className="mt-3">This page doesn&apos;t exist. Luckily, you can take this one back.</p>
       <Link
         href="/"
-        className="mt-5 inline-flex min-h-14 items-center border-4 border-ink bg-sun px-6 font-display text-xl hover:bg-gold"
+        className="action-main mt-5 inline-flex"
       >
         Go home
       </Link>

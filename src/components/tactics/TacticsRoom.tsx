@@ -105,14 +105,14 @@ export function TacticsRoom() {
           position and make the call:
         </p>
         <ul className="mt-3 grid gap-2">
-          <li className="flex items-center gap-3 border-2 border-ink p-2">
+          <li className="flex items-center gap-3 rounded-lg bg-stone-50 p-2">
             <RealIcon className="size-16 shrink-0" />
             <p className="leading-snug">
               <strong className="block">It&apos;s real</strong>
               There&apos;s a move that wins something. Find it and play it.
             </p>
           </li>
-          <li className="flex items-center gap-3 border-2 border-ink p-2">
+          <li className="flex items-center gap-3 rounded-lg bg-stone-50 p-2">
             <GhostIcon className="size-16 shrink-0" />
             <p className="leading-snug">
               <strong className="block">It&apos;s a ghost</strong>
@@ -141,8 +141,8 @@ export function TacticsRoom() {
       <div className="grid gap-6 lg:gap-8">
         <Panel className="p-5">
           <h2 className="font-display text-2xl">Short challenges</h2>
-          <Link className="mt-3 block font-bold underline" href="/tactics/daily">Daily Five · Share your score</Link>
-          <Link className="mt-3 block font-bold underline" href="/tactics/twins">Spot the difference · Twin positions</Link>
+          <Link className="action-quiet mt-3" href="/tactics/daily">Daily Five · Share your score</Link>
+          <Link className="action-quiet mt-3" href="/tactics/twins">Spot the difference · Twin positions</Link>
         </Panel>
         <Panel className="p-5">
           <h2 className="font-display text-2xl">Famous positions: would you win?</h2>
@@ -157,7 +157,7 @@ export function TacticsRoom() {
           )}
           <Link
             href="/tactics/famous"
-            className="mt-4 flex min-h-12 items-center justify-center border-2 border-ink px-4 font-bold hover:bg-board-light"
+            className="action-quiet mt-4"
           >
             Choose a position
           </Link>

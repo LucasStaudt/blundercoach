@@ -11,7 +11,7 @@ interface AskBoxProps {
 /** Confirma, dentro do painel, algo que não dá para desfazer. */
 export function AskBox({ children, yes, onYes, onNo }: AskBoxProps) {
   return (
-    <div role="alertdialog" aria-label={yes} className="mt-4 border-2 border-ink bg-board-light p-3">
+    <div role="alertdialog" aria-label={yes} className="note mt-4">
       <p>{children}</p>
       <div className="grid grid-cols-2 gap-3">
         <ActionButton onClick={onYes}>{yes}</ActionButton>

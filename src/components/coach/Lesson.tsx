@@ -88,7 +88,7 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, c
           <h1 className="font-display text-2xl">
             {challenge && step === "trying" ? "What would you play?" : `Move ${number}: ${notation}`}
           </h1>
-          <div aria-live="polite" className="mt-3 border-2 border-ink bg-board-light p-3">
+          <div aria-live="polite" className="note mt-3">
             <strong className="block">{coach.name}</strong>
             {step === "story" && <p>{coach.explain(mistake.fact)}</p>}
             {step === "trying" && (
@@ -139,7 +139,7 @@ export function Lesson({ mistake, coach, player, title, source, isLast, rated, c
             />
           )}
           {(step === "solved" || step === "shown") && challenge && (
-            <details className="mt-3 border-2 border-ink px-3 py-2">
+            <details className="rounded-lg border border-ink/15 mt-3 px-3 py-2">
               <summary className="font-bold">What happened with {notation}?</summary>
               <p className="mt-1">{coach.explain(mistake.fact)}</p>
             </details>

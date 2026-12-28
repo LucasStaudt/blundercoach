@@ -1,13 +1,21 @@
 import { useSyncExternalStore } from "react";
-import { ELEMENTS, type Element } from "@/core/elements/elements";
+import { readProgress, subscribe as subscribeProgress } from "@/components/play/useProgress";
+import { nextElement, unlocked } from "@/core/elements/arsenal";
+import type { Element } from "@/core/elements/elements";
 
 // O elemento do próximo adversário aparece antes de a pessoa escolher o dela, e só muda depois de uma
 // partida jogada. Assim ninguém desiste no começo para sortear outro.
 const listeners = new Set<() => void>();
-let drawn: Element | null = null;
+let drawn: { won: number; element: Element } | null = null;
 
+/** O adversário usa um elemento que a pessoa já tem ou o próximo que ela pode ganhar. */
 export function readRivalElement(): Element {
-  return (drawn ??= ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)]);
+  const { arsenal } = readProgress();
+  if (drawn?.won !== arsenal.won) {
+    const from = [...unlocked(arsenal), nextElement(arsenal) ?? []].flat();
+    drawn = { won: arsenal.won, element: from[Math.floor(Math.random() * from.length)] };
+  }
+  return drawn.element;
 }
 
 export function renewRivalElement() {
@@ -17,8 +25,10 @@ export function renewRivalElement() {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+  const stop = subscribeProgress(listener);
   return () => {
     listeners.delete(listener);
+    stop();
   };
 }
 

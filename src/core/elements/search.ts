@@ -1,19 +1,22 @@
 import { chooseFrom, depthOf, type Candidate, type Sight } from "../engine/sight";
-import { readInstincts, type Instinct } from "../engine/instinct";
-import { ELEMENTS, type ElementMove } from "./elements";
+import { readInstincts } from "../engine/instinct";
+import type { ElementMove } from "./elements";
 import { describeMove, positionOf, type ElementGame } from "./game";
 import {
+  applyCast,
   BISHOP,
+  castsOf,
   fenOf,
   fromOf,
+  hasMove,
   inCheck,
-  isAttacked,
   isLost,
+  isStill,
   KING,
   KNIGHT,
+  nameOf,
   PAWN,
   play,
-  powerMoves,
   promotionOf,
   pseudoMoves,
   QUEEN,
@@ -34,12 +37,13 @@ import {
 const MATE = 100_000;
 /** Valor de cada peça, em centésimos de peão. */
 const VALUES = [0, 100, 310, 325, 500, 950, 0];
-/** Quanto vale um poder guardado. Sem isso, o adversário gastaria tudo no começo. */
-const CHARGE = 45;
+/** Quanto vale um ponto de energia guardado. Sem isso, o adversário soltaria o poder em qualquer lugar. */
+const ENERGY_VALUE = 7;
 /** Lances muito piores que o melhor não precisam de nota exata. */
 const MARGIN = 500;
-/** Quantos poderes o adversário olha a fundo, depois de uma olhada rápida em todos. */
-const POWERS_AT_ROOT = 6;
+/** Quantas casas o adversário considera para o poder, e quantos lances depois de cada uma. */
+const CASTS_AT_ROOT = 4;
+const MOVES_PER_CAST = 7;
 
 /** Quanto um poder pode ficar abaixo do melhor lance comum para um adversário que pesa pouco as notas. */
 const WASTE = 60;
@@ -69,8 +73,8 @@ const KING_ACTIVE = Array.from({ length: 64 }, (_, square) => {
 
 /** A nota da posição parada, para quem tem a vez. */
 function evaluate(position: Position): number {
-  const { board, turn, charges, embers, kings } = position;
-  let score = (charges[0] - charges[1]) * CHARGE;
+  const { board, turn, energy, embers, kings } = position;
+  let score = (energy[0] - energy[1]) * ENERGY_VALUE;
   let heavy = 0;
   let bishops = 0;
   for (let square = 0; square < 64; square++) {
@@ -80,7 +84,10 @@ function evaluate(position: Position): number {
     if (kind === KING) continue;
     if (kind > PAWN) heavy += VALUES[kind];
     if (kind === BISHOP) bishops += piece > 0 ? 1 : -1;
-    score += piece > 0 ? PLACES[kind][square] : -PLACES[kind][square ^ 56];
+    let worth = PLACES[kind][piece > 0 ? square : square ^ 56];
+    // Uma peça parada não joga nem defende por um tempo.
+    if (isStill(position, square)) worth -= VALUES[kind] * 0.06;
+    score += piece > 0 ? worth : -worth;
   }
   score += bishops * 12;
   const danger = Math.min(1, heavy / 5000);
@@ -92,12 +99,15 @@ function evaluate(position: Position): number {
     const apart = Math.max(Math.abs((kings[0] & 7) - (kings[1] & 7)), Math.abs((kings[0] >> 3) - (kings[1] >> 3)));
     score += Math.sign(score) * (60 - KING_ACTIVE[weak] * 2 - apart * 6);
   }
-  // Uma peça em uma casa acesa vai ter de gastar um lance para sair.
+  // Só dá para tirar uma peça do fogo por lance. As outras que estão em casas acesas devem queimar.
+  let lost = 0;
+  let most = 0;
   for (const { square } of embers) {
-    const piece = board[square];
-    if (Math.abs(piece) !== KING) score -= Math.sign(piece) * VALUES[Math.abs(piece)] * 0.08;
+    const value = board[square] * turn > 0 ? VALUES[Math.abs(board[square])] : 0;
+    lost += value;
+    most = Math.max(most, value);
   }
-  return score * turn + 10;
+  return score * turn + 10 - (lost - most) * 0.8 - most * 0.08;
 }
 
 class OutOfTime extends Error {}
@@ -120,8 +130,6 @@ class Search {
     if (depth <= 0 && !checked) return this.captures(position, alpha, beta, 0);
     if (height > 24) return evaluate(position);
     const moves = this.order(position, pseudoMoves(position));
-    // As respostas com poder só pesam perto da raiz, e só as que mexem com alguma peça.
-    if (depth > 0 && height <= 2) moves.push(...sharpPowers(position, checked));
     let best = -Infinity;
     for (const move of moves) {
       const next = play(position, move);
@@ -134,8 +142,8 @@ class Search {
       }
     }
     if (best > -Infinity) return best;
-    // Sem lances comuns, ainda pode haver um poder que salve.
-    if (powerMoves(position).some((move) => play(position, move))) return evaluate(position);
+    // Sem lances, ainda pode haver um poder que salve.
+    if (hasMove(position)) return evaluate(position);
     return checked || isLost(position) ? height - MATE : 0;
   }
 
@@ -165,23 +173,6 @@ class Search {
   }
 }
 
-/** Os poderes que ameaçam, tiram ou salvam uma peça. Os outros quase nunca mudam a conta. */
-function sharpPowers(position: Position, checked: boolean): Move[] {
-  const { board, turn, elements } = position;
-  const moves = powerMoves(position);
-  if (moves.length === 0) return moves;
-  const element = ELEMENTS[elements[turn > 0 ? 0 : 1]];
-  if (element === "fire") return checked ? [] : moves.filter((move) => Math.abs(board[toOf(move)]) > PAWN);
-  if (checked) return moves;
-  if (element === "earth") return [];
-  return moves.filter((move) => {
-    const from = fromOf(move);
-    if (Math.abs(board[from]) === PAWN) return false;
-    // A água empurra o que está atacado ou o que ataca. O ar salva ou leva para cima de alguém.
-    return isAttacked(position, element === "water" ? toOf(move) : from, element === "water" ? turn : -turn);
-  });
-}
-
 const finalScore = ({ scores }: Candidate) => scores[scores.length - 1];
 
 interface ElementCandidate extends Candidate {
@@ -189,21 +180,26 @@ interface ElementCandidate extends Candidate {
 }
 
 /** Todos os lances que valem a pena, com a nota de cada um a cada profundidade. */
-function searchElements(game: ElementGame, depth: number, milliseconds: number): ElementCandidate[] {
+export function searchElements(game: ElementGame, depth: number, milliseconds: number): ElementCandidate[] {
   const position = positionOf(game);
   const past = new Set(game.positions.map(repetitionKey));
   const search = new Search(past, Date.now() + milliseconds);
   const quick = new Search(past, Infinity);
 
-  const rooted = (move: Move) => {
-    const next = play(position, move);
-    return next && { move, next, scores: [-quick.score(next, 0, -Infinity, Infinity, 1)] };
-  };
-  const normal = pseudoMoves(position).flatMap((move) => rooted(move) ?? []);
-  const powers = powerMoves(position)
-    .flatMap((move) => rooted(move) ?? [])
-    .sort((a, b) => b.scores[0] - a.scores[0]);
-  const roots = [...normal, ...shortlist(powers)];
+  const from = (start: Position, cast?: string) =>
+    pseudoMoves(start).flatMap((move) => {
+      const next = play(start, move);
+      return next ? [{ move, cast, next, scores: [-quick.score(next, 0, -Infinity, Infinity, 1)] }] : [];
+    });
+  const best = <T extends { scores: number[] }>(list: T[], count: number) =>
+    list.sort((a, b) => b.scores[0] - a.scores[0]).slice(0, count);
+  const casts = castsOf(position)
+    .map((square) => from(applyCast(position, square), nameOf(square)))
+    .filter((list) => list.length > 0)
+    .map((list) => best(list, MOVES_PER_CAST))
+    .sort((a, b) => b[0].scores[0] - a[0].scores[0])
+    .slice(0, CASTS_AT_ROOT);
+  const roots = [...from(position), ...casts.flat()];
 
   try {
     for (let level = 2; level <= depth; level++) {
@@ -221,44 +217,27 @@ function searchElements(game: ElementGame, depth: number, milliseconds: number):
   } catch (error) {
     if (!(error instanceof OutOfTime)) throw error;
   }
-  return roots.map(({ move, scores }) => {
-    const input = describeMove(position, move);
+  return roots.map(({ move, cast, scores }) => {
+    const input: ElementMove = { ...describeMove(move), ...(cast && { cast }) };
     return { input, move: input.from + input.to + (input.promotion ?? ""), scores, line: [] };
   });
 }
 
-/** Os melhores poderes, sem encher a lista de versões quase iguais na mesma casa ou da mesma peça. */
-function shortlist<T extends { move: Move }>(powers: readonly T[]) {
-  const seen = new Map<number, number>();
-  const kept: T[] = [];
-  for (const power of powers) {
-    const from = fromOf(power.move);
-    const count = seen.get(from) ?? 0;
-    if (count >= 2) continue;
-    seen.set(from, count + 1);
-    kept.push(power);
-    if (kept.length === POWERS_AT_ROOT) break;
-  }
-  return kept;
-}
-
-/** Um poder não chama a atenção como um lance comum: só o xeque salta aos olhos. */
-const NO_INSTINCT: Instinct = {
-  capture: 0, recapture: 0, exposed: 0, rescue: 0, check: 0, castle: 0, develop: 0, pawn: 0, king: 0,
-  earlyHeavy: 0, retreat: 0, center: 0, distance: 0,
-};
+/** Soltar o poder chama a atenção quase como um xeque: quem joga assim gosta de usar. */
+const CAST_CALLS = 0.7;
 
 /** O lance do adversário, com o jeito de jogar do nível dele. */
 export function chooseElementMove(game: ElementGame, sight: Sight, milliseconds: number, random = Math.random): ElementMove {
   const found = searchElements(game, depthOf(sight), milliseconds);
   // Um poder precisa render tanto quanto o melhor lance comum. Quem é mais fraco se engana mais nessa conta.
-  const best = Math.max(...found.filter(({ input }) => !input.element).map(finalScore));
-  const candidates = found.filter((one) => !one.input.element || finalScore(one) >= best - WASTE / sight.grip);
+  const best = Math.max(...found.filter(({ input }) => !input.cast).map(finalScore));
+  const candidates = found.filter(({ input, scores }) => !input.cast || scores[scores.length - 1] >= best - WASTE / sight.grip);
   const fen = fenOf(positionOf(game));
   const last = game.moves.at(-1)?.to;
-  const instincts = candidates.map(({ input, move }) =>
-    input.element ? NO_INSTINCT : readInstincts(fen, [move], last)[0],
-  );
+  const instincts = candidates.map(({ input, move }) => {
+    const [seen] = readInstincts(fen, [move], last);
+    return input.cast ? { ...seen, check: seen.check + CAST_CALLS } : seen;
+  });
   return candidates[chooseFrom(candidates, instincts, sight, random)].input;
 }
 

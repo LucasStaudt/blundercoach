@@ -21,12 +21,12 @@ export default function Twins() {
       {pair.boards.map((fen,i)=><button key={fen} disabled={done} onClick={()=>setAnswers([...answers,i])}
         className="group text-left" aria-label={"Choose position "+(i?"B":"A")}>
         <BoardPreview position={fen.split(" ")[0]} label={i?"B":"A"} arrows={[{...pair.arrow,color:"var(--color-sun)"}]} marks={done?[pair.defender]:[]}/>
-        <span className={"mt-2 block border-2 border-ink p-2 text-center font-display group-enabled:group-hover:bg-gold "+(done && pair.answer===i?"bg-gold":"")}>{i?"B":"A"}{done && pair.answer===i && " ✓"}</span>
+        <span className={"option mt-2 block p-2 text-center font-display group-enabled:group-hover:bg-mist "+(done && pair.answer===i?"bg-mist text-lagoon":"")}>{i?"B":"A"}{done && pair.answer===i && " ✓"}</span>
       </button>)}
     </div>
-    {done && <div role="status" className="mt-4 bg-board-light p-3"><strong>{answers[index]===pair.answer?"Exactly!":"Look again."} {score}/{answers.length} correct.</strong> {pair.why}</div>}
+    {done && <div role="status" className="note mt-4"><strong>{answers[index]===pair.answer?"Exactly!":"Look again."} {score}/{answers.length} correct.</strong> {pair.why}</div>}
     {done && (index<TWINS.length-1?<ActionButton main onClick={()=>setIndex(index+1)}>Next pair</ActionButton> :
-      <Link className="mt-4 block font-bold underline" href="/tactics/daily">Play the Daily Five</Link>)}
-    <Link className="mt-4 block underline" href="/tactics">Back to tactics</Link>
+      <Link className="text-link mt-4" href="/tactics/daily">Play the Daily Five</Link>)}
+    <Link className="text-link mt-2" href="/tactics">Back to tactics</Link>
   </Panel>;
 }

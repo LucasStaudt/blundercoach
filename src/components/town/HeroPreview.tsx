@@ -10,7 +10,7 @@ const AGE_NAMES: readonly { age: Age; label: string }[] = [
   { age: "teen", label: "Teen" },
 ];
 const TURN = Math.PI / 2;
-const BUTTON = "min-h-11 cursor-pointer border-2 border-ink px-3 text-base font-bold hover:bg-gold";
+const BUTTON = "option min-h-11 px-3 text-base font-bold";
 
 interface HeroPreviewProps {
   look: Look;
@@ -67,7 +67,7 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
   useEffect(() => stage?.frame(view), [stage, view]);
 
   return (
-    <div className="relative h-full min-h-0 border-2 border-ink bg-[#ede1c6]">
+    <div className="rounded-lg border border-ink/15 relative h-full min-h-0 bg-[#ede1c6]">
       <div ref={container} className="absolute inset-0" />
       {status !== "ready" && (
         <div role="status" className="absolute inset-0 grid place-content-center gap-2 p-4 text-center">
@@ -82,7 +82,7 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
                   setStatus("loading");
                   setAttempt(attempt + 1);
                 }}
-                className={`${BUTTON} mx-auto bg-paper`}
+                className={`${BUTTON} mx-auto`}
               >
                 Try again
               </button>
@@ -91,7 +91,7 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
         </div>
       )}
       <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
-        <button type="button" onClick={() => stage?.turn(-TURN)} aria-label="Turn left" className={`${BUTTON} bg-paper`}>
+        <button type="button" onClick={() => stage?.turn(-TURN)} aria-label="Turn left" className={BUTTON}>
           ↶
         </button>
         <div role="group" aria-label="See your character as a" className="flex">
@@ -101,13 +101,13 @@ export function HeroPreview({ look, view, start }: HeroPreviewProps) {
               type="button"
               aria-pressed={option === age}
               onClick={() => setAge(option)}
-              className={`${BUTTON} -ml-0.5 ${option === age ? "bg-gold" : "bg-paper"}`}
+              className={`${BUTTON} not-first:rounded-l-none not-last:rounded-r-none not-first:-ml-px`}
             >
               {label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => stage?.turn(TURN)} aria-label="Turn right" className={`${BUTTON} bg-paper`}>
+        <button type="button" onClick={() => stage?.turn(TURN)} aria-label="Turn right" className={BUTTON}>
           ↷
         </button>
       </div>

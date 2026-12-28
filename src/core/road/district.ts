@@ -25,7 +25,7 @@ export function district(base: TownMap, country: string): TownMap {
   paths.push([avenue,9,avenue,16], [avenue,lane,6,lane], [avenue,16,5,16]);
   if (!harbor) {
     // The shop and its occupied footprint move as a unit along the promenade.
-    const shop = 5 + Math.floor(random()*2);
+    const shop = (base.plazaTables ? 4 : 5) + Math.floor(random()*2);
     const index = houses.findIndex(([name]) => name === "mercearia");
     if (index >= 0) {
       houses[index] = ["mercearia",shop,14];
@@ -44,6 +44,7 @@ export function district(base: TownMap, country: string): TownMap {
     ? [[3,11],[7,12],[10,13],[15,14],[18,15],[23,12]]
     : [[3,10],[8,12],[11,5],[14,5],[18,11],[22,12],[23,16]];
   for (const [x,z] of lots) {
+    if (base.square && x >= base.square[0] && x <= base.square[2] && z >= base.square[1] && z <= base.square[3]) continue;
     if (paths.some(([a,b,c,d]) => a<=x && x<=c && b<=z && z<=d)) continue;
     const roll = random();
     if (roll < .27) objects.push(["poste",x,z]);

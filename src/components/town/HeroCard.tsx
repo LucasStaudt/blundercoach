@@ -35,23 +35,23 @@ export function HeroCard({ road, hero, chapter, onEdit, onRankings }: HeroCardPr
   const place = yourPlace(road, chapter);
   return (
     <>
-    <div className="flex min-h-10 w-full items-center gap-2 border border-[#bea066] bg-[#241d18]/95 px-2 text-sm text-[#fff1ce] shadow-md sm:hidden">
-      <Link href="/road-to-gm" className="shrink-0 font-bold text-[#ffcf72] underline" aria-label="Change campaign difficulty">{rating} · {LABEL[difficultyOf(road)]}</Link>
-      <button type="button" aria-label="Edit hero" onClick={onEdit} className="min-h-10 min-w-0 flex-1 truncate text-left underline"><PlayerFlag country={hero.country}/>{hero.name}</button>
-      <button type="button" onClick={onRankings} className="min-h-10 shrink-0 underline">Top 100</button>
+    <div className="flex min-h-11 w-full items-center gap-2 bg-harbor px-3 text-sm text-stone-100 shadow-md sm:hidden">
+      <Link href="/road-to-gm" className="flex min-h-11 shrink-0 items-center font-bold text-amberlight underline" aria-label="Change campaign difficulty">{rating} · {LABEL[difficultyOf(road)]}</Link>
+      <button type="button" aria-label="Edit hero" onClick={onEdit} className="min-h-11 min-w-0 flex-1 truncate text-left underline"><PlayerFlag country={hero.country}/>{hero.name}</button>
+      <button type="button" onClick={onRankings} className="min-h-11 shrink-0 underline">Top 100</button>
     </div>
-    <div className="hidden border border-[#6a4826] bg-[#fff0cf]/95 leading-tight shadow-lg sm:flex">
-      <div className="grid content-center border-r border-[#b79558] bg-[#34271d] text-[#ffdc8d] px-3 text-center">
-        <strong className="font-display text-2xl font-normal tabular-nums">{rating}</strong>
-        <Link href="/road-to-gm" className="text-base font-bold underline" aria-label="Change campaign difficulty">{LABEL[difficultyOf(road)]}</Link>
+    <div className="hidden overflow-hidden rounded-lg bg-paper leading-tight shadow-lg sm:flex">
+      <div className="grid content-center bg-harbor px-3 text-amberlight text-center">
+        <strong className="font-display text-2xl tabular-nums">{rating}</strong>
+        <Link href="/road-to-gm" className="grid min-h-11 content-center text-base font-bold underline" aria-label="Change campaign difficulty">{LABEL[difficultyOf(road)]}</Link>
       </div>
       <div className="py-1 pr-1 pl-3">
         <div className="flex items-center justify-between gap-2">
-          <strong className="font-display font-normal">
+          <strong className="font-display">
             <Letters letters={title.letters} />
             <PlayerFlag country={hero.country}/>{hero.name}
           </strong>
-          <button type="button" onClick={onEdit} className="min-h-10 px-2 text-base font-bold underline hover:bg-board-light">
+          <button type="button" onClick={onEdit} className="min-h-11 px-2 text-base font-bold underline hover:bg-board-light">
             Edit<span className="sr-only"> hero</span>
           </button>
         </div>
@@ -66,7 +66,7 @@ export function HeroCard({ road, hero, chapter, onEdit, onRankings }: HeroCardPr
         <button
           type="button"
           onClick={onRankings}
-          className="my-1 min-h-8 w-full border border-[#785931] px-2 text-base font-bold hover:bg-gold"
+          className="my-1 min-h-9 w-full rounded-md bg-[#edf4f2] px-2 text-sm font-semibold text-[#255653] hover:bg-[#dcebe7]"
         >
           {place ? writePlace(place) : "See the Top 100"}
         </button>

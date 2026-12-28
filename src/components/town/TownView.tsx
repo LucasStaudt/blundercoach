@@ -1,6 +1,10 @@
 "use client";
 
+import { PlazaTables } from "./PlazaTables";
+import { TrailIcon } from "@/components/ui/TrailIcon";
 import Link from "next/link";
+import { useLobby } from "@/components/road/useLobby";
+import type {Visitor} from "@/core/road/visitors";
 import { useRouter } from "next/navigation";
 import { useModal } from "@/components/ui/useModal";
 import { useEffect, useRef, useState } from "react";
@@ -101,6 +105,11 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const [seen, setSeen] = useState(()=>readRound(mode));
   const [asked, setAsked] = useState(false);
   const sheet = tournament && !opening && (asked || seen !== rounds);
+  const lobby=useLobby();
+  const [guest,showGuest]=useState<Visitor|null>(null);
+  function closeGuest(){showGuest(null);town.current?.endTalk();}
+  const guestModal=useModal(guest,closeGuest);
+  const roster=JSON.stringify(lobby.members.filter(p=>!p.mine).map(p=>({...p,online:false})));
   const [ranking, setRanking] = useState(false);
   const [guide, setGuide] = useState<GuidePage | null>(null);
   const [here,setHere] = useState<Cell>([12,12]);
@@ -109,7 +118,9 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
     setGuide(null);
     town.current?.endTalk();
   }
-  const covered = Boolean(runsOpen || guide || choosing || dreaming || opening || sheet || ranking);
+  const plaza = !visit && chapter === 1;
+  const [tables, setTables] = useState(false);
+  const covered = Boolean((plaza && tables) || guest || runsOpen || guide || choosing || dreaming || opening || sheet || ranking);
   // A cadeira vazia: a cena abre sozinha na volta do duelo contra o Inspetor.
   const [chairSeen, setChairSeen] = useState(() => sawChair(mode));
   const scene = guarded && !chairSeen;
@@ -121,9 +132,10 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const rivalHere = rival && peopleIn(place, road, chapter).some(({ id }) => id === rival);
   const departure = reached === 3 ? "Choose your next country" : reached === 4 ? "Fly home for the world championship" : "Go home and sleep. You've earned it";
   const quickRound = !outside && !visit && !inHall && TOURNAMENTS[chapter] && duel;
-  const goal = quickRound ? STORY[quickRound].goal : outside ? departure : !duel ? NOTHING_LEFT : rivalHere ? STORY[duel].goal : GO_TO_HALL;
+  const goal = plaza ? "Choose a table in the square" : quickRound ? STORY[quickRound].goal : outside ? departure : !duel ? NOTHING_LEFT : rivalHere ? STORY[duel].goal : GO_TO_HALL;
 
   function followGoal() {
+    if (plaza) return setTables(true);
     if (quickRound) return router.push("/road-to-gm/duel/"+quickRound);
     if (!outside) return town.current?.followObjective();
     if (reached === 3) setPicking(true);
@@ -160,11 +172,13 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
           road,
           hero,
           useModel,
+          members:JSON.parse(roster),
+          onVisitor:showGuest,
           modelResidents: choice !== "2d",
           country: host,
           flagUrl: flagOf(host),
           start,
-          rival,
+          rival: chapter === 1 && !road.won.length ? null : rival,
           onTalk: setPerson,
           onScoreboard: () => setAsked(true),
           onLeave({ to, arrive }) {
@@ -195,7 +209,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
       town.current = null;
       setPerson(null);
     };
-  }, [choice,useModel,visit,host,chapter, outside, savedPlace, place, road, hero, country, rival, attempt, victor, mode, choosing, destination]);
+  }, [roster,choice,useModel,visit,host,chapter, outside, savedPlace, place, road, hero, country, rival, attempt, victor, mode, choosing, destination]);
 
   function startChapter() {
     const arrival = startIn("town", chapter, mode);
@@ -267,27 +281,32 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   return (
     <div>
       <h1 className="sr-only">Road To GM</h1>
-      <nav data-hidden={covered || !!person || scene || status !== "ready" || undefined} aria-label="Explore the city" className="flex min-h-11 flex-wrap items-center gap-1 border-x-4 data-hidden:invisible border-t-4 border-ink bg-[#241c16] px-2 text-sm font-bold text-[#ffe3a5] sm:gap-4 sm:text-base">
-        {!inHall && <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("city")}>City map</button>}
-        <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("station")}>{hasTravelPass(road) ? "Travel" : "Travel map"}</button>
+      <nav data-hidden={covered || !!person || scene || status !== "ready" || undefined} aria-label="Explore the city" className="city-menu flex min-h-12 flex-wrap items-center gap-0.5 rounded-t-xl bg-harbor px-2 py-1 text-sm font-semibold text-stone-200 data-hidden:invisible">
+        <Link className="flex min-h-11 items-center px-1 font-bold text-white hover:underline" href="/road-to-gm/players">
+          <TrailIcon name="players" className="size-4 text-mint" />
+          {lobby.match?.status==="invite" ? "Duel invite!" : lobby.match?.status==="playing" ? "Resume duel" : "Players"}
+        </Link>
+        {cleared(road,"hard") && <Link className="px-1 hover:underline" href="/road-to-gm/training">Master</Link>}
+        {!inHall && <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("city")}><TrailIcon name="map" className="hidden size-4 sm:block" />City map</button>}
+        <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("station")}><TrailIcon name="travel" className="hidden size-4 sm:block" />{hasTravelPass(road) ? "Travel" : "Travel map"}</button>
         <button className="min-h-11 shrink-0 px-1 hover:underline" aria-pressed={useModel}
           title={useModel ? "Return to saved appearance" : "Try the 3D traveler"}
           onClick={() => {
             const next = useModel ? "2d" : "3d";
             setChoice(next);
             try { localStorage.setItem(preference, next); } catch { /* Session only */ }
-          }}>{useModel ? "3D ✓" : "3D"}</button>
+          }}>3D</button>
         {!visit && cleared(road,mode) && <button className="min-h-11 shrink-0 font-bold text-white" onClick={()=>setRunsOpen(true)}>
           {replay?.active ? "NG+" : "New Game+"}
         </button>}
         {visit ? <Link className="ml-auto underline" href="/road-to-gm/town">Return to story</Link>
           : inHall ? <button className="ml-auto min-h-11" onClick={()=>{savePlace({place:"town",cell:CLUB_EXIT},mode);setPlace("town");}}>Step outside</button>
-          : <span className="ml-auto truncate">{here[1] >= 20 ? here[0] > 25 ? "Grand station" : "Chess gardens" : here[0] >= 26 ? "Puzzle market" : "Old town"}</span>}
+          : <span className="ml-auto truncate px-2 text-xs text-amberlight">{here[1] >= 20 ? here[0] > 25 ? "Grand station" : "Chess gardens" : here[0] >= 26 ? "Puzzle market" : "Old town"}</span>}
       </nav>
       <div
         ref={container}
         data-covered={covered || undefined}
-        className="group/town relative h-[calc(100dvh-14rem)] min-h-96 overflow-hidden border-4 border-ink bg-ground shadow-block lg:h-[calc(100dvh-8rem)]"
+        className="group/town relative h-[calc(100dvh-14rem)] min-h-96 overflow-hidden rounded-b-xl bg-ground shadow-block lg:h-[calc(100dvh-8rem)]"
       >
         <button
           ref={tip}
@@ -314,11 +333,25 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
           ref={marker}
           hidden
           aria-hidden="true"
-          className="pointer-events-none absolute z-1 size-10 -translate-1/2 border-3 border-ink bg-gold text-center font-display text-2xl leading-8 group-data-covered/town:invisible"
+          className="pointer-events-none absolute z-1 size-10 -translate-1/2 rounded-full bg-amberlight text-center font-display text-2xl leading-10 shadow-lg group-data-covered/town:invisible"
         >
           !
           <span className="absolute inset-0 rotate-[var(--turn)] before:absolute before:top-1/2 before:-right-3.5 before:-translate-y-1/2 before:border-y-8 before:border-l-10 before:border-y-transparent before:border-l-ink" />
         </div>
+        {guest && <div className="absolute inset-0 z-40 grid place-items-center bg-black/55 p-4">
+          <section {...guestModal} aria-label={guest.nickname} className="max-w-md space-y-3 rounded-lg border-2 border-[#b59555] bg-[#fff3d3] p-5 text-ink">
+            <p className="font-bold text-[#705125]">{guest.kind==="npc"?"Visiting NPC":"Player avatar"} · {guest.rating} {guest.kind==="player"?"Elo":"bot rating"}</p>
+            <h2 className="font-display text-2xl">{guest.nickname}</h2>
+            {guest.kind==="npc" ? <><p>{guest.line}</p><Link className="block font-bold underline" href={"/play?level="+guest.bot}>Play a bot at this level</Link></> :
+              <><p>{guest.place?"Rank #"+guest.place:"Provisional"} · {lobby.members.find(p=>p.nickname===guest.nickname)?.online?"Online":"Offline"}</p>
+              {lobby.members.some(p=>p.mine) && lobby.members.some(p=>p.nickname===guest.nickname && p.online) && <button
+                disabled={lobby.pending} className="block min-h-11 font-bold underline"
+                onClick={async()=>{if(await lobby.send({action:"invite",opponent:guest.nickname})) router.push("/road-to-gm/players");}}>Challenge {guest.nickname}</button>}
+              {lobby.error && <p role="alert">{lobby.error}</p>}
+              <Link className="block font-bold underline" href="/road-to-gm/players">Open players’ club</Link></>}
+            <button onClick={closeGuest} className="min-h-11 rounded bg-ink px-4 text-paper">Back to town</button>
+          </section>
+        </div>}
         {runsOpen && <div className="absolute inset-0 z-40 grid place-items-center overflow-auto bg-black/60 p-4">
           <section {...runModal} aria-label="New Game+" className="max-w-md space-y-4 rounded border-2 border-[#c19959] bg-[#fff1cf] p-5 text-ink shadow-xl">
             <h2 className="font-display text-2xl">New Game+ · {mode}</h2>
@@ -357,6 +390,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
         )}
         {status === "ready" && sheet && <TournamentPanel tournament={tournament} road={road} hero={hero} onClose={closeSheet} />}
         {status === "ready" && ranking && <RankingsPanel road={road} hero={hero} chapter={chapter} onClose={closeRankings} />}
+        {plaza && tables && <PlazaTables road={road} close={() => setTables(false)} />}
         {status === "ready" && !person && !scene && !covered && (
           <>
             {replay?.active && <Link href="/road-to-gm/training" className="absolute bottom-3 right-3 rounded border border-amber-400 bg-stone-900 px-3 py-2 font-bold text-amber-200">★ Training room</Link>}
@@ -367,7 +401,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
                   <button
                     type="button"
                     onClick={() => setAsked(true)}
-                    className="min-h-11 border-2 border-ink bg-gold px-3 text-base font-bold hover:bg-paper max-sm:absolute max-sm:top-full max-sm:left-0 max-sm:mt-2"
+                    className="rounded-lg min-h-11 bg-amberlight px-3 text-base font-bold hover:bg-[#ffdb9f] max-sm:absolute max-sm:top-full max-sm:left-0 max-sm:mt-2"
                   >
                     Standings
                   </button>
@@ -379,7 +413,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
                 className="pointer-events-auto flex min-h-11 max-w-sm items-center gap-3 border border-[#bd9858] bg-[#211b16]/95 px-3 py-2 text-left text-sm leading-snug text-[#fff0ce] shadow-md enabled:hover:bg-[#483528] max-sm:w-full sm:text-base">
                 <span>
                 {outside && <strong className="block text-[#ffd77d]">Tournament won</strong>}{winterHost && <strong>{winterHost} &middot; </strong>}{goal}.</span>
-                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{quickRound ? "Play" : "Go"} &rarr;</strong>}
+                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{plaza ? "Tables" : quickRound ? "Play" : "Go"} &rarr;</strong>}
               </button>}
             </div>
             {!visit && (walked || road.won.length > 0) && !guarded && <RivalInvite mode={mode} chapter={chapter} />}
@@ -427,11 +461,11 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
             <button
               type="button"
               onClick={() => setAttempt(attempt + 1)}
-              className="mx-auto min-h-12 border-2 border-ink bg-gold px-5 font-bold text-ink hover:bg-paper"
+              className="rounded-lg mx-auto min-h-12 bg-amberlight px-5 font-bold text-ink hover:bg-[#ffdb9f]"
             >
               Try again
             </button>
-            {duel && (
+            {plaza ? <button className="font-bold underline" onClick={() => setTables(true)}>Choose a table</button> : duel && (
               <Link href={`/road-to-gm/duel/${duel}`} className="font-bold underline">
                 Play the next duel without it
               </Link>

@@ -1,4 +1,5 @@
 import { mergeBadges, settle } from "../badges/record";
+import { mergeArsenal } from "../elements/arsenal";
 import { mergeRivals } from "../coach/rivalSync";
 import { mergeForm } from "./form";
 import { recordMarks, trimGames, type Progress, type RatedMode } from "./progress";
@@ -19,6 +20,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     ...mergeRated(a, b),
     marks: a.marks,
     elements: mergeRated(a.elements, b.elements),
+    arsenal: mergeArsenal(a.arsenal, b.arsenal),
     tactics: mergeTactics(a.tactics, b.tactics, pickRating(playedTactics(a), playedTactics(b))),
     form: mergeForm(a.form, b.form),
     coach: mergeCoach(a.coach, b.coach),

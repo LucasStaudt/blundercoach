@@ -24,8 +24,8 @@ export default function PastRoom() {
       setPast(snapshot);
       setMessage(snapshot ? "" : "There’s no Play result that early yet. Try the earliest saved game.");
     }}>{days ? days + " days ago" : "Earliest saved game"}</ActionButton>) :
-      <Link className="mt-4 block font-bold underline" href="/play">Finish a rated game in Play to unlock your first snapshot</Link>}
+      <Link className="text-link mt-4" href="/play">Finish a rated game in Play to unlock your first snapshot</Link>}
     <p role="status">{message}</p>
-    <Link href="/profile" className="mt-4 block underline">Back to profile</Link>
+    <Link href="/profile" className="text-link mt-2">Back to profile</Link>
   </Panel>;
 }

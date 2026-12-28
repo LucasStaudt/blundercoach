@@ -71,13 +71,13 @@ function SetCard({ set, state, goal, fresh }: SetCardProps) {
   const have = Math.min(goal.have, goal.need);
   return (
     <Panel className="flex h-full flex-col">
-      <div className={`border-b-4 border-ink ${state === "locked" ? "opacity-75 grayscale" : ""}`}>
+      <div className={`border-b border-ink/10 ${state === "locked" ? "opacity-75 grayscale" : ""}`}>
         <SetRows set={id} name={name} />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h2 className="flex items-center justify-between gap-3 font-display text-xl">
           {name}
-          {fresh && <span className="border-2 border-ink bg-gold px-2 text-base">New</span>}
+          {fresh && <span className="tag text-base">New</span>}
           {state === "locked" && <Padlock />}
         </h2>
         <p className="mt-1 leading-snug">{text}</p>
@@ -97,9 +97,9 @@ function SetCard({ set, state, goal, fresh }: SetCardProps) {
                     aria-valuenow={have}
                     aria-valuemin={0}
                     aria-valuemax={goal.need}
-                    className="h-4 flex-1 border-2 border-ink bg-board-light"
+                    className="meter flex-1"
                   >
-                    <div className="h-full bg-sun" style={{ width: `${(have / goal.need) * 100}%` }} />
+                    <div style={{ width: `${(have / goal.need) * 100}%` }} />
                   </div>
                   <span className="text-base font-bold tabular-nums">
                     {have}/{goal.need}
@@ -108,7 +108,7 @@ function SetCard({ set, state, goal, fresh }: SetCardProps) {
               )}
             </>
           ) : state === "in-use" ? (
-            <p className="mt-4 flex min-h-12 items-center justify-center border-2 border-ink bg-gold font-bold">In use</p>
+            <p className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-mist font-bold text-lagoon">In use</p>
           ) : (
             <ActionButton onClick={() => equip(id)} disabled={state === "loading"}>
               Use this set

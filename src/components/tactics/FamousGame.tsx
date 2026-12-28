@@ -142,7 +142,7 @@ export function FamousGame({ id }: { id: FamousId }) {
               match.outcome === "win" ? (
                 <Link
                   href="/tactics/famous"
-                  className="mt-4 flex min-h-14 items-center justify-center border-4 border-ink bg-sun px-4 font-display text-xl hover:bg-gold"
+                  className="action-main mt-4"
                 >
                   Next position
                 </Link>
@@ -162,7 +162,7 @@ export function FamousGame({ id }: { id: FamousId }) {
               <>
                 <HelpButtons key={round} match={match} rated={!known} pawns={false} />
                 {hint?.status === "move" && (
-                  <p className="mt-2 border-2 border-ink bg-board-light p-3">
+                  <p className="note mt-2">
                     <strong className="block">{coach.name}</strong>
                     {coach.reason(ideaOfMove(game.fen, engineMoveOf(hint.move)))}
                   </p>

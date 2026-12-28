@@ -58,7 +58,7 @@ export function LookEditor({ look, onChange, onView }: LookEditorProps) {
               setTab(name);
               onView(VIEWS[name]);
             }}
-            className={`min-h-11 cursor-pointer border-b-4 px-2 text-base font-bold hover:border-gold ${name === tab ? "border-ink" : "border-transparent text-ink-soft"}`}
+            className={`min-h-11 cursor-pointer border-b-3 px-2 text-base font-bold hover:border-amberlight ${name === tab ? "border-lagoon" : "border-transparent text-ink-soft"}`}
           >
             {name}
           </button>
@@ -107,7 +107,7 @@ function Colors<Part extends "skin" | "hairColor" | "eyeColor" | "accent">({ lab
         <label
           key={color}
           title={COLOR_NAMES[color]}
-          className={`size-10 cursor-pointer border-2 border-ink hover:outline-3 hover:outline-gold has-checked:outline-4 has-checked:outline-offset-2 has-checked:outline-ink ${FOCUS}`}
+          className={`rounded-lg border border-ink/15 size-10 cursor-pointer hover:outline-3 hover:outline-amberlight has-checked:outline-4 has-checked:outline-offset-2 has-checked:outline-ink ${FOCUS}`}
           style={{ background: color }}
         >
           <Radio part={part} checked={color === value} onPick={() => onPick(color)} />
@@ -130,7 +130,7 @@ function Words<Part extends "face" | "build" | "eyewear" | "detail">({
       {CHOICES[part].map((option) => (
         <label
           key={option}
-          className={`grid min-h-10 cursor-pointer place-content-center border-2 border-ink px-2.5 text-base font-bold hover:bg-board-light has-checked:bg-gold ${FOCUS}`}
+          className="option grid min-h-10 place-content-center px-2.5 text-base font-bold"
         >
           <Radio part={part} checked={option === value} onPick={() => onPick(option)} />
           {names[option]}
@@ -155,7 +155,7 @@ function Pictures<Part extends "hair" | "outfit">({
           <label
             key={option}
             title={pictures[option].label}
-            className={`cursor-pointer border-2 border-ink bg-board-light hover:bg-gold has-checked:bg-gold has-checked:outline-3 has-checked:outline-ink ${FOCUS}`}
+            className="option overflow-hidden"
           >
             <Radio part={part} checked={option === value} onPick={() => onPick(option)} />
             <Image src={pictures[option].image} alt={pictures[option].label} sizes="80px" className="mx-auto w-full" />

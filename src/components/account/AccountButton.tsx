@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { TrailIcon } from "@/components/ui/TrailIcon";
 import { useProgress } from "@/components/play/useProgress";
 import { levelOf } from "@/core/progress/level";
 import { useAccount } from "./useAccount";
@@ -16,13 +17,14 @@ export function AccountButton() {
     <Link
       href="/profile"
       aria-current={here ? "page" : undefined}
-      className={`flex min-h-11 max-w-56 items-center gap-2 border-2 border-ink px-3 font-bold ${here ? "bg-gold" : "hover:bg-board-light"}`}
+      className={`flex min-h-11 max-w-56 items-center gap-2 rounded-lg px-3 font-semibold ${here ? "bg-[#1e4443] text-mint" : "hover:bg-white/10"}`}
     >
+      <TrailIcon name="/profile" className="size-6 shrink-0" />
       <span className="truncate">
         {signedIn ? account.name : account.status === "signed-out" ? "Sign in" : "Profile"}
       </span>
       {points > 0 && (
-        <span className="shrink-0 border border-ink bg-gold px-1.5 text-base">
+        <span className="shrink-0 rounded bg-white/10 px-2 py-1 text-xs text-mint">
           <span className="sr-only">Level </span>
           <span aria-hidden="true">Lv </span>
           {levelOf(points).number}

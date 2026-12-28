@@ -33,7 +33,7 @@ export function TrainingReport({ coach, training, outcome, onAgain }: TrainingRe
   return (
     <>
       <p className="mt-1 font-bold">{outcome ? RESULTS[outcome] : "We stopped before the end."}</p>
-      <div className="mt-3 border-2 border-ink bg-board-light p-3">
+      <div className="note mt-3">
         <strong className="block">{coach.name}</strong>
         <p>
           {!tellsSomething(training)
@@ -55,7 +55,7 @@ export function TrainingReport({ coach, training, outcome, onAgain }: TrainingRe
           <h2 className="font-bold">{stopped.length > 0 ? "Where we stopped" : "Worth another look"}</h2>
           <ol className="mt-1 grid gap-1.5">
             {[...stopped, ...stops.filter(({ end }) => end === "passed-over")].map(({ mistake, end }) => (
-              <li key={mistake.ply} className="border-2 border-ink px-3 py-1.5 text-base leading-tight">
+              <li key={mistake.ply} className="rounded-lg border border-ink/15 px-3 py-1.5 text-base leading-tight">
                 <strong>
                   Move {Math.floor(mistake.ply / 2) + 1}, {mistake.played.notation}: {HABIT_NAMES[mistake.fact.kind].name.toLowerCase()}
                 </strong>
@@ -70,7 +70,7 @@ export function TrainingReport({ coach, training, outcome, onAgain }: TrainingRe
       </ActionButton>
       <Link
         href="/coach"
-        className="mt-4 flex min-h-12 items-center justify-center border-2 border-ink px-4 text-center font-bold hover:bg-board-light"
+        className="action-quiet mt-4"
       >
         See what {coach.name} knows about you
       </Link>

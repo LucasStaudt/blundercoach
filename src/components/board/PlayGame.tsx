@@ -155,7 +155,7 @@ export function PlayGame({initialLevel}:{initialLevel?:string}) {
                   <Link
                     href="/coach"
                     onClick={askForReview}
-                    className="mt-4 flex min-h-12 items-center justify-center border-2 border-ink px-4 font-bold hover:bg-board-light"
+                    className="action-quiet mt-4"
                   >
                     Review with your coach
                   </Link>

@@ -14,12 +14,12 @@ const RECENT = 5;
 
 export function LatestGames({ games }: { games: readonly RatedGame[] }) {
   return (
-    <ol className="mt-2 border-2 border-ink">
+    <ol className="mt-2 overflow-hidden rounded-lg bg-stone-50">
       {games
         .slice(-RECENT)
         .reverse()
         .map((game) => (
-          <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-board-light">
+          <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-stone-100">
             <span className="first-letter:uppercase">{describeGame(game)}</span>
             <span>{game.rating}</span>
           </li>

@@ -40,7 +40,7 @@ export function MatchPanel({ match, training, scan, title, subtitle, status, nex
       </div>
       <div aria-live="polite" className={`md:mt-3 ${engineFailed ? "" : inStrip}`}>
         {engineFailed ? (
-          <p className="border-2 border-ink bg-sun p-3 font-bold">
+          <p className="rounded-lg bg-sun p-3 font-bold">
             Your opponent could not reply. Check your connection and try again.
           </p>
         ) : (
@@ -80,7 +80,7 @@ export function MatchPanel({ match, training, scan, title, subtitle, status, nex
 export function MatchStrip({ match, name, result }: { match: PanelMatch; name: string; result: string }) {
   const { clock, player, playing, myTurn } = match;
   return (
-    <div className="flex min-h-11 items-stretch border-2 border-ink bg-paper leading-tight">
+    <div className="flex min-h-11 items-stretch overflow-hidden rounded-lg border border-ink/15 bg-paper leading-tight">
       <strong className="flex min-w-0 flex-1 items-center px-3 font-display text-base font-normal">
         <span className="truncate">{name}</span>
       </strong>
@@ -92,8 +92,8 @@ export function MatchStrip({ match, name, result }: { match: PanelMatch; name: s
       )}
       <span
         aria-live="polite"
-        className={`flex shrink-0 items-center border-l-2 border-ink px-3 text-base font-bold ${
-          playing && !myTurn ? "" : "bg-gold"
+        className={`flex shrink-0 items-center border-l border-ink/10 px-3 text-base font-bold ${
+          !playing ? "bg-stone-100" : myTurn ? "bg-mist text-lagoon" : ""
         }`}
       >
         {!playing ? result : myTurn ? "Your turn" : "Thinking…"}
@@ -104,7 +104,7 @@ export function MatchStrip({ match, name, result }: { match: PanelMatch; name: s
 
 export function TurnStatus({ myTurn }: { myTurn: boolean }) {
   return (
-    <p className={`border-2 border-ink p-3 font-bold ${myTurn ? "bg-gold" : ""}`}>
+    <p className={`rounded-lg border border-ink/10 p-3 font-semibold ${myTurn ? "bg-mist text-lagoon" : "bg-stone-50"}`}>
       {myTurn ? "Your turn" : "Your opponent is thinking…"}
     </p>
   );
@@ -132,11 +132,7 @@ export function ActionButton({
       onClick={onClick}
       disabled={disabled}
       autoFocus={autoFocus}
-      className={`mt-4 w-full border-ink px-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-        main
-          ? "min-h-14 border-4 bg-sun font-display text-xl enabled:hover:bg-gold"
-          : "min-h-12 border-2 bg-paper font-bold enabled:hover:bg-board-light"
-      }`}
+      className={`mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50 ${main ? "action-main" : "action-quiet"}`}
     >
       {children}
     </button>
@@ -161,10 +157,10 @@ export function MoveList({ game }: { game: Game }) {
       ref={list}
       tabIndex={0}
       aria-label="Moves"
-      className="mt-4 max-h-56 overflow-y-auto border-2 border-ink"
+      className="mt-4 max-h-56 overflow-y-auto rounded-lg bg-stone-50 text-sm tabular-nums"
     >
       {turns.map(([white, black], index) => (
-        <li key={index} className="grid grid-cols-[3rem_1fr_1fr] px-3 py-1 even:bg-board-light">
+        <li key={index} className="grid grid-cols-[3rem_1fr_1fr] px-3 py-2 even:bg-stone-100">
           <span className="text-ink-soft">{first + index}.</span>
           <span>{white?.notation ?? "…"}</span>
           <span>{black?.notation}</span>

@@ -23,9 +23,9 @@ export function OpeningStats({ moves, side, answer, own }: OpeningStatsProps) {
   const rows = [...new Set([...top, habit, mine])].filter((row) => row !== undefined);
   return (
     <>
-      <table className="mt-3 w-full border-2 border-ink text-left">
+      <table className="mt-3 w-full text-left">
         <caption className="pb-1 text-left font-bold">What people play here</caption>
-        <thead className="bg-board-light text-base">
+        <thead className="text-base text-ink-soft">
           <tr>
             <th scope="col" className="px-2 py-1">Move</th>
             <th scope="col" className="px-2 py-1 text-right">Played</th>
@@ -38,7 +38,7 @@ export function OpeningStats({ moves, side, answer, own }: OpeningStatsProps) {
             <tr
               key={move}
               aria-current={move === answer || undefined}
-              className={`border-t border-ink ${move === answer ? "bg-gold" : ""}`}
+              className={`border-t border-ink/10 ${move === answer ? "bg-mist font-semibold" : ""}`}
             >
               <th scope="row" className="px-2 py-1">{move}</th>
               <td className="px-2 py-1 text-right">{percent(share)}</td>

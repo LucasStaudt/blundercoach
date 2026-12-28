@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useNotebook } from "../coach/notebookStore";
 import { assignment } from "@/core/road/training";
-import { Federation, players } from "@/components/road/ChessAtlas";
+import { useFide } from "@/components/road/useFide";
+import { Federation } from "@/components/road/ChessAtlas";
 import { CountryMap } from "@/components/road/CountryMap";
 import { useModal } from "@/components/ui/useModal";
 import { listCountries } from "@/core/road/countries";
@@ -35,6 +36,7 @@ export function CityGuide({page,country,chapter,here,visit,inHall,unlocked,close
   page:GuidePage; unlocked:boolean; inHall:boolean; country:string; chapter:number; here:Cell; visit?:string; close:()=>void;
   walk:(stop:Stop|"square")=>void; change:(page:GuidePage)=>void;
 }) {
+  const { countries: players } = useFide();
   const book = useNotebook();
   const task = book && assignment(book,new Date());
   const modal = useModal(page,close);

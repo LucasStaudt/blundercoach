@@ -28,7 +28,7 @@ export function LineViewer({ title, line, shown, onShow }: LineViewerProps) {
                 type="button"
                 aria-current={shown === index + 1 ? "step" : undefined}
                 onClick={() => onShow(index + 1)}
-                className="min-h-11 border-2 border-ink px-2 text-base hover:bg-board-light aria-[current]:bg-gold"
+                className="option min-h-11 px-2 text-base"
               >
                 {(white || index === 0) && `${count}${white ? "." : "…"} `}
                 {notation}

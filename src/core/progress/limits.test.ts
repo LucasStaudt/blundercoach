@@ -49,6 +49,7 @@ const full = {
     days: Array.from({ length: 2000 }, (_, day) => 20_000 + day),
     dailies: Array.from({ length: 900 }, (_, day) => ({ day: 20_000 + day, right: 5 })),
   },
+  arsenal: { won: 2, element: "lightning", at: NOW },
   points: 123_456,
 };
 
@@ -60,6 +61,7 @@ describe("limites do progresso", () => {
     expect(parsed.tactics.attempts).toHaveLength(400);
     expect(parsed.badges.days).toHaveLength(400);
     expect(parsed.badges.dailies).toHaveLength(100);
+    expect(parsed.arsenal.element).toBe("lightning");
     expect(parsed.coach.games[0].mistakes).toHaveLength(10);
     // O jsonb ocupa um pouco mais do que o texto, por isso a folga.
     expect(JSON.stringify(parsed).length * 1.5).toBeLessThan(DATABASE_LIMIT);
@@ -89,6 +91,7 @@ describe("limites do progresso", () => {
           days: [1e300, -1, "x", 0.5],
           dailies: [null, { day: 1e300, right: 5 }, { day: 1, right: 6 }],
         },
+        arsenal: { won: -1e300, element: "x".repeat(9999), at: 1e300 },
         openings: [{ path: "e4 ".repeat(9999), move: "e5", streak: 1, at: NOW }],
       }),
     );

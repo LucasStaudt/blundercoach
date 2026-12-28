@@ -19,13 +19,13 @@ const JOURNEY: { piece: PieceCode; title: string; text: string }[] = [
 export default function RoadToGmPage() {
   return (
     <>
-      <Panel className="md:grid md:grid-cols-[minmax(0,1fr)_21rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <Panel className="overflow-hidden md:grid md:grid-cols-[minmax(0,1fr)_21rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
         <Image
           src={cidade}
           alt="An adventurer meets Bishop at the village chessboard"
           preload
           sizes="(min-width: 768px) 45rem, 100vw"
-          className="aspect-[2/1] size-full border-b-4 border-ink object-cover object-[62%_50%] md:aspect-auto md:object-[43%_50%] md:border-r-4 md:border-b-0"
+          className="aspect-[2/1] size-full object-cover object-[62%_50%] md:aspect-auto md:object-[43%_50%]"
         />
         <div className="p-5 sm:p-7">
           <h1 className="font-display text-4xl">Road To GM</h1>
@@ -33,7 +33,7 @@ export default function RoadToGmPage() {
             You dream that you&apos;re a Grandmaster. You wake up on a chessboard in the square, with three pawns and a kid who says it&apos;s your move.
           </p>
           <StartRoad />
-          <Link href="/road-to-gm/nemesis" className="mt-4 block font-bold underline">Nemesis · Meet your rival or play a rematch</Link>
+          <Link href="/road-to-gm/nemesis" className="text-link mt-2">Nemesis · Meet your rival or play a rematch</Link>
           <p className="mt-4 text-base text-ink-soft">
             Start with a king and pawns. Win pieces from the locals, enter tournaments and play for the world title.
           </p>

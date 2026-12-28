@@ -55,7 +55,7 @@ export function Dialogue({ person, introduce, talk, onSpeaker, farewell = "Bye!"
       role="dialog"
       aria-label={name}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute inset-x-2 bottom-2 z-10 mx-auto max-h-[90%] max-w-2xl overflow-auto rounded-md border-2 border-[#cfaa63] bg-[#211b16]/95 p-3 text-[#fff3d5] shadow-xl sm:p-5"
+      className="absolute inset-x-2 bottom-2 z-10 mx-auto max-h-[90%] max-w-2xl overflow-auto rounded-xl border border-white/15 bg-harbor/95 p-3 text-[#fff3d5] shadow-xl sm:p-5"
     >
       <div className="flex gap-3">
         <div className="size-16 shrink-0 overflow-hidden rounded-full border-2 border-[#c79546] bg-[#ac844b] sm:size-24">
@@ -85,7 +85,7 @@ export function Dialogue({ person, introduce, talk, onSpeaker, farewell = "Bye!"
           ref={main}
           type="button"
           onClick={challenge ? () => onAccept(challenge) : last ? onRival ?? onClose : () => setPage(page + 1)}
-          className={`${BUTTON} bg-[#ffda87] hover:bg-gold`}
+          className={`${BUTTON} bg-amberlight hover:bg-[#ffda98]`}
         >
           {challenge ? (beaten(challenge) ? "Play again" : "Accept the duel") : last ? onRival ? "Face Victor" : farewell : "Next"}
         </button>
@@ -94,4 +94,4 @@ export function Dialogue({ person, introduce, talk, onSpeaker, farewell = "Bye!"
   );
 }
 
-const BUTTON = "min-h-12 border-2 border-ink px-4 font-display";
+const BUTTON = "min-h-12 rounded-lg px-4 font-semibold";

@@ -80,13 +80,13 @@ function Party({ id, onUse, onClose }: { id: SetId; onUse: () => void; onClose: 
       <section
         {...modal}
         aria-labelledby="new-set"
-        className="relative max-h-full w-full max-w-md overflow-y-auto border-4 border-ink bg-paper p-5 text-center shadow-block outline-none"
+        className="relative rounded-xl max-h-full w-full max-w-md overflow-y-auto bg-paper p-5 text-center shadow-block outline-none"
       >
         <p className="font-bold">You won a new piece set</p>
         <h2 id="new-set" className="font-display text-3xl">
           {name}
         </h2>
-        <div className="mt-3 grid grid-cols-6 border-4 border-ink">
+        <div className="mt-3 grid grid-cols-6 overflow-hidden rounded-lg">
           {CODES.map((piece, column) => (
             <div key={piece} className={column % 2 ? "bg-board-dark" : "bg-board-light"}>
               <SkinIcon set={id} piece={piece} className={`${styles.piece} w-full p-[4%]`} />
@@ -96,7 +96,7 @@ function Party({ id, onUse, onClose }: { id: SetId; onUse: () => void; onClose: 
         </div>
         <p className="mt-3 leading-snug">{text}</p>
         {badge && (
-          <p className="mt-3 flex items-center justify-center gap-2 border-2 border-ink bg-board-light p-2 text-left leading-snug">
+          <p className="note mt-3 flex items-center justify-center gap-2 text-left leading-snug">
             <BadgePin id={badge.id} className="size-14 shrink-0" />
             <span>
               With the <strong>{badge.name}</strong> badge

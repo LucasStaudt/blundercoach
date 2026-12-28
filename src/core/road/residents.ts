@@ -1,6 +1,6 @@
 import type { Cell, PlaceId } from "./map";
 import { CHAIR, chairIsKept } from "./chapters/chair";
-import { BOARDS } from "./map";
+import { BOARDS, PLAZA_TABLES } from "./map";
 import type { PersonId } from "./people";
 import { DUELS_PER_CHAPTER, EPILOGUE_CHAPTER, winsIn, type Road } from "./road";
 import { TOURNAMENTS } from "./tournament";
@@ -21,7 +21,8 @@ const ALWAYS = [at("bishop", 19, 8, "south"), at("vendor", 21, 10, "south"), at(
 const CHAMPION = at("sylvie", 14, 8, "south");
 /** A praça em cada capítulo. */
 const TOWN_PEOPLE: Record<number, readonly Resident[]> = {
-  1: [...ALWAYS, CHAMPION, at("master", 11, 10, "west")],
+  1: [at("vendor", 21, 10, "south"), ...PLAZA_TABLES.map(({ host, board: [x, z], side }) =>
+    at(host, x + side, z, side < 0 ? "east" : "west"))],
   2: [...ALWAYS, CHAMPION, at("vance", 7, 7, "south")],
   3: [...ALWAYS, CHAMPION, at("theory", 11, 7, "west"), at("champion", 7, 7, "south")],
   4: [...ALWAYS, at("theory", 11, 7, "west"), at("champion", 7, 7, "south"), at("speed", 14, 10, "east")],

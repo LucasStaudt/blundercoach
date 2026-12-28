@@ -22,7 +22,7 @@ export function Habits({ coach }: { coach: CoachProgress }) {
       )}
       <ol className="mt-2 flex flex-col gap-2">
         {habits.map(({ kind, games }) => (
-          <li key={kind} className="border-2 border-ink px-3 py-2 leading-tight">
+          <li key={kind} className="rounded-lg border border-ink/15 px-3 py-2 leading-tight">
             <strong className="block">{HABIT_NAMES[kind].name}</strong>
             <span className="text-base">
               In {games} of your last {total} games

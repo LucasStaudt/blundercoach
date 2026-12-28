@@ -45,7 +45,7 @@ export function NewBadge() {
       {first && (
         <Link
           href="/achievements"
-          className="pointer-events-auto flex items-center gap-3 border-4 border-ink bg-paper py-2 pr-5 pl-3 shadow-block hover:bg-board-light"
+          className="option pointer-events-auto flex items-center gap-3 py-2 pr-5 pl-3 shadow-lg"
         >
           <BadgePin id={first.id} className="size-16 shrink-0" />
           <span className="leading-tight">

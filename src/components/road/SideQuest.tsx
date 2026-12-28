@@ -50,12 +50,12 @@ export function SideQuest({children}: {children: React.ReactNode}) {
   }
   const recent = book.rivalry.slice(-5).reverse();
   return <div className="mx-auto grid max-w-2xl gap-6">
-    {report && <p role="status" className="border-2 border-ink bg-gold p-3 font-bold">{report}</p>}
+    {report && <p role="status" className="rounded-xl bg-amberlight p-3 font-bold">{report}</p>}
     {children}
     {recent.length > 0 && <Panel className="p-5">
       <h2 className="font-display text-xl">Recent duels</h2>
       <p className="text-base">Replay a turning point. Solve it on the first try without help to earn Victor’s respect.</p>
-      <ol className="mt-3 divide-y-2 divide-ink/20">
+      <ol className="mt-3 divide-y divide-ink/10">
         {recent.map((result,index) => {
           const slip = recall(book, result);
           const label = result.outcome === "win" ? "You won" : result.outcome === "draw" ? "Draw" : "Victor won";
@@ -70,7 +70,7 @@ export function SideQuest({children}: {children: React.ReactNode}) {
               {result.matchup && <p className="text-base">{LABEL[result.matchup.mode]} · You {result.matchup.player} vs Victor {result.matchup.victor}</p>}
               {(result.memory?.solved || result.corrected) && <strong className="text-base text-ground">Solved without help</strong>}
             </div>
-            {slip && <button className="min-h-11 border-2 border-ink bg-board-light px-3 font-bold hover:bg-gold"
+            {slip && <button className="action-quiet"
               onClick={()=>{setAttempt({slip, quest:false});window.scrollTo({top:0});}}>
               Retry move {Math.floor(slip.mistake.ply/2)+1}
             </button>}
@@ -83,8 +83,8 @@ export function SideQuest({children}: {children: React.ReactNode}) {
     {next ? <>
       <p className="mt-2 font-bold">{QUESTS[next.mistake.fact.kind][0]} · {SKILL_NAMES[next.mistake.fact.kind]}</p>
       <p>Fix a move from your own game on the first try without hints. Unrated practice.</p>
-      <button className="mt-3 min-h-11 border-2 border-ink bg-gold px-4 font-bold hover:bg-paper" onClick={()=>{setAttempt({slip: next, quest: true});window.scrollTo({top:0});}}>Start quest</button>
-    </> : <Link href="/coach#review" className="mt-2 block underline">Review another game to discover new quests</Link>}
+      <button className="action-main mt-3" onClick={()=>{setAttempt({slip: next, quest: true});window.scrollTo({top:0});}}>Start quest</button>
+    </> : <Link href="/coach#review" className="text-link mt-2">Review another game to discover new quests</Link>}
   </Panel></div>;
 }
 
@@ -96,15 +96,15 @@ export function BlunderDNA() {
   const top = weakSpots(progress.coach,book.trials)[0];
   return <Panel className="p-5">
     <h2 className="font-display text-2xl">Blunder DNA</h2>
-    {top && <p className="my-3 border-2 border-ink bg-board-light p-3"><strong>{top.sure ? "Focus" : "Early clue"} · {SKILL_NAMES[top.kind]}</strong><br/>{HABIT_NAMES[top.kind].advice}</p>}
+    {top && <p className="note my-3"><strong>{top.sure ? "Focus" : "Early clue"} · {SKILL_NAMES[top.kind]}</strong><br/>{HABIT_NAMES[top.kind].advice}</p>}
     {trend ? <>
       <p>Games with each mistake in two groups of {trend.size}, in review order. Up to three key mistakes per game.</p>
       <table className="mt-3 w-full text-left text-base"><thead><tr><th>Pattern</th><th>Earlier</th><th>Latest</th></tr></thead>
-        <tbody>{trend.rows.map(r=><tr key={r.kind} className="border-t border-ink/20"><td className="py-2">{HABIT_NAMES[r.kind].name}</td><td>{r.before}/{trend.size}</td><td className="font-bold">{r.now}/{trend.size} {r.now < r.before && "↓"}</td></tr>)}</tbody>
+        <tbody>{trend.rows.map(r=><tr key={r.kind} className="border-t border-ink/10"><td className="py-2">{HABIT_NAMES[r.kind].name}</td><td>{r.before}/{trend.size}</td><td className="font-bold">{r.now}/{trend.size} {r.now < r.before && "↓"}</td></tr>)}</tbody>
       </table>
       {!trend.rows.length && <p>No major mistakes in these reviews.</p>}
     </> : <p>Review {6-progress.coach.games.length} more {progress.coach.games.length===5?"game":"games"} to compare your earlier and recent mistakes.</p>}
-    {book.badges.length > 0 && <div className="mt-3 flex flex-wrap gap-1">{book.badges.map(kind => <span className="border-2 border-ink bg-gold px-2 text-base font-bold" key={kind}>{QUESTS[kind][0]}</span>)}</div>}
-    <div className="mt-3 flex flex-wrap gap-4 font-bold underline"><Link href="/coach#review">Review a game</Link><Link href="/road-to-gm/nemesis">Visit Victor</Link><Link href="/coach/past">Play your past self</Link></div>
+    {book.badges.length > 0 && <div className="mt-3 flex flex-wrap gap-1">{book.badges.map(kind => <span className="tag text-base" key={kind}>{QUESTS[kind][0]}</span>)}</div>}
+    <div className="mt-2 flex flex-wrap gap-x-4"><Link className="text-link" href="/coach#review">Review a game</Link><Link className="text-link" href="/road-to-gm/nemesis">Visit Victor</Link><Link className="text-link" href="/coach/past">Play your past self</Link></div>
   </Panel>;
 }

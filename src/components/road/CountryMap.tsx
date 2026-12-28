@@ -15,7 +15,7 @@ export function CountryMap({ country, onChoose, options = COUNTRIES }: { country
       viewBox={`0 0 ${WORLD_SIZE.width} ${WORLD_SIZE.height}`}
       aria-hidden="true"
       onClick={choose}
-      className="mt-1 block w-full cursor-pointer outline-2 outline-ink bg-board-dark"
+      className="mt-1 block w-full cursor-pointer rounded-lg bg-board-dark"
     >
       <image href="/world.svg" width={WORLD_SIZE.width} height={WORLD_SIZE.height} />
       {options.map((code) => {

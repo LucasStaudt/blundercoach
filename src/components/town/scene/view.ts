@@ -43,9 +43,10 @@ export function createView(map: TownMap) {
     resize(width: number, height: number) {
       size = { width, height };
       camera.aspect = width / height;
-      distance = width < height ? 30 : 25;
+      const plaza = map.plazaTables;
+      distance = plaza ? (width < height ? 35 : 30) : width < height ? 30 : 25;
       // No celular, os cartões cobrem o alto da cena: quem anda fica mais embaixo.
-      lead = width < 640 ? 1.3 : 0;
+      lead = plaza ? 1.6 : width < 640 ? 1.3 : 0;
       camera.updateProjectionMatrix();
     },
     /** Começa já em quem joga, sem viajar até lá. */

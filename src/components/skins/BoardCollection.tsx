@@ -31,13 +31,13 @@ export function BoardCollection() {
       <div className="my-3 flex flex-wrap gap-2">
         {choices.map(key=><button key={key} aria-pressed={key===id}
           onClick={()=>{setPreview(key);repeat(n=>n+1);}}
-          className="flex min-h-11 items-center gap-2 border-2 border-ink px-2 font-bold aria-pressed:bg-gold">
-          <span className="size-5 border border-ink" style={{background:BOARDS[key].dark}}/>{BOARDS[key].name}
+          className="option flex min-h-11 items-center gap-2 px-2 font-bold">
+          <span className="size-5 rounded border border-ink/15" style={{background:BOARDS[key].dark}}/>{BOARDS[key].name}
         </button>)}
       </div>
-      {id!=="classic" && <button onClick={()=>repeat(n=>n+1)} className="mb-2 block min-h-10 font-bold underline">Preview {BOARDS[id].effect} on f3</button>}
-      {!owned ? <Link href="/road-to-gm" className="font-bold underline">Finish {LABEL[id]} to unlock {BOARDS[id].name}</Link> :
-        id!==current.id ? <button className="min-h-11 border-2 border-ink bg-sun px-3 font-bold" onClick={()=>equip(id!=="classic")}>Use this board</button> :
+      {id!=="classic" && <button onClick={()=>repeat(n=>n+1)} className="text-link mb-2">Preview {BOARDS[id].effect} on f3</button>}
+      {!owned ? <Link href="/road-to-gm" className="text-link">Finish {LABEL[id]} to unlock {BOARDS[id].name}</Link> :
+        id!==current.id ? <button className="action-main" onClick={()=>equip(id!=="classic")}>Use this board</button> :
         id!=="classic" && <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={current.effects} onChange={e=>equip(e.target.checked)}/>Show effects during play</label>}
     </div>
   </Panel>;

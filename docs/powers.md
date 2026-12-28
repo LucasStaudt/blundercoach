@@ -1,40 +1,36 @@
 # Modo Powers
 
-Xadrez em um tabuleiro vivo. Cada lado domina um elemento, e o tabuleiro também muda sozinho. As regras ficam em `src/core/elements`, a tela em `src/components/powers`.
+Xadrez com um poder. Cada lado tem um elemento e uma barra que carrega com os lances. Com a barra cheia, a pessoa escolhe uma casa, solta o poder e ainda faz o seu lance. As regras ficam em `src/core/elements`, a tela em `src/components/powers`.
+
+## Barra
+
+Começa vazia. Cada lance vale 1, e uma captura vale 2. Ela para no custo do elemento e fica cheia até o poder ser usado. O poder vale uma vez por carga, antes do lance, e dá para desfazer enquanto o lance não foi feito.
 
 ## Elementos
 
-Usar o poder gasta a vez. O elemento do adversário é sorteado e aparece antes de a pessoa escolher o dela.
-
-| Elemento | Usos | O que faz |
+| Elemento | Poder | Custo |
 | --- | --- | --- |
-| Fogo | 4 | Acende uma casa das quatro fileiras do meio. Depois da resposta do outro lado, o que ficou ali queima, e a casa segue em chamas por 2 rodadas. |
-| Água | 3 | Empurra uma peça do outro lado uma casa, em qualquer direção. |
-| Terra | 4 | Levanta uma pedra em uma casa vazia por 4 rodadas. Tapa até um xeque. |
-| Ar | 2 | Leva um cavalo, bispo, torre ou dama até duas casas, por cima de tudo. |
+| Fogo | Acende a casa e as duas ao lado, nas quatro filas do meio. Depois da resposta, o que ficou ali queima, e as casas seguem em chamas por 2 rodadas. | 5 |
+| Água | Empurra uma casa para longe cada inimigo em volta e apaga o fogo. | 9 |
+| Gelo | Para uma peça inimiga por duas respostas. | 4 |
+| Raio | Acerta uma peça e pula para até mais duas, a até 2 casas uma da outra. Elas param por uma resposta. | 4 |
 
-Os usos vêm de partidas do computador contra ele mesmo, até nenhum elemento ganhar bem mais do que os outros. O fogo não pega nas duas fileiras de cada lado porque, no começo, a dama não teria para onde fugir.
+Uma peça parada não anda, não protege e não dá xeque. Nada atravessa fogo ou pedra, só o pulo do cavalo. Os reis são imunes. A água não pode abrir um xeque no outro rei.
 
-## O que o tabuleiro faz
+Os custos foram ajustados com partidas do computador contra ele mesmo. Com eles, cada elemento fez entre 45% e 59% dos pontos em 74 partidas. É uma amostra pequena, sem pessoas.
 
-A cada 4 rodadas começa um acontecimento novo, avisado 2 rodadas antes. Os quatro aparecem antes de algum se repetir. Tudo fica nas quatro fileiras do meio e é espelhado entre os dois lados.
+## Cenários
 
-- **Vulcão:** queima duas casas e, 2 rodadas depois, as vizinhas.
-- **Rio:** cobre as fileiras 4 e 5. Duas ondas levam cada peça uma casa para o lado.
-- **Terremoto:** levanta pedras em casas vazias, duas vezes.
-- **Redemoinhos:** quem chega em um sai no outro, se ele estiver vazio.
+Cada um faz uma coisa só, a cada quatro rodadas, com aviso uma rodada antes: a lava queima quatro casas, a maré leva duas filas para o lado, os icebergs fecham quatro casas e a tempestade atordoa em quatro casas.
 
-## Regras que valem para tudo
+## Elementos a ganhar
 
-- Ninguém para em fogo ou pedra nem desliza por cima. O cavalo e quem voa passam.
-- Nada queima nem move um rei. Um fogo que começa embaixo dele se apaga.
-- Não se pode deixar o próprio rei em xeque, contando o que o tabuleiro vai fazer logo depois do lance. Se todos os lances deixam, é mate.
-- O mapa sai de uma semente sorteada, guardada com a partida. A mesma semente dá sempre o mesmo mapa.
+A pessoa começa com fogo e água. Uma vitória sem ajuda dá o gelo, e a seguinte, o raio. O elemento escolhido fica em `progress.arsenal`. O progresso salvo da versão anterior, com exército, abre com fogo. Uma partida que estava aberta na versão anterior não continua.
 
-## Adversário
+## Efeitos e som
 
-O Stockfish não joga em um tabuleiro que muda. Este modo tem uma busca própria, em um Worker, que entrega notas no mesmo formato. O jeito de jogar de cada nível é o mesmo do Play. A força neste modo não foi medida contra pessoas.
+Cada poder e cada acontecimento tem um efeito curto em um canvas e um som feito no navegador. O som e os efeitos completos podem ser desligados. Quem pede menos movimento ao aparelho não vê os efeitos.
 
 ## Rating
 
-Fica em `progress.elements`. O antigo `progress.powers` era de outro jogo e é ignorado. Os pontos de nível já ganhos continuam.
+Fica em `progress.elements`. O antigo `progress.powers` era de outro jogo e é ignorado. Os pontos de nível já ganhos continuam. Partidas pela metade ficam em `blundercoach.armies`; as das regras antigas são descartadas.

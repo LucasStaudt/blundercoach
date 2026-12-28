@@ -22,9 +22,9 @@ export class Thinker {
   }
 
   /** O lance do adversário, ou uma dica quando `sight` é null. */
-  think({ elements, seed, moves }: ElementGame, sight: Sight | null): Promise<ElementMove> {
+  think({ elements, scene, seed, moves }: ElementGame, sight: Sight | null): Promise<ElementMove> {
     const id = ++this.last;
-    const plain = moves.map(({ from, to, promotion, element }) => ({ from, to, promotion, element }));
+    const plain = moves.map(({ from, to, promotion, cast }) => ({ from, to, promotion, cast }));
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => settle(() => reject(new Error("O adversário demorou demais."))), TIMEOUT_MS);
       const settle = (act: () => void) => {
@@ -36,7 +36,7 @@ export class Thinker {
         resolve: (move) => settle(() => resolve(move)),
         reject: (error) => settle(() => reject(error)),
       });
-      this.worker.postMessage({ id, elements, seed, moves: plain, sight } satisfies ThinkRequest);
+      this.worker.postMessage({ id, elements, scene, seed, moves: plain, sight } satisfies ThinkRequest);
     });
   }
 

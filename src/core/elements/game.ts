@@ -1,16 +1,20 @@
 import { DEFAULT_POSITION } from "chess.js";
 import type { Color, Game, GameResult, Outcome, Promotion } from "../chess/game";
-import { ELEMENTS, other, type BoardEvent, type Element, type ElementMove, type Elements, type PlayedElementMove } from "./elements";
-import { LivingMap, SECOND_WAVE, type MapEvent } from "./map";
+import { ELEMENTS, other, type BoardEvent, type ElementMove, type Elements, type PlayedElementMove } from "./elements";
+import { LivingMap, type MapEventKind, type Scene } from "./map";
 import {
+  applyCast,
   applyMove,
   BISHOP,
+  castsOf,
   fenOf,
   fromOf,
+  hasMove,
   inCheck,
   isBare,
+  isClosed,
   isLost,
-  isPower,
+  isStill,
   KNIGHT,
   legalMoves,
   nameOf,
@@ -21,6 +25,8 @@ import {
   repetitionKey,
   ROOK,
   settle,
+  SHOCK,
+  squareOf,
   toOf,
   type Move,
   type Position,
@@ -30,6 +36,7 @@ import {
 export interface ElementGame extends Game {
   moves: readonly PlayedElementMove[];
   elements: Elements;
+  scene: Scene;
   /** De onde sai tudo o que o tabuleiro faz sozinho. Null deixa o tabuleiro quieto. */
   seed: number | null;
   /** As posições da partida, da inicial até a última. */
@@ -37,62 +44,78 @@ export interface ElementGame extends Game {
 }
 
 const PROMOTIONS: Record<Promotion, number> = { q: QUEEN, r: ROOK, b: BISHOP, n: KNIGHT };
-const POWER_NAMES: Record<Element, string> = { fire: "Fire", water: "Push", earth: "Rock", air: "Fly" };
 
-export function createElementGame(elements: Elements, seed: number | null, start: string = DEFAULT_POSITION): ElementGame {
-  const position = positionFrom(start, elements, seed === null ? null : new LivingMap(seed));
-  return { start, fen: fenOf(position), moves: [], elements, seed, positions: [position] };
+export function createElementGame(
+  elements: Elements,
+  scene: Scene,
+  seed: number | null,
+  start: string = DEFAULT_POSITION,
+): ElementGame {
+  const position = positionFrom(start, elements, seed === null ? null : new LivingMap(scene, seed));
+  return { start, fen: fenOf(position), moves: [], elements, scene, seed, positions: [position] };
 }
 
 export const positionOf = (game: ElementGame): Position => game.positions[game.positions.length - 1];
 export const turnOf = (game: ElementGame): Color => (positionOf(game).turn > 0 ? "white" : "black");
 
-export function describeMove(position: Position, move: Move): ElementMove {
+export function describeMove(move: Move): ElementMove {
   const promotion = (Object.keys(PROMOTIONS) as Promotion[]).find((key) => PROMOTIONS[key] === promotionOf(move));
-  return {
-    from: nameOf(fromOf(move)),
-    to: nameOf(toOf(move)),
-    ...(promotion && { promotion }),
-    ...(isPower(move) && { element: ELEMENTS[position.elements[position.turn > 0 ? 0 : 1]] }),
-  };
+  return { from: nameOf(fromOf(move)), to: nameOf(toOf(move)), ...(promotion && { promotion }) };
 }
 
-/** Os lances comuns e os poderes de quem tem a vez. */
-export function movesOf(game: ElementGame): ElementMove[] {
-  const position = positionOf(game);
-  return legalMoves(position).map((move) => describeMove(position, move));
+export const movesOf = (position: Position): ElementMove[] => legalMoves(position).map(describeMove);
+
+/** O poder já solto, esperando o lance que vem com ele. */
+export interface Cast {
+  square: string;
+  position: Position;
+  events: readonly BoardEvent[];
 }
 
-const same = (a: ElementMove, b: ElementMove) =>
-  a.from === b.from && a.to === b.to && a.promotion === b.promotion && a.element === b.element;
-
-/** Devolve a partida com o lance, ou null se ele for ilegal. */
-export function playElementMove(game: ElementGame, input: ElementMove): ElementGame | null {
+/** Solta o poder em uma casa, ou devolve null se ali não dá. Sempre sobra um lance para fazer depois. */
+export function castOn(game: ElementGame, square: string): Cast | null {
   const position = positionOf(game);
-  const legal = legalMoves(position);
-  const move = legal.find((candidate) => same(describeMove(position, candidate), input));
-  if (move === undefined) return null;
+  if (!castsOf(position).includes(squareOf(square))) return null;
   const events: BoardEvent[] = [];
+  const charged = applyCast(position, squareOf(square), (event) => events.push(event));
+  return legalMoves(charged).length > 0 ? { square, position: charged, events } : null;
+}
+
+/** As casas em que dá para soltar o poder agora. */
+export const targetsOf = (game: ElementGame): string[] =>
+  castsOf(positionOf(game)).map(nameOf).filter((square) => castOn(game, square));
+
+const same = (a: ElementMove, b: ElementMove) => a.from === b.from && a.to === b.to && a.promotion === b.promotion;
+
+/** Devolve a partida com o lance, e com o poder antes dele se houver, ou null se for ilegal. */
+export function playElementMove(game: ElementGame, input: ElementMove): ElementGame | null {
+  const cast = input.cast === undefined ? null : castOn(game, input.cast);
+  if (input.cast !== undefined && !cast) return null;
+  const position = cast?.position ?? positionOf(game);
+  const legal = legalMoves(position);
+  const move = legal.find((candidate) => same(describeMove(candidate), input));
+  if (move === undefined) return null;
   const after: BoardEvent[] = [];
-  const moved = applyMove(position, move, (event) => events.push(event));
+  const moved = applyMove(position, move);
   const settled = settle(moved, (event) => after.push(event));
+  const power = cast ? `${POWER_NAMES[game.elements[turnOf(game)]]} ${cast.square}, ` : "";
   const played: PlayedElementMove = {
-    ...describeMove(position, move),
-    notation: notate(position, move, legal) + suffix(settled),
-    events,
+    ...describeMove(move),
+    ...(cast && { cast: cast.square }),
+    notation: power + notate(position, move, legal) + suffix(settled),
+    events: cast?.events ?? [],
+    charged: cast?.position ?? null,
     between: moved,
     after,
   };
   return { ...game, fen: fenOf(settled), moves: [...game.moves, played], positions: [...game.positions, settled] };
 }
 
+const POWER_NAMES: Record<(typeof ELEMENTS)[number], string> = { fire: "Fire", water: "Splash", ice: "Freeze", lightning: "Bolt" };
+
 function notate(position: Position, move: Move, legal: readonly Move[]): string {
   const from = fromOf(move);
   const to = toOf(move);
-  if (isPower(move)) {
-    const { element } = describeMove(position, move);
-    return `${POWER_NAMES[element!]} ${from === to ? nameOf(to) : `${nameOf(from)}-${nameOf(to)}`}`;
-  }
   const kind = Math.abs(position.board[from]);
   if (kind === 6 && Math.abs(to - from) === 2) return to > from ? "O-O" : "O-O-O";
   const takes = position.board[to] !== 0 || (kind === PAWN && (from & 7) !== (to & 7)) ? "x" : "";
@@ -101,7 +124,7 @@ function notate(position: Position, move: Move, legal: readonly Move[]): string 
     return `${takes && nameOf(from)[0]}${takes}${nameOf(to)}${promotion ? `=${letter(promotion)}` : ""}`;
   }
   const rivals = legal
-    .filter((one) => !isPower(one) && toOf(one) === to && fromOf(one) !== from && position.board[fromOf(one)] === position.board[from])
+    .filter((one) => toOf(one) === to && fromOf(one) !== from && position.board[fromOf(one)] === position.board[from])
     .map(fromOf);
   const name = nameOf(from);
   let which = "";
@@ -119,13 +142,16 @@ function suffix(position: Position) {
   return inCheck(position) ? "+" : "";
 }
 
-const hasMove = (position: Position) => legalMoves(position).length > 0;
-
 /** Refaz uma partida salva, ou devolve null se algum lance for impossível. */
-export function elementGameFrom(moves: readonly ElementMove[], elements: Elements, seed: number | null): ElementGame | null {
-  let game: ElementGame | null = createElementGame(elements, seed);
-  for (const { from, to, promotion, element } of moves) {
-    game = game && playElementMove(game, { from, to, ...(promotion && { promotion }), ...(element && { element }) });
+export function elementGameFrom(
+  moves: readonly ElementMove[],
+  elements: Elements,
+  scene: Scene,
+  seed: number | null,
+): ElementGame | null {
+  let game: ElementGame | null = createElementGame(elements, scene, seed);
+  for (const { from, to, promotion, cast } of moves) {
+    game = game && playElementMove(game, { from, to, ...(promotion && { promotion }), ...(cast && { cast }) });
   }
   return game;
 }
@@ -160,36 +186,42 @@ export function checkedKingOf(game: ElementGame): string | null {
   return inCheck(position) ? nameOf(position.kings[position.turn > 0 ? 0 : 1]) : null;
 }
 
-export const chargesOf = (game: ElementGame, side: Color) => positionOf(game).charges[side === "white" ? 0 : 1];
+export const energyOf = (game: ElementGame, side: Color) => positionOf(game).energy[side === "white" ? 0 : 1];
+
+/** O que o tabuleiro avisa que vai fazer em uma casa. */
+export type WarningOf = "fire" | "rock" | "wave" | "bolt";
 
 /** O que há em uma casa além da peça. */
 export type Terrain =
-  | { kind: "fire" | "rock" | "whirlwind" }
-  | { kind: "river"; flow: 1 | -1 }
+  | { kind: "fire" | "rock" }
   /** Algo vai acontecer aqui daqui a tantos lances, contando os dos dois lados. */
-  | { kind: "warning"; of: "fire" | "rock" | "wave" | "whirlwind"; in: number; flow: 1 | -1 };
+  | { kind: "warning"; of: WarningOf; in: number; flow: 1 | -1 };
 
-/** O chão de cada casa que tem alguma coisa. Um aviso aparece por cima do rio, mas nunca de fogo ou pedra. */
+const WARNINGS: Record<MapEventKind, WarningOf> = {
+  lava: "fire", iceberg: "rock", tide: "wave", bolts: "bolt",
+};
+
+/** O chão de cada casa que tem alguma coisa. Um aviso nunca aparece por cima de fogo ou pedra. */
 export function terrainOf(position: Position): Map<string, Terrain> {
-  const { map, ply, closed, embers } = position;
+  const { map, ply, marks, embers } = position;
   const ground = new Map<string, Terrain>();
-  const active = map?.active(ply) ?? null;
   const coming = map?.coming(ply) ?? null;
   const put = (squares: readonly number[], terrain: Terrain) => squares.forEach((square) => ground.set(nameOf(square), terrain));
-
-  if (active?.kind === "river") put(active.first, { kind: "river", flow: active.flow });
-  if (active?.kind === "whirlwind") put(active.first, { kind: "whirlwind" });
-  if (coming) put(coming.first, warningOf(coming, coming.start - ply));
-  const again = active && active.start + SECOND_WAVE - ply;
-  if (active && again! > 0 && active.kind !== "whirlwind") put(active.second, warningOf(active, again!));
+  if (coming) put(coming.squares, { kind: "warning", of: WARNINGS[coming.kind], in: coming.start - ply, flow: coming.flow });
   for (const { square, at } of embers) put([square], { kind: "warning", of: "fire", in: at - ply, flow: 1 });
   for (let square = 0; square < 64; square++) {
-    if (Math.abs(closed[square]) > ply) put([square], { kind: closed[square] > 0 ? "rock" : "fire" });
+    if (isClosed(position, square)) put([square], { kind: marks[square] > 0 ? "rock" : "fire" });
   }
   return ground;
 }
 
-function warningOf({ kind, flow }: MapEvent, moves: number): Terrain {
-  const of = ({ volcano: "fire", quake: "rock", river: "wave", whirlwind: "whirlwind" } as const)[kind];
-  return { kind: "warning", of, in: moves, flow };
+/** As peças que não podem se mexer agora, e o que as parou. */
+export function heldOf(position: Position): Map<string, "ice" | "lightning"> {
+  const held = new Map<string, "ice" | "lightning">();
+  for (let square = 0; square < 64; square++) {
+    if (position.board[square] !== 0 && isStill(position, square)) {
+      held.set(nameOf(square), position.marks[SHOCK + square] ? "lightning" : "ice");
+    }
+  }
+  return held;
 }

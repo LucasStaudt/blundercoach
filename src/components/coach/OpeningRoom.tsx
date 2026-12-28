@@ -130,7 +130,7 @@ export function OpeningRoom() {
         <h1 className="mt-1 font-display text-3xl">Openings</h1>
         {round ? (
           <>
-            <div className="mt-3 border-2 border-ink bg-board-light p-3">
+            <div className="note mt-3">
               <strong className="block">{coach.name}</strong>
               <p>
                 {round.asked === 0
@@ -167,7 +167,7 @@ export function OpeningRoom() {
                             type="button"
                             disabled={status === "loading"}
                             onClick={() => void start(course)}
-                            className="flex min-h-12 w-full flex-wrap items-center justify-between gap-x-3 border-2 border-ink px-3 py-1 text-left leading-tight hover:bg-board-light"
+                            className="option flex min-h-12 w-full flex-wrap items-center justify-between gap-x-3 px-3 py-1 text-left leading-tight"
                           >
                             <strong>{course.name}</strong>
                             {known > 0 && <span className="text-base">{known} learned</span>}

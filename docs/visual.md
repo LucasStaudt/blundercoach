@@ -1,6 +1,6 @@
 # Visual do BlunderCoach
 
-**Ideia:** um site de xadrez direto, com painéis brancos de contorno grosso sobre verde. O 3D aparece só no modo Road To GM.
+O BlunderCoach usa um cavalo com um losango âmbar como assinatura. A navegação em verde-petróleo enquadra os painéis claros e o tabuleiro. A cidade 3D aparece no Road To GM.
 
 O visual nunca:
 
@@ -15,29 +15,50 @@ As variáveis ficam em `src/app/globals.css`.
 | Variável | Cor | Uso |
 | --- | --- | --- |
 | `ink` | `#0b1f19` | texto, contornos e sombras |
-| `ink-soft` | `#3d544c` | texto secundário sobre branco |
+| `ink-soft` | `#536258` | texto secundário sobre branco |
 | `paper` | `#ffffff` | painéis |
-| `ground` | `#0b7a53` | fundo da página |
-| `sun` | `#ff5b3a` | ação principal |
-| `gold` | `#ffc24b` | nomes, etiquetas e foco |
+| `harbor` | `#102527` | menu e rodapé |
+| `lagoon` | `#07685e` | ação principal com texto branco |
+| `mint` | `#80e1cb` | navegação ativa sobre fundo escuro |
+| `amberlight` | `#ffc373` | troféu, prêmio, etiqueta, losango e indicador de aba |
+| `mist` | `#e4f3ef` | o que está escolhido, a vez da pessoa e o que deu certo |
+| `ground` | `#0b7a53` | destaques no jogo |
+| `sun` | `#ff5b3a` | falhas, tempo acabando e erros no tabuleiro |
+| `gold` | `#ffc24b` | destaques no tabuleiro e foco |
 | `board-light` | `#e9f8ea` | casa clara |
 | `board-dark` | `#3f9d70` | casa escura |
 
 - Texto sobre `sun` e `gold` é sempre `ink`. Branco sobre `sun` não tem contraste suficiente (3,1).
 - Texto sobre `ground` é branco (5,4).
 - `sun` direto sobre `ground` quase some (1,7): sempre com contorno `ink`.
-- Nas setas do tabuleiro, `sun` marca o erro e `gold` o melhor lance. No jogo, `gold` marca a peça escolhida e, mais claro, o último lance. `sun` marca o rei em xeque. Ponto `ink` mostra casa possível, e contorno `ink`, captura. O premove usa casa `ground` com contorno `gold`. Ponto `gold` com contorno `ink` mostra um lance que gasta um poder.
-- No modo Powers, `sun` é o fogo e há três cores só dele: `water`, `stone` e `air`. Cada coisa no chão tem também um desenho próprio, para ninguém depender da cor. Fogo e pedra nunca ficam embaixo de uma peça. Avisos têm moldura tracejada e a contagem de rodadas.
+- Nas setas do tabuleiro, `sun` marca o erro e `gold` o melhor lance. No jogo, `gold` marca a peça escolhida e, mais claro, o último lance. `sun` marca o rei em xeque. Ponto `ink` mostra casa possível, e contorno `ink`, captura. O premove usa casa `ground` com contorno `gold`. Ponto `gold` com contorno `ink` mostra uma casa vazia em que dá para soltar o poder.
+- No modo Powers, `sun` é o fogo e há cinco cores só dele: `water`, `stone`, `air`, `ice` e `bolt`. Cada elemento tem também um desenho próprio, na barra e no chão, para ninguém depender da cor. Fogo e pedra nunca ficam embaixo de uma peça. Avisos têm moldura tracejada e a contagem de rodadas. Cada cenário tem as suas cores de casa, no lugar das que a pessoa escolheu.
 
 ## Fontes
 
-Alfa Slab One nos títulos, etiquetas e botões. Zilla Slab no texto, com 18 px. As duas vêm do Google Fonts, com licença aberta (OFL), e servem para inglês e português.
+Use a fonte sem serifa do sistema em 16 px. Títulos têm peso 700 e espaçamento levemente reduzido. Use algarismos tabulares nos ratings.
 
 ## Formas
 
-- Painel branco, borda `ink` de 4 px, cantos retos e sombra dura (`shadow-block`).
-- Etiqueta com o nome encaixada na borda de cima do painel.
+- Painel branco com raio de 12 px e sombra suave (`shadow-block`). Separe linhas com divisórias finas.
+- Nada de contorno grosso preto: a borda é fina (`border-ink/15`) e só aparece quando separa algo do branco. Dentro do tabuleiro os contornos continuam.
+- Aplique `action-main` à ação principal e `action-quiet` às opções secundárias. Em torneios, destaque o nome da próxima rodada e mantenha a volta à cidade logo abaixo.
 - Botões com pelo menos 44 px de altura.
+
+Classes prontas em `src/app/globals.css`, para as telas não inventarem cada uma a sua:
+
+| Classe | Quando usar |
+| --- | --- |
+| `action-main` | a ação principal, uma por painel |
+| `action-quiet` | as outras ações |
+| `option` | uma escolha entre várias, em caixa (adversário, treinador, tabuleiro). A escolhida fica `mist` com borda `lagoon` |
+| `segments` | poucas escolhas curtas lado a lado (cor das peças, relógio, dificuldade) |
+| `note` | aviso, fala ou resumo no meio do painel |
+| `tag` | etiqueta curta: rating, novidade, prêmio |
+| `meter` | barra de progresso |
+| `text-link` | link que é uma ação secundária, com altura para o dedo |
+
+`mist` marca também a linha da própria pessoa nas tabelas, a vez dela e o que deu certo.
 
 ## Estrutura
 
@@ -79,4 +100,4 @@ A página `/achievements`. Regras e textos em `src/core/badges/badges.ts`, desen
 - Só se ganha jogando. Um badge que vem com um conjunto de peças usa a regra do conjunto.
 - A data é a do dia em que foi ganho. O que é de antes de o site guardar a data diz isso, sem inventar uma.
 
-No modo Powers, cada poder e cada acontecimento do tabuleiro tem um efeito de menos de um segundo, em um canvas por cima das peças. As partículas saem voando da casa, para a posição não ficar escondida. Quem pede menos movimento vê o tabuleiro mudar sem os efeitos.
+No modo Powers, cada poder e cada acontecimento do tabuleiro tem um efeito de até um segundo, em um canvas por cima das peças. As partículas saem voando da casa, para a posição não ficar escondida, e nada faz a tela inteira piscar. O botão de efeitos calmos tira o tremor e a maior parte das partículas. Quem pede menos movimento ao aparelho vê o tabuleiro mudar sem os efeitos.

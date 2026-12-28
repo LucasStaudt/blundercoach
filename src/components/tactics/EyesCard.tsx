@@ -43,8 +43,8 @@ function Bar({ name, done, total }: { name: string; done: number; total: number 
           {done} of {total}
         </strong>
       </p>
-      <div aria-hidden="true" className="mt-1 h-4 border-2 border-ink bg-board-light">
-        <div className="h-full bg-ground" style={{ width: `${(done / total) * 100}%` }} />
+      <div aria-hidden="true" className="meter mt-1">
+        <div style={{ width: `${(done / total) * 100}%` }} />
       </div>
     </div>
   );
