@@ -7,6 +7,9 @@ let client: Promise<SupabaseClient> | null = null;
 export function browserSupabase(): Promise<SupabaseClient> | null {
   if (!supabaseEnv) return null;
   const { url, key } = supabaseEnv;
-  client ??= import("@supabase/ssr").then(({ createBrowserClient }) => createBrowserClient(url, key, { cookieOptions }));
+  // Only the server callback exchanges the single-use OAuth code.
+  client ??= import("@supabase/ssr").then(({ createBrowserClient }) => createBrowserClient(url, key, {
+    cookieOptions, auth: { flowType: "pkce", detectSessionInUrl: false },
+  }));
   return client;
 }

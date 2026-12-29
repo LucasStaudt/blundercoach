@@ -2,7 +2,13 @@
 
 Escrito em 25/12/2026. Não substitui um advogado. Se o código mudar o que guarda, mude este arquivo, `/privacy` e `/privacidade` juntos.
 
-## O que tratamos
+## Beta individual em 29/12/2026
+
+Antes da publicação, configurar NEXT_PUBLIC_PRIVACY_CONTACT com nome e e-mail público do responsável. Conferir /privacidade e /privacy no build final. Manter NEXT_PUBLIC_ACCOUNTS_ENABLED, NEXT_PUBLIC_ADSENSE_ENABLED e NEXT_PUBLIC_CHESSCOM_IMPORT em false. Não enviar .env.local nem chaves ao provedor. Não habilitar métricas ou scripts adicionais sem rever o aviso.
+
+O progresso e as preferências ficam no navegador até a limpeza. No perfil, testar download e exclusão em um navegador de teste. A hospedagem recebe IP, horário, URL e dados do navegador para entrega e segurança. Documentar o fornecedor, retenção efetiva, base legal, salvaguardas e eventual transferência internacional antes de abrir o acesso. Avaliar o melhor interesse de menores, inclusive nos rankings. Documentar finalidade, fontes, base legal e revisão de pedidos de correção ou remoção de nomes, federações, títulos, ratings e identificadores públicos nas listas distribuídas.
+
+## Inventário geral, incluindo recursos opcionais
 
 | Dado | De onde vem | Para quê | Base legal | Onde fica | Até quando |
 | --- | --- | --- | --- | --- | --- |
@@ -34,7 +40,7 @@ O caderno do treinador (`blundercoach.notebook`, em `src/core/coach/notebook.ts`
 
 ## Antes de abrir o login ao público
 
-- Preencher `privacyContact` em `src/config/site.ts`. Sem isso, o site publicado não mostra o login.
+- Ativar NEXT_PUBLIC_ACCOUNTS_ENABLED somente após validar o contato, as chaves públicas, a autenticação e as políticas do banco.
 - Pôr o nome da hospedagem nas duas páginas de privacidade.
 - Aceitar o contrato de proteção de dados (DPA) do Supabase, no painel da organização, e ver com o advogado as cláusulas-padrão da Resolução CD/ANPD nº 19/2024, porque os dados vão para os Estados Unidos.
 - Advogado: termos, privacidade, nomes das lendas e idade mínima. Hoje só quem tem 18 anos ou mais cria conta, porque o art. 24 do ECA Digital (Lei 15.211/2025) pede conta vinculada a um responsável para quem tem "até 16 anos", e vale para serviços que menores provavelmente usam. Se o advogado liberar menos idade, basta trocar `MINIMUM_AGE` em `src/core/account/age.ts`.

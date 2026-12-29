@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "npm run assets",
     "build": "next build",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run"

@@ -33,6 +33,12 @@ export function chooseEffects(change: Partial<EffectSettings>) {
   for (const listener of listeners) listener();
 }
 
+export function forgetEffects() {
+  current = DEFAULT;
+  try { localStorage.removeItem(KEY); } catch { /* Storage unavailable. */ }
+  for (const listener of listeners) listener();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {

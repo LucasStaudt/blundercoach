@@ -8,7 +8,7 @@ import { mergeProgress } from "@/core/progress/merge";
 import { EMPTY_PROGRESS, parseProgress } from "@/core/progress/progress";
 import { downloadJson } from "@/lib/downloadJson";
 import { AgeCheck } from "./AgeCheck";
-import { deleteAccount, signOut, useAccount } from "./useAccount";
+import { deleteAccount, signOut, UnsavedProgress, useAccount } from "./useAccount";
 
 /** Um progresso cheio tem uns 200 mil bytes, e o arquivo pode ser um pouco maior por causa dos espaços. */
 const LARGEST_FILE = 2_000_000;
@@ -62,7 +62,12 @@ export function AccountData() {
       await signOut(force);
       setStuck(false);
       setNotice("You signed out.");
-    } catch {
+    } catch (error) {
+      if (!(error instanceof UnsavedProgress)) {
+        setStuck(false);
+        setNotice("Sign-out could not be confirmed. Check your connection and try again.");
+        return;
+      }
       setStuck(true);
       setNotice(
         "We couldn't save your latest progress to your account, so we kept you signed in. If you sign out anyway, what isn't saved is erased from this device.",

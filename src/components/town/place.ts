@@ -82,6 +82,9 @@ export function saveChapter(chapter: number, mode: Difficulty = "medium") {
 
 export function forgetTown() {
   try {
+    for (const entry of Object.keys(localStorage)) {
+      if (entry.startsWith("town-traveler-")) localStorage.removeItem(entry);
+    }
     for (const key of [PLACE_KEY, CHAPTER_KEY, ROUND_KEY, DESTINATION, DREAM, CHAIR_KEY]) {
       for (const mode of DIFFICULTIES) {
         const name = mode === "medium" ? key : key+"."+mode;

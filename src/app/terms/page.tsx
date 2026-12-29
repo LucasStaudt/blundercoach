@@ -37,7 +37,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "The story",
-    text: "Road To GM is fiction. Philidor, Anderssen and Morphy were real players of the 18th and 19th centuries, and their lines were written by us. Everyone else is made up. The Grandmaster title you win there is part of the story, not a FIDE title.",
+    text: "Road To GM mixes fictional characters with public chess rankings and historical figures. Dialogue and simulated matches are fictional. Real players do not participate in these simulations. In-game titles have no official status.",
   },
   {
     title: "What belongs to whom",

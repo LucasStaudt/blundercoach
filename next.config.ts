@@ -1,11 +1,26 @@
+import { securityHeaders } from "./scripts/security-headers.mjs";
 import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
-import { siteConfig } from "./src/config/site";
+import { accountsEnabled, siteConfig } from "./src/config/site";
 
 const development = process.env.NODE_ENV === "development";
+const staticBeta = process.env.BLUNDERCOACH_STATIC === "1";
+const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const endpoint = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (publicKey && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey)) {
+  throw new Error("Use only the Supabase publishable key (sb_publishable_…) in NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
+}
+if (endpoint) {
+  const url = new URL(endpoint);
+  const loopback = development && ["localhost","127.0.0.1","[::1]"].includes(url.hostname);
+  if (url.origin !== endpoint.replace(/\/$/, "") ||
+      (url.protocol !== "https:" && !(loopback && url.protocol === "http:"))) {
+    throw new Error("NEXT_PUBLIC_SUPABASE_URL must be a Supabase HTTPS origin.");
+  }
+}
 
-if (!development && process.env.NEXT_PUBLIC_SUPABASE_URL && !siteConfig.privacyContact) {
-  console.warn("O login não vai aparecer no site publicado: preencha privacyContact em src/config/site.ts.");
+if (!development && !siteConfig.privacyContact) {
+  console.warn("Antes de publicar, configure NEXT_PUBLIC_PRIVACY_CONTACT com o nome e o e-mail do responsável.");
 }
 
 /**
@@ -14,22 +29,6 @@ if (!development && process.env.NEXT_PUBLIC_SUPABASE_URL && !siteConfig.privacyC
  * scripts dentro da página.
  */
 const ads = !development && process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
-const adHosts = ads ? " https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com" : "";
-const contentSecurity = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${development ? " 'unsafe-eval'" : ""}${adHosts}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${adHosts}`,
-  `frame-src 'self'${adHosts}`,
-  "font-src 'self'",
-  `connect-src 'self' blob: ${process.env.NEXT_PUBLIC_CHESSCOM_IMPORT === "true" ? "https://api.chess.com" : ""} ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}${adHosts}`.trim(),
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
-
 /** Os endereços deste computador na rede da casa, para abrir o `npm run dev` no celular. */
 const homeAddresses = () =>
   Object.values(networkInterfaces()).flatMap((found = []) =>
@@ -38,22 +37,18 @@ const homeAddresses = () =>
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: development ? homeAddresses() : [],
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(staticBeta ? {
+    output: "export" as const,
+    // The solo build contains only pages. Both server handlers use route.ts.
+    pageExtensions: ["tsx"],
+    images: { unoptimized: true },
+  } : { cacheComponents: true, partialPrefetching: true }),
   poweredByHeader: false,
-  logging: { browserToTerminal: "warn" },
-  headers: async () => [
+  logging: { browserToTerminal: "warn", incomingRequests: { ignore: [/\/auth\/callback/] } },
+  headers: staticBeta ? undefined : async () => [
     {
       source: "/(.*)",
-      headers: [
-        { key: "Content-Security-Policy", value: contentSecurity },
-        { key: "Strict-Transport-Security", value: "max-age=31536000" },
-        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-        { key: "X-Frame-Options", value: "DENY" },
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-      ],
+      headers: securityHeaders({ development, ads, endpoint: accountsEnabled ? endpoint : "", chessCom: process.env.NEXT_PUBLIC_CHESSCOM_IMPORT === "true" }),
     },
     {
       // A versão está no nome do arquivo, então o navegador pode guardar para sempre.

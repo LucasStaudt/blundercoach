@@ -15,9 +15,9 @@ export function AccountButton() {
   const signedIn = account.status === "signed-in";
   return (
     <Link
-      href="/profile"
+      href={account.status === "signed-out" ? "/profile#account" : "/profile"}
       aria-current={here ? "page" : undefined}
-      className={`flex min-h-11 max-w-56 items-center gap-2 rounded-lg px-3 font-semibold ${here ? "bg-[#1e4443] text-mint" : "hover:bg-white/10"}`}
+      className={`flex min-h-11 max-w-56 items-center gap-2 rounded-lg px-3 font-semibold ${here ? "bg-[#373052] text-mint" : "hover:bg-white/10"}`}
     >
       <TrailIcon name="/profile" className="size-6 shrink-0" />
       <span className="truncate">

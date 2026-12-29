@@ -27,6 +27,7 @@ const LOADING: Account = { status: "loading" };
 const listeners = new Set<() => void>();
 let account: Account = LOADING;
 let started = false;
+let authVersion = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 function publish(next: Account) {
@@ -42,8 +43,28 @@ function start() {
   connection.then(
     (supabase) => {
       supabase.auth.onAuthStateChange((_event, session) => {
+        if (session && account.status === "signed-in" && account.id === session.user.id) return;
+        clearTimeout(saveTimer);
+        if (account.status === "signed-in") publish(LOADING);
         // O Supabase pede para não chamar o próprio cliente dentro deste aviso.
-        setTimeout(() => enter(session?.user ?? null), 0);
+        const version = ++authVersion;
+        setTimeout(async () => {
+          if (version !== authVersion) return;
+          if (!session) {
+            clearTimeout(saveTimer);
+            publish({ status: "signed-out" });
+            return;
+          }
+          // Verify the session before switching the owner of local progress.
+          try {
+            const { data, error } = await supabase.auth.getUser();
+            if (version !== authVersion) return;
+            if (error || !data.user || data.user.id !== session.user.id) throw new Error();
+            enter(data.user);
+          } catch {
+            if (version === authVersion) publish({ status: "signed-out" });
+          }
+        }, 0);
       });
       subscribeProgress(() => {
         if (account.status !== "signed-in") return;
@@ -56,8 +77,7 @@ function start() {
   );
 }
 
-function enter(user: User | null) {
-  if (!user) return publish({ status: "signed-out" });
+function enter(user: User) {
   if (account.status === "signed-in" && account.id === user.id) return;
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && owner !== user.id) eraseProgress();
@@ -65,9 +85,9 @@ function enter(user: User | null) {
   publish({
     status: "signed-in",
     id: user.id,
-    name: user.user_metadata.full_name ?? user.email ?? "Player",
+    name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : user.email ?? "Player",
     email: user.email ?? "",
-    picture: user.user_metadata.avatar_url ?? null,
+    picture: typeof user.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : null,
     createdAt: user.created_at,
     sync: "saving",
   });
@@ -79,7 +99,18 @@ async function sync() {
   const supabase = await browserSupabase();
   if (!supabase || account.status !== "signed-in") return;
   const { id } = account;
-  const { data, error } = await supabase.from("progress").select("data").maybeSingle();
+  const version = authVersion;
+  try {
+    await syncOwner(id, version, supabase);
+  } catch {
+    if (account.status === "signed-in" && account.id === id && version === authVersion) publish({ ...account, sync: "failed" });
+  }
+}
+
+async function syncOwner(id: string, version: number, supabase: NonNullable<Awaited<ReturnType<typeof browserSupabase>>>) {
+  if (localStorage.getItem(OWNER_KEY) !== id) throw new Error("Account changed");
+  const { data, error } = await supabase.from("progress").select("data").eq("user_id", id).maybeSingle();
+  if (version !== authVersion || localStorage.getItem(OWNER_KEY) !== id) return;
   if (account.status !== "signed-in" || account.id !== id) return;
   if (error) return publish({ ...account, sync: "failed" });
   const saved = JSON.stringify(data?.data ?? null);
@@ -92,20 +123,21 @@ async function sync() {
     (await supabase
       .from("progress")
       .upsert({ user_id: id, data: merged, updated_at: new Date().toISOString() })).error;
-  if (account.status === "signed-in" && account.id === id) publish({ ...account, sync: failed ? "failed" : "saved" });
+  if (account.status === "signed-in" && account.id === id && version === authVersion) publish({ ...account, sync: failed ? "failed" : "saved" });
 }
 
 export async function signIn() {
   const supabase = await browserSupabase();
-  if (!supabase) return;
+  if (!supabase) throw new Error("Sign-in is unavailable");
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${location.origin}/auth/callback`, scopes: "openid email profile" },
+    options: { redirectTo: `${location.origin}/auth/callback`, scopes: "openid email profile", queryParams: { prompt: "select_account" } },
   });
   if (error) throw error;
 }
 
 function forget() {
+  authVersion++;
   clearTimeout(saveTimer);
   publish({ status: "signed-out" });
   localStorage.removeItem(OWNER_KEY);
@@ -118,20 +150,28 @@ function forget() {
  */
 export async function signOut(force = false) {
   const supabase = await browserSupabase();
-  if (!supabase) return;
+  if (!supabase || account.status !== "signed-in") throw new Error("No active account");
+  const id = account.id;
   clearTimeout(saveTimer);
   await sync();
-  if (!force && account.status === "signed-in" && account.sync === "failed") {
-    throw new Error("O progresso não foi salvo.");
+  if (account.status !== "signed-in" || account.id !== id || localStorage.getItem(OWNER_KEY) !== id) throw new Error("Account changed");
+  if (!force && account.sync === "failed") {
+    throw new UnsavedProgress();
   }
-  await supabase.auth.signOut({ scope: "local" });
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) throw error;
   forget();
 }
+
+export class UnsavedProgress extends Error {}
 
 /** Apaga a conta e tudo o que está nela, sem volta. */
 export async function deleteAccount() {
   const supabase = await browserSupabase();
-  if (!supabase) return;
+  if (!supabase || account.status !== "signed-in") throw new Error("No active account");
+  const id = account.id;
+  const verified = await supabase.auth.getUser();
+  if (verified.error || verified.data.user?.id !== id || localStorage.getItem(OWNER_KEY) !== id) throw new Error("Account changed");
   const { error } = await supabase.rpc("delete_account");
   if (error) throw error;
   await supabase.auth.signOut({ scope: "local" });

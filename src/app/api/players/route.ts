@@ -8,14 +8,44 @@ import type { Member } from "@/core/road/visitors";
 type Profile = Omit<Member,"online"|"mine"> & {id:string;seen:number};
 type Sandbox = {players:Map<string,Profile>; matches:Map<string,Match>};
 const runtimeState = globalThis as typeof globalThis & { townDev?:Sandbox };
-const fail=(message:string,status=409)=>Response.json({message},{status});
+const fail=(message:string,status=409)=>Response.json({message},{status,headers:{"Cache-Control":"private, no-store"}});
 const busy=(m:Match)=>m.status==="invite"||m.status==="playing";
+
+// Club actions are small. Enforce the limit even for chunked requests.
+const MAX_BYTES = 4096;
+async function readAction(request:Request):Promise<Action | Response> {
+  const reader=request.body?.getReader();
+  if(!reader) return fail("Invalid request",400);
+  const bytes=new Uint8Array(MAX_BYTES);
+  let size=0;
+  try {
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done) break;
+      if(value.length>MAX_BYTES-size){
+        void reader.cancel().catch(()=>{});
+        return fail("Request too large",413);
+      }
+      bytes.set(value,size);
+      size+=value.length;
+    }
+    const body=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes.subarray(0,size)));
+    if(typeof body?.action!=="string" || !["join","leave","poll","invite","accept","cancel","resign","move"].includes(body.action))
+      return fail("Invalid action",400);
+    if(body.action==="invite" && (typeof body.opponent!=="string" || !/^[a-zA-Z0-9_-]{3,16}$/.test(body.opponent)))
+      return fail("Invalid opponent",400);
+    if(body.action==="move" && body.move?.promotion!==undefined && !["q","r","b","n"].includes(body.move.promotion))
+      return fail("Invalid promotion",400);
+    return body;
+  } catch { return fail("Invalid request",400); }
+  finally { reader.releaseLock(); }
+}
 
 export async function POST(request:Request) {
   const url=new URL(request.url);
-  if(request.headers.get("origin")!==url.origin || !request.headers.get("content-type")?.startsWith("application/json")) return fail("Invalid request",403);
-  const body:Action=await request.json().catch(()=>null);
-  if(!body || typeof body.action!=="string") return fail("Invalid request",400);
+  if(request.headers.get("origin")!==url.origin || request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json") return fail("Invalid request",403);
+  const body=await readAction(request);
+  if(body instanceof Response) return body;
   const local=process.env.NODE_ENV==="development" && !supabaseEnv && ["localhost","127.0.0.1","[::1]"].includes(url.hostname);
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
   if(!local && (!supabaseEnv || !key)) return fail("Online play is not configured on this server.",503);

@@ -16,22 +16,12 @@ import { RoadProgress } from "@/components/town/RoadProgress";
 
 export const metadata: Metadata = { title: "Your profile" };
 
-async function SignInError({ searchParams }: Pick<PageProps<"/profile">, "searchParams">) {
-  if ((await searchParams).signin !== "failed") return null;
-  return (
-    <p role="alert" className="mt-4 rounded-xl bg-sun p-3 font-bold">
-      Google sign-in did not finish. Your progress is safe, so please try again.
-    </p>
-  );
-}
+import { SignInError } from "./SignInError";
 
-export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
+export default function ProfilePage() {
   return (
     <>
       <h1 className="font-display text-3xl text-paper sm:text-4xl">Your profile</h1>
-      <Suspense>
-        <SignInError searchParams={searchParams} />
-      </Suspense>
       <div className="mt-6 grid gap-6">
         <ChessDNA full />
         <LevelCard />
@@ -48,7 +38,12 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
         <RoadProgress />
         <BadgesCard />
         <SetsCard />
-        <AccountData />
+        <section id="account" className="scroll-mt-6">
+          <Suspense>
+            <SignInError />
+          </Suspense>
+          <AccountData />
+        </section>
       </div>
     </>
   );

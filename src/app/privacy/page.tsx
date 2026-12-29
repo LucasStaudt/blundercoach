@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
-import { siteConfig } from "@/config/site";
+import { siteConfig, soloOnly } from "@/config/site";
 import { MINIMUM_AGE } from "@/core/account/age";
 
 export const metadata: Metadata = {
@@ -9,7 +9,33 @@ export const metadata: Metadata = {
 };
 
 // Mudou aqui? Mude também em /privacidade e em docs/dados-pessoais.md.
-const SECTIONS: LegalSection[] = [
+const SECTIONS: LegalSection[] = soloOnly ? [
+  {
+    title: "Solo beta",
+    text: "You play without an account. The game does not send progress to a server, load ads or use advertising cookies. We do not sell data. External links lead to sites with their own privacy policies.",
+  },
+  {
+    title: "Data controller and privacy contact",
+    text: siteConfig.privacyContact ?? "Internal preview. Privacy contact pending.",
+  },
+  {
+    title: "In your browser",
+    text: "To resume games, train and suggest exercises, we use local storage for games and positions, results, dates, rating and style estimates, coach notes, achievements, character, country, in-game location and preferences. Imported games are analyzed on this device. Use a nickname and avoid personal details, especially on shared devices.",
+    after: "Data stays here until you or your browser remove it. In Profile, choose Download my data for a copy or Erase progress to remove local data. Delete downloaded files separately.",
+  },
+  {
+    title: "Access and security",
+    text: "To deliver pages and prevent abuse, our hosting provider receives your IP address, browser details, time and requested URL. We have a legitimate interest in keeping the service available and secure. The provider may process technical logs outside Brazil. Erasing progress does not remove those logs.",
+  },
+  {
+    title: "Chess players and rankings",
+    text: "We use public chess lists including names, federations, titles, identifiers and ratings to give the game context. Lists show their source and edition. Simulated games do not imply participation or endorsement by real players.",
+  },
+  {
+    title: "Your rights",
+    text: "You or your guardian can contact us above to request confirmation, access, correction, information about sharing, objection or deletion where applicable, including for rankings. You may also contact Brazil’s data protection authority (ANPD). Please do not send passwords or game files to start a request.",
+  },
+] : [
   {
     title:"Optional players’ club",
     text:"Joining shares your chosen nickname, avatar, Play rating, duel rating, games count, rank and online status with signed-in players. Avatars can appear while offline. We store invitations, game moves and results on the server for live play. Expired matches are cleaned up when another invitation is sent. Leaving the club deletes your entry and associated matches. Your account and solo progress remain.",

@@ -36,7 +36,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: "A história",
-    text: "O Road To GM é ficção. Philidor, Anderssen e Morphy foram jogadores reais dos séculos 18 e 19, e as falas deles foram escritas por nós. Todos os outros personagens são inventados. O título de Grande Mestre que você ganha lá faz parte da história e não é um título da FIDE.",
+    text: "O Road To GM mistura personagens fictícios, rankings públicos de xadrez e figuras históricas. Os diálogos e as partidas simuladas são fictícios. Os jogadores reais não participam dessas simulações. Os títulos do jogo não têm validade oficial.",
   },
   {
     title: "O que é de quem",

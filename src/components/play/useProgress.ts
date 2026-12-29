@@ -10,6 +10,7 @@ import { forgetFinishedGames } from "./finishedGames";
 import { currentPuzzle } from "@/components/tactics/currentPuzzle";
 import { forgetFamous } from "@/components/tactics/savedFamous";
 import { powersMatch } from "@/components/powers/savedPowers";
+import { forgetEffects } from "@/components/powers/effectSettings";
 import { playMatch } from "./savedMatch";
 import { keepUp, playedOn } from "@/core/badges/record";
 import { award, EMPTY_PROGRESS, parseProgress, type Progress } from "@/core/progress/progress";
@@ -58,6 +59,12 @@ export function replaceProgress(change: (progress: Progress) => Progress) {
 
 /** Apaga deste navegador o progresso e as partidas guardadas. */
 export function eraseProgress() {
+  // Remove the old record even if quota prevents writing an empty replacement.
+  try {
+    for (const key of [KEY, "blundercoach.powers", "blundercoach.elements", "blundercoach.armies"]) {
+      localStorage.removeItem(key);
+    }
+  } catch { /* Storage unavailable. */ }
   replaceProgress(() => EMPTY_PROGRESS);
   forgetFinishedGames();
   playMatch.save(null);
@@ -65,6 +72,7 @@ export function eraseProgress() {
   currentPuzzle.save(null);
   forgetFamous();
   forgetTown();
+  forgetEffects();
   forgetDuels();
   forgetCoach();
   forgetNotebook();
@@ -77,7 +85,8 @@ export function readTheRest(): Record<string, unknown> {
   const found: Record<string, unknown> = {};
   try {
     for (const key of Object.keys(localStorage)) {
-      if (!key.startsWith("blundercoach.") || key === KEY) continue;
+      if (!key.startsWith("blundercoach.") && !key.startsWith("town-traveler-")) continue;
+      if (key === KEY || key === "blundercoach.owner") continue;
       const text = localStorage.getItem(key)!;
       try {
         found[key] = JSON.parse(text);

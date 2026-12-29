@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
-import { siteConfig } from "@/config/site";
+import { siteConfig, soloOnly } from "@/config/site";
 import { MINIMUM_AGE } from "@/core/account/age";
 
 export const metadata: Metadata = {
@@ -9,7 +9,33 @@ export const metadata: Metadata = {
 };
 
 // A versão em português de /privacy. As duas precisam dizer a mesma coisa.
-const SECTIONS: LegalSection[] = [
+const SECTIONS: LegalSection[] = soloOnly ? [
+  {
+    title: "Beta individual",
+    text: "Você joga sem conta. O jogo não envia seu progresso a um servidor, não carrega anúncios nem usa cookies de publicidade. Não vendemos dados. Links externos levam a sites com políticas próprias.",
+  },
+  {
+    title: "Responsável e contato para exercer seus direitos",
+    text: siteConfig.privacyContact ?? "Prévia interna. Contato de privacidade pendente.",
+  },
+  {
+    title: "No seu navegador",
+    text: "Para continuar o jogo, treinar e sugerir exercícios, usamos armazenamento local. Ele guarda partidas e posições, resultados, datas, estimativas de rating e estilo, anotações do treinador, conquistas, personagem, país, localização no jogo e preferências. A análise de partidas importadas acontece neste dispositivo. Use um apelido e evite dados pessoais, principalmente se compartilhar o aparelho.",
+    after: "Os dados ficam neste navegador até você apagá-los ou o navegador removê-los. Em Profile, use Download my data para obter uma cópia ou Erase progress para apagar os dados locais. Arquivos baixados precisam ser excluídos separadamente.",
+  },
+  {
+    title: "Acesso e segurança",
+    text: "Para entregar as páginas e prevenir abusos, a hospedagem recebe IP, informações do navegador, horário e endereço solicitado. Nosso interesse legítimo é manter o serviço disponível e seguro. O provedor pode processar registros técnicos fora do Brasil. Apagar o progresso não remove esses registros.",
+  },
+  {
+    title: "Enxadristas e rankings",
+    text: "Usamos dados públicos de listas de xadrez, como nome, federação, título, identificador e rating, para contextualizar o jogo. A fonte e a edição aparecem nas listas. Partidas simuladas não representam participação ou apoio dos jogadores reais.",
+  },
+  {
+    title: "Seus direitos",
+    text: "Você ou seu responsável pode usar o contato acima para pedir confirmação, acesso, correção, informações sobre compartilhamento, oposição ou exclusão quando aplicável, inclusive sobre rankings. Também pode recorrer à ANPD. Não envie senhas nem arquivos de partidas para iniciar o pedido.",
+  },
+] : [
   {
     title:"Clube opcional de jogadores",
     text:"Ao participar, você compartilha apelido, avatar, ratings de Play e duelos, número de partidas, posição e presença online com jogadores autenticados. O avatar pode aparecer mesmo offline. Para jogar ao vivo, armazenamos convites, lances e resultados no servidor. O próximo convite limpa partidas expiradas. Sair do clube remove seu perfil público e as partidas associadas, mantendo sua conta e o progresso solo.",
