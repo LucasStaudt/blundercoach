@@ -1,0 +1,24 @@
+import { strict as assert } from "node:assert";
+import { chessDNA } from "../src/core/coach/dna.ts";
+
+const line = "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O".split(" ");
+const make = (at, player="white") => ({id:String(at),at,player,outcome:"win",line});
+assert.equal(chessDNA([],[],"all").latest,null);
+assert.equal(chessDNA([{...make(1),line:line.slice(0,14)}],[],"all").latest,null);
+assert.equal(chessDNA([{...make(1,"black"),line:line.slice(0,15)}],[],"all").latest,null);
+const sample=[make(4),make(2),make(3),make(1,"black"),make(5),make(6)];
+const forms=[{id:"1",at:1,moves:10,loss:.08},{id:"2",at:2,moves:30,loss:.04},{id:"6",at:6,moves:25,loss:.02}];
+const result=chessDNA(sample,forms,"all");
+assert.equal(result.earlier.count,3);
+assert.equal(result.latest.count,3);
+assert.equal(result.earlier.loss,5);
+assert.equal(result.latest.loss,2);
+assert.deepEqual(result.latest.values,[0,100,100,100,0,0]);
+assert.deepEqual(chessDNA(sample,[],"black").latest.values,[0,0,100,100,0,100]);
+assert.equal(chessDNA(sample,[],"white").earlier,null);
+assert.equal(chessDNA(sample,[],"black").latest.loss,null);
+const aggressive={...make(10),line:"e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7+ Kd8 Qxf8+ Ne8 Nf3 d6 d3 Bg4 Bg5+ Kc8".split(" ")};
+assert.equal(chessDNA([aggressive],[],"white").latest.values[0],100);
+assert.equal(chessDNA([aggressive],[],"white").latest.values[4],100);
+assert.equal(chessDNA(Array.from({length:30},(_,i)=>make(i)),[],"all").latest.count,10);
+console.log("Chess DNA: side, move counts, traits, windows and weighted performance passed");

@@ -86,7 +86,7 @@ export const PLAYER_LINES_4: Partial<Record<PersonId, readonly Lines[]>> = {
   // A menina não joga, mas estava no sonho do começo: ela conta cada rodada até o título.
   kid: [
     ["\"Kid Champion\" is a title, not an age. I checked. I can keep it forever.", "You got this far because of me. I want that on the trophy. Race me?"],
-    ["I watched round one through the club window. Bishop held me up. Diagonally.", "One more win and you're a Grandmaster. Try to be awake for it. Race me?"],
+    ["I watched round one through the club window. Bishop held me up. Diagonally.", "Win the IM Masters Cup to become a Grandmaster. Try to be awake for it. Race me?"],
     ["\"Please welcome our newest Grandmaster, {name}!\" That was me. The announcer had a microphone, but I was louder.", "You were awake this time. I checked. Race me?"],
   ],
   kit: [
@@ -121,7 +121,7 @@ export const ARBITER_LINES_4: readonly Lines[] = [
     "He asked if my table in the square was taken. I said yes. By me.",
     "You start with Dex, at board one. A win is one point, a draw is half. Knights first?",
   ],
-  ["That was your last norm! Now you need 2500 rating points, and one more win does it.", "Fortuna's next, at board one. Don't walk under anything. Knights first?"],
+  ["That was your last norm! Win the next qualifier and the IM Masters Cup to reach 2500.", "Fortuna's next, at board one. Don't walk under anything. Knights first?"],
   ["Grandmaster! I'm not crying. The badge is poking me.", "One game left. Sylvie has two points, same as you. It's for the world. Knights first?"],
   ["World champion. And I remember when you couldn't reach the pieces.", "I stayed until the last move, so nobody kept my table warm. It's only one afternoon. What could happen? One game, champion?"],
 ];
@@ -136,7 +136,7 @@ export const RESIDENTS_4: Partial<Record<PersonId, Lines>> = {
 /** A vendedora indica o próximo passo. */
 export const VENDOR_LINES_4: Record<"decimal" | "fortuna" | "sylvie", string> = {
   decimal: "The whole world is in our chess club, under the rook banner! Dex is first. He weighed my melons. Twice.",
-  fortuna: "One more win and you're a Grandmaster! Fortuna's at the club. She buys melons in pairs, so none of them feels alone.",
+  fortuna: "Win the IM Masters Cup to become a Grandmaster! Fortuna's at the club. She buys melons in pairs, so none of them feels alone.",
   sylvie: "The world final, at the club! Sylvie paid for a melon, said sorry, and paid again. The sponsor took all the others.",
 };
 

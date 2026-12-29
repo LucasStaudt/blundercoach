@@ -2,6 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useStoryRatings } from "@/components/road/useFide";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import anderssen from "@/assets/people/anderssen.webp";
@@ -25,11 +26,14 @@ import vance from "@/assets/people/vance.webp";
 import { GameShell } from "@/components/layout/GameShell";
 import { markPlayed, useProgress } from "@/components/play/useProgress";
 import { PlayerFlag } from "@/components/town/PlayerFlag";
-import { CLUB_EXIT } from "@/core/road/map";
-import { readPlace, savePlace } from "@/components/town/place";
+import { CLUB_EXIT, mapOf } from "@/core/road/map";
+import { readPlace, savePlace, saveRound } from "@/components/town/place";
+import { RoundReport } from "@/components/town/TournamentPanel";
 import { ClimbResult } from "@/components/road/ClimbResult";
 import { TitleCard } from "@/components/road/TitleCard";
-import { FINALS } from "@/core/road/titleMatches";
+import { seedFor } from "@/core/road/field";
+import { Ceremony } from "./Ceremony";
+import { FINALS, CUPS, trial, nextStage, type Stage } from "@/core/road/titleMatches";
 import { Versus } from "@/components/road/Versus";
 import { updateRoad } from "@/components/town/updateRoad";
 import { Panel } from "@/components/ui/Panel";
@@ -73,21 +77,27 @@ export function DuelGame({ id }: { id: DuelId }) {
 }
 
 function DuelStages({id,mode}: {id:DuelId; mode:Difficulty}) {
-  const [final,setFinal] = useState(() => !!readDuel(id,mode).final);
+  const [stage,setStage] = useState<Stage>(() => readDuel(id,mode).stage ?? 0);
   const [advanced, setAdvanced] = useState(() => readDuel(id,mode).advanced ?? !POSITIONS[id]?.optional);
-  return <CampaignDuel key={String(final)+String(advanced)} advanced={advanced} switchBoard={()=>setAdvanced(!advanced)} id={id} mode={mode} final={final} qualify={()=>setFinal(true)}/>;
+  return <CampaignDuel key={String(stage)+String(advanced)} advanced={advanced} switchBoard={()=>setAdvanced(!advanced)} id={id} mode={mode} stage={stage} qualify={setStage}/>;
 }
 
-function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:boolean; switchBoard:()=>void; id:DuelId; mode:Difficulty; final:boolean; qualify:()=>void}) {
+function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:boolean; switchBoard:()=>void; id:DuelId; mode:Difficulty; stage:Stage; qualify:(value:Stage)=>void}) {
   const test = FINALS[id];
-  const exam = final ? test : undefined;
+  const final = stage === 3;
+  const cup = CUPS[id];
+  const exam = trial(id,stage);
+  const [advance,setAdvance] = useState<Stage | null>(null);
+  const [celebrated,setCelebrated] = useState(false);
+  const step = ["Qualifier","Quarterfinal","Semifinal","Final"][stage];
   const option = !exam ? POSITIONS[id] : undefined;
   const position = advanced ? option : undefined;
   const duel = exam ? {...DUELS[id], ...exam} : position ? {...DUELS[id],start:position.fen} : DUELS[id];
-  const story = exam ? {...STORY[id], title:exam.letters+" final · "+exam.name,
-    challenge:exam.say,
-    rules:[exam.rule,"A loss or draw only restarts this final."], tips:{}, rematch:undefined} : STORY[id];
+  const story = exam ? {...STORY[id], title:step+" / "+exam.name,
+    challenge:exam.rule,
+    rules:[exam.rule], tips:{}, rematch:undefined} : STORY[id];
   const road = useProgress()?.road;
+  const ratings = useStoryRatings(road?.hero?.country);
   const [losses, setLosses] = useState(0);
   const [unfinished, setUnfinished] = useState<Game | null>(null);
   const [prize, setPrize] = useState(false);
@@ -109,20 +119,27 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
       const now = outcome === "win" ? 0 : losses + 1;
       setLosses(now);
       setUnfinished(null);
-      if (test && !final && outcome==="win" && road && !road.won.includes(id)) {
-        saveDuel(id,{losses:0,game:null,final:true},mode);
-        qualify();
+      const next = nextStage(id, stage);
+      if (next && outcome==="win" && road && !road.won.includes(id)) {
+        saveDuel(id,{losses:0,game:null,stage:next,final:next===3},mode);
+        setAdvance(next);
         return;
       }
-      saveDuel(id, { advanced, losses: now, game: null, final:final && outcome!=="win" },mode);
+      saveDuel(id, { advanced, losses: now, game: null, stage:outcome === "win" ? 0 : stage, final:final && outcome!=="win" },mode);
       if (outcome !== "win") return markPlayed();
       const round = roundOf(id);
-      if (road?.hero && !road.won.includes(id) && round && round.round === round.tournament.duels.length) {
-        savePlace({ place: "town", cell: CLUB_EXIT }, mode);
-        setInHall(false);
+      if (road?.hero && !road.won.includes(id) && round) {
+        const finished = round.round === round.tournament.duels.length;
+        if (finished) savePlace({ place: "town", cell: CLUB_EXIT }, mode);
+        else {
+          if (!inHall) savePlace({ place: "hall", cell: mapOf("hall", chapter).start }, mode);
+          // The completed round is already shown alongside the game review.
+          saveRound(chapter * 10 + round.round, mode);
+        }
+        setInHall(!finished);
       }
       setPrize(!road?.won.includes(id));
-      setClimb(road ? climbOf(id, road, winDuel(road, id), chapter) : null);
+      setClimb(road ? climbOf(id, road, winDuel(road, id), chapter, ratings) : null);
       setHonored(false);
       updateRoad((current) => difficultyOf(current) === mode && canPlay(current,id) ? winDuel(current, id) : current);
     },
@@ -144,8 +161,8 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
     setUnfinished(saved.game);
   }
   useEffect(() => {
-    if (playing) saveDuel(id, { losses, game, final, advanced },mode);
-  }, [playing, id, losses, game, mode, final, advanced]);
+    if (playing) saveDuel(id, { losses, game, stage, final, advanced },mode);
+  }, [playing, id, losses, game, mode, stage, final, advanced]);
   const preview = unfinished ?? game;
   const ready = phase === "setup" && loaded && road && canPlay(road, id) && turnOf(preview) === duel.player;
   const board = phase !== "setup" ? match.board : {
@@ -162,12 +179,15 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
   const wonCup = prize && event && event.round === event.tournament.duels.length;
   const back = !inTown
     ? { href: "/road-to-gm", label: "Back to Road To GM" }
-    : { href: "/road-to-gm/town", label: wonCup ? "Step outside" : inHall ? "Back to the club" : "Back to the town" };
+    : { href: "/road-to-gm/town", label: wonCup ? "Step outside" : inHall ? "Return to the hall" :
+      prize && id === "master" ? "Travel to the regional tournament" : chapter === 1 ? "Back to the square" : "Back to the town" };
 
-  const rival = STORY[id].rival;
-  const versus = road?.hero && <Versus rival={rival} road={road} hero={road.hero} chapter={chapter} />;
+  const rival = exam && "rival" in exam ? exam.rival : STORY[id].rival;
+  const seed = seedFor(event?.tournament,rival,road?.hero?.country ?? "");
+  const display = seed ?? { ...standingOf(rival,chapter), name:personIn(rival,chapter).name };
+  const versus = road?.hero && <Versus seed={seed} rival={rival} road={road} hero={road.hero} chapter={chapter} />;
   // No celular, durante a partida, só cabe uma linha.
-  const rivalLine = [standingOf(rival, chapter)?.letters, personIn(rival, chapter).name, standingOf(rival, chapter)?.rating].filter(Boolean).join(" ");
+  const rivalLine = [display.letters,display.name,display.rating].filter(Boolean).join(" ");
 
   const movesToGo = `Moves to go: ${Math.max(SURVIVE_MOVES - Math.ceil(game.moves.length / 2), 0)}`;
 
@@ -179,10 +199,15 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
           <Link href={back.href} className="text-link text-base">
             {back.label}
           </Link>
-          <p className="mt-2 text-base font-bold">{LABEL[mode]} · Story ratings are fictional</p>
+          <p className="mt-2 text-base font-bold">{LABEL[mode]} · Campaign ratings are simulated</p>
           {test && !road?.won.includes(id) && <div className="note mt-3">
-            <strong>{test.letters} · {final ? "Qualifier won · 2/2" : "Title qualifier · 1/2"}</strong>
-            <p>{final ? "Win this final to earn your campaign title." : "Win this duel to unlock a special title match. Both wins count as one tournament round."}</p>
+            <strong>{cup?.name ?? "NM title match"} / {step}</strong>
+            <p>{final ? "Win to earn your "+test.letters+" title." : cup ? "Win the qualifier and three cup games to earn "+test.letters+". Progress is saved after each win." : "Win to unlock the NM final."} One tournament point on completion.</p>
+            {cup && event && <ol className="mt-2 text-sm">{[...cup.rounds.map(game=>game.rival),STORY[id].rival].map((player,i)=>(
+              <li key={player} className={stage===i+1?"font-bold":""}>
+                {stage>i+1?"Won / ":""}{["Quarterfinal","Semifinal","Final"][i]} - {seedFor(event.tournament,player,road?.hero?.country ?? "")?.name ?? personIn(player,chapter).name}
+              </li>
+            ))}</ol>}
           </div>}
           {id === "simul" && <div className="note mt-2 text-base">
             <strong>Optional exhibition</strong>
@@ -202,7 +227,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
               {position ? "Use original position" : "Jump ahead · "+option.name}
             </button>}
           </div>}
-          <Speech id={id}>{position?.hint || (!exam && !unfinished && losses > 0 && returnLine(id, "duel")) || (road?.won.includes(id) && story.rematch?.challenge) || story.challenge}</Speech>
+          {seed || exam ? <p className="mt-3 text-sm text-ink-soft">{exam ? "A loss or draw keeps your place in the competition." : position?.hint ?? "Simulated game using archived ratings."}</p> : <Speech id={id}>{position?.hint || (!exam && !unfinished && losses > 0 && returnLine(id, "duel")) || (road?.won.includes(id) && story.rematch?.challenge) || story.challenge}</Speech>}
           {versus}
           <h2 className="mt-3 font-bold">How to win</h2>
           <ul className="mt-1 list-disc pl-6">
@@ -230,7 +255,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
               </ActionButton>
             )}
             <ActionButton onClick={start} main={!unfinished}>
-              {unfinished ? "Start over" : exam ? "Play the "+exam.letters+" final" : "Start the duel"}
+              {unfinished ? "Start over" : exam ? "Play "+step.toLowerCase() : "Start the duel"}
             </ActionButton>
           </StickyAction>
         </Panel>
@@ -244,6 +269,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
         title={story.title}
         subtitle={LABEL[mode]+" · "+story.rules[0]}
         next={
+          advance ? <ActionButton main onClick={()=>qualify(advance)}>Play {["","quarterfinal","semifinal",test?.letters+" final"][advance]}</ActionButton> :
           match.outcome === "win" ? (
             nextRound ? <div>
               <Link href={"/road-to-gm/duel/" + nextRound} className="action-main mt-4 justify-start gap-3 py-3 text-left">
@@ -251,8 +277,10 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
                   <TrailIcon name="cup" className="size-6" />
                 </span>
                 <span className="min-w-0 grow">
-                  <span className="block text-xs font-semibold tracking-widest text-[#b3f3df] uppercase">Next round</span>
-                  <span className="block text-lg font-bold tracking-tight">{STORY[nextRound].title}</span>
+                  <span className="block text-xs font-semibold tracking-widest text-[#b3f3df] uppercase">
+                    {event.round + 1 === event.tournament.rounds.length ? "Final round" : "Next round"}
+                  </span>
+                  <span className="block text-lg font-bold tracking-tight">Play {seedFor(event.tournament,STORY[nextRound].rival,road?.hero?.country ?? "")?.name ?? personIn(STORY[nextRound].rival, chapter).name}</span>
                 </span>
                 <TrailIcon name="forward" className="size-6 shrink-0 text-white" />
               </Link>
@@ -265,6 +293,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
           )
         }
         status={
+          advance ? <p className="note">{step} won against {display.name}. Progress saved. {advance===3 ? "The "+test?.letters+" final is next." : cup?.name+" / "+(advance-1)+" of 3 wins."}</p> :
           playing && result.kind === "playing" ? (
             <>
               {versus}
@@ -282,10 +311,19 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
                   <strong className="block font-display text-xl">Campaign cleared · {LABEL[mode]}</strong>
                   <span className="underline">See your crowns</span>
                 </Link>}
-              <Victory id={id} story={story} prize={prize} climb={climb} />
+              <Victory opponent={seed?.name} id={id} story={story} prize={prize} climb={climb} />
+              {prize && road && (id === "kid" || id === "bishop" || id === "master") && (
+                <p className="mt-3 rounded-lg bg-mist p-3 text-sm font-semibold">
+                  {id === "master" ? "Qualified! The regional tournament has three rounds. Win the cup to unlock international travel."
+                    : road.won.includes("kid") && road.won.includes("bishop") ? "Both opening tables cleared. The Park Master is waiting at table 3."
+                    : id === "kid" ? "One opening win left. Find Bishop at table 2."
+                    : "One opening win left. Find the Kid Champion at table 1."}
+                </p>
+              )}
+              {prize && event && road?.hero && <RoundReport tournament={event.tournament} road={road} hero={road.hero} />}
             </>
           ) : (
-            <>{exam && <p className="note mb-2">{exam.hint} Your qualification is safe.</p>}<Defeat
+            <>{exam && <p className="note mb-2">{exam.hint} Your qualification is safe.</p>}<Defeat simulated={!!seed}
               id={id}
               story={story}
               cause={phase === "resigned" ? "resigned" : (result.kind as DuelLoss)}
@@ -320,7 +358,7 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
           )
         ) : match.outcome === "win" ? (
           <>
-            <ActionButton onClick={start}>Play again</ActionButton>
+            {advance ? <BackLink {...back}/> : <ActionButton onClick={start}>Play again</ActionButton>}
           </>
         ) : (
           <>
@@ -333,7 +371,9 @@ function CampaignDuel({id,mode,final,qualify,advanced,switchBoard}: {advanced:bo
 
   return (
     <>
-      {match.outcome === "win" && climb?.title && !honored && (
+      {match.outcome === "win" && wonCup && road?.hero && !celebrated ?
+        <Ceremony hero={road.hero} tournament={event.tournament} onClose={()=>setCelebrated(true)} /> :
+        match.outcome === "win" && climb?.title && !honored && (
         <TitleCard title={climb.title} hero={road?.hero?.name ?? "You"} onClose={() => setHonored(true)} />
       )}
       <GameShell
@@ -370,6 +410,7 @@ function Speech({ id, children }: { id: DuelId; children: string }) {
 }
 
 interface VictoryProps {
+  opponent?: string;
   id: DuelId;
   story: DuelStory;
   /** Só a primeira vitória dá o prêmio. */
@@ -377,11 +418,11 @@ interface VictoryProps {
   climb: Climb | null;
 }
 
-function Victory({ id, story, prize, climb }: VictoryProps) {
+function Victory({ opponent, id, story, prize, climb }: VictoryProps) {
   return (
     <div className="flex flex-col rounded-lg bg-[#fff1da] p-3">
       <p className="font-display text-xl max-md:sr-only">{DUELS[id].goal === "survive" ? "You're still here!" : "You won!"}</p>
-      <Speech id={id}>{(!prize && story.rematch?.victory) || story.victory}</Speech>
+      {opponent ? <p>Victory against {opponent} in the simulation.</p> : <Speech id={id}>{(!prize && story.rematch?.victory) || story.victory}</Speech>}
       {/* No celular o prêmio vem antes da fala, para aparecer sem rolar. */}
       {prize && (
         <div className="mt-3 rounded-lg bg-paper p-2 leading-snug max-md:-order-1 max-md:mt-0">
@@ -424,19 +465,20 @@ const CAUSES: Record<DuelLoss | "resigned", string> = {
 };
 
 interface DefeatProps {
+  simulated: boolean;
   id: DuelId;
   story: DuelStory;
   cause: DuelLoss | "resigned";
   losses: number;
 }
 
-function Defeat({ id, story, cause, losses }: DefeatProps) {
+function Defeat({ simulated, id, story, cause, losses }: DefeatProps) {
   const tip = story.tips[cause];
   return (
     <div className="rounded-lg bg-stone-100 p-3">
       <p className="font-display text-xl">Not this time.</p>
       <p className="mt-1">{CAUSES[cause]}</p>
-      {tip && <Speech id={id}>{tip}</Speech>}
+      {tip && !simulated && <Speech id={id}>{tip}</Speech>}
       {losses >= MERCY_NOTICE && <p className="mt-3 text-base">Next time your rival will go easier on you.</p>}
     </div>
   );

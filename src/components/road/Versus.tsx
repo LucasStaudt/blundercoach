@@ -1,3 +1,5 @@
+import type { Seed } from "@/core/road/field";
+import { useStoryRatings } from "@/components/road/useFide";
 import { personIn, type PersonId } from "@/core/road/people";
 import { placeOf, standingOf, yourPlace } from "@/core/road/rankings";
 import { ratingOf, type Hero, type Road } from "@/core/road/road";
@@ -7,6 +9,7 @@ import { Letters } from "./Letters";
 import { writePlace } from "./placeText";
 
 interface VersusProps {
+  seed?: Seed;
   rival: PersonId;
   road: Road;
   hero: Hero;
@@ -14,18 +17,19 @@ interface VersusProps {
 }
 
 /** Quem é quem no duelo: título, nome, rating e lugar na lista. */
-export function Versus({ rival, road, hero, chapter }: VersusProps) {
-  const standing = standingOf(rival, chapter);
+export function Versus({ seed, rival, road, hero, chapter }: VersusProps) {
+  const standing = seed ?? standingOf(rival, chapter);
   const place = placeOf(rival, road, chapter);
-  const yours = yourPlace(road, chapter);
+  const yours = yourPlace(road, chapter, useStoryRatings(hero.country));
   const title = titleAt(ratingOf(road));
   return (
     <dl className="mt-4 overflow-hidden rounded-lg bg-stone-50 leading-tight">
       <Player
-        name={personIn(rival, chapter).name}
+        country={seed?.country}
+        name={seed?.name ?? personIn(rival, chapter).name}
         letters={standing?.letters}
         rating={standing?.rating}
-        note={place ? writePlace(place) : "Played before ratings existed"}
+        note={seed ? "Simulated opponent" : place ? writePlace(place) : standing ? "Story opponent" : "Played before ratings existed"}
       />
       <Player country={hero.country} name={hero.name} letters={title.letters} rating={ratingOf(road)} note={yours ? writePlace(yours) : title.name} you />
     </dl>

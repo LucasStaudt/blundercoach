@@ -42,6 +42,8 @@ export function player(model: THREE.Group, side: number) {
   const joint = (name: string) => model.getObjectByName(name)!;
   const hips = joint("Hips"), chest = joint("Chest"), head = joint("Head");
   const cape = joint("Cape"), restHeight = hips.position.y;
+  // Leave room for the forearms in the high, rear town camera.
+  cape.scale.set(.78,.86,1);
   model.traverse(o=>{
     if(!(o instanceof THREE.SkinnedMesh)) return;
     o.castShadow=true;
@@ -50,8 +52,11 @@ export function player(model: THREE.Group, side: number) {
   const shade=shadowMap();
   const limbs = ["L","R"].map(s=>{
     const foot=joint("Foot"+s);
+    const arm=joint("Arm"+s), elbow=joint("Elbow"+s);
+    arm.scale.set(1.12,1.025,1.1);
+    elbow.scale.set(1.06,1,1.04);
     return {
-      arm:joint("Arm"+s), elbow:joint("Elbow"+s), foot,
+      arm, elbow, foot,
       place:legSolver(hips,joint("Thigh"+s),joint("Shin"+s),foot),
       contact:footprint(shade,40,55),
     };
@@ -95,10 +100,11 @@ export function player(model: THREE.Group, side: number) {
       place(sign*(width*idle+10*weight),9+lift*11,stagger*idle+travel*sign*weight*HALF_STEP,
         sign*(idle*(planted?.24:.36)+weight*.085),pitch);
       const bent=idle*Number(victor && sign===1);
-      arm.rotation.z=sign*(.046+.025*weight+.26*bent+.012*breath);
-      arm.rotation.x=.39*swing+.27*bent+idle*(planted?.055:-.065)+.018*sway;
-      elbow.rotation.x=-.18-.23*weight+.09*swing-.78*bent-.05*transfer;
-      elbow.rotation.z=-.88*bent-sign*.05*idle;
+      // The elbow trails the shoulder. Keep the wrist clear of the belt at rest.
+      arm.rotation.z=sign*(.19+.045*weight+.14*bent+.014*breath);
+      arm.rotation.x=.15+.43*swing+.15*bent+idle*(planted?.065:-.05)+.018*sway;
+      elbow.rotation.x=-.36-.19*weight+.13*swing-.65*bent-.075*transfer;
+      elbow.rotation.z=-sign*(.11+.045*idle+.78*bent);
       // Project the centre of the sole into the model's horizontal plane.
       const sole=contact.position.set(0,-9,4);
       model.worldToLocal(foot.localToWorld(sole));

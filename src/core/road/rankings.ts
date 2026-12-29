@@ -26,6 +26,16 @@ export function projectedPlace(rows: readonly RatedPlayer[], rating: number) {
   const index = rows.findIndex(player => player.rating < rating);
   return index < 0 || index >= LIST_SIZE ? null : index + 1;
 }
+
+export function projectRanking(original: readonly RatedPlayer[], road?: Road) {
+  const rows = original.slice(0, LIST_SIZE);
+  const place = road ? projectedPlace(rows, ratingOf(road)) : null;
+  if (road && place) {
+    rows.splice(place - 1, 0, { name: road.hero?.name ?? "", rating: ratingOf(road) });
+    if (rows.length > LIST_SIZE) rows.pop();
+  }
+  return { rows, place };
+}
 const SCOPES: readonly Scope[] = ["city", "region", "country", "world", "galaxy"];
 /** A galáxia só tem lista depois que ela aparece. */
 const GALAXY_CHAPTER = 6;
@@ -75,14 +85,10 @@ function everyoneIn(scope: Scope, road: Road, chapter: number): Entry[] {
 /** O Top 100 de um lugar. A pessoa só aparece se estiver nele. */
 export function topOf(scope: Scope, road: Road, chapter: number, ratings = bundledRatings(road.hero?.country)): Entry[] {
   if (scope === "world" || scope === "country") {
-    const rows = ratings[scope];
-    const entries: Entry[] = rows.map(({ name, rating, id, fed }, i) => ({
-      id: "fide:" + (id ?? i), name, rating, known: false, country: fed,
-    }));
-    const rating = ratingOf(road);
-    const place = projectedPlace(rows, rating);
-    if (place) entries.splice(place - 1, 0, { id: "you", name: "", rating, known: true });
-    return entries.slice(0, LIST_SIZE);
+    const { rows, place } = projectRanking(ratings[scope], road);
+    return rows.map(({ name, rating, id }, i) => i + 1 === place
+      ? { id: "you", name: "", rating, known: true }
+      : { id: "fide:" + (id ?? (place && i >= place ? i - 1 : i)), name, rating, known: false });
   }
   return everyoneIn(scope, road, chapter).slice(0, LIST_SIZE);
 }

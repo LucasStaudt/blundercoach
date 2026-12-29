@@ -1,3 +1,4 @@
+import { useStoryRatings } from "@/components/road/useFide";
 import { PieceIcon, type PieceCode } from "@/components/board/PieceIcon";
 import { PlayerFlag } from "./PlayerFlag";
 import { Letters } from "@/components/road/Letters";
@@ -32,7 +33,7 @@ export function HeroCard({ road, hero, chapter, onEdit, onRankings }: HeroCardPr
   const team = teamOf(road.won);
   const rating = ratingOf(road);
   const title = titleAt(rating);
-  const place = yourPlace(road, chapter);
+  const place = yourPlace(road, chapter, useStoryRatings(hero.country));
   return (
     <>
     <div className="flex min-h-11 w-full items-center gap-2 bg-harbor px-3 text-sm text-stone-100 shadow-md sm:hidden">

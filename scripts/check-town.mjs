@@ -1,6 +1,9 @@
 import "./local-models.mjs";
 import assert from "node:assert/strict";
-import { Box3, MeshStandardMaterial, Scene, Texture, TextureLoader } from "three";
+import { Box3, MeshStandardMaterial, Scene, Texture, TextureLoader, Vector3 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { readFileSync } from "node:fs";
+import { resolveObjectURL } from "node:buffer";
 import sharp from "sharp";
 const { wardrobe, residentArt, figure } = await import("../src/components/town/scene/adventurer.ts");
 const { addVale, villageArt } = await import("../src/components/town/scene/vale.ts");
@@ -90,4 +93,33 @@ for (let chapter=1;chapter<=6;chapter++) {
   }
 }
 console.log(looks.length*3,"sprite checks and 10 chapter scenes passed");
+
+// Exercise the shipped skeletons, including the rival's asymmetric resting pose.
+const {player}=await import("../src/components/town/scene/rig.ts");
+globalThis.self=globalThis;
+const localFetch=globalThis.fetch;
+globalThis.fetch=async url=>String(url).startsWith("blob:")
+  ? new Response(resolveObjectURL(String(url))) : localFetch(url);
+globalThis.createImageBitmap=async blob=>sharp(Buffer.from(await blob.arrayBuffer())).metadata();
+for(const name of ["traveler","local","victor"]){
+  const bytes=new Uint8Array(readFileSync("public/town/"+name+".glb"));
+  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer,"");
+  const pose=player(scene,name==="victor"?1:-1);
+  for(let frame=-1;frame<32;frame++){
+    const phase=frame*Math.PI/16;
+    pose(frame/30,phase,frame<0?0:1,0);
+    scene.updateMatrixWorld(true);
+    for(const side of ["L","R"]){
+      const elbow=scene.getObjectByName("Elbow"+side);
+      const wrist=elbow.localToWorld(new Vector3(0,-22,4));
+      const ankle=scene.getObjectByName("Foot"+side).getWorldPosition(new Vector3());
+      assert(Number.isFinite(wrist.length()));
+      if(frame===-1 && !(name==="victor" && side==="L")){
+        assert(Math.abs(wrist.x)>30,name+" wrist hidden by torso");
+      }
+      if(frame===8 || frame===24) assert(wrist.z*ankle.z<0,name+" arm swing");
+    }
+  }
+  console.log(name,"idle and full walk cycle passed");
+}
 

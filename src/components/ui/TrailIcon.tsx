@@ -21,8 +21,8 @@ export function TrailIcon({ name, className = "size-5" }: { name: keyof typeof p
 
 export function KnightMark() {
   return <svg aria-hidden="true" viewBox="0 0 36 36" className="size-9 shrink-0">
-    <path fill="#60d5bd" d="M6 27c0-6 4-7 10-10l-2-2-6 3-4-5 9-8 2-5 4 5c9 1 12 10 10 22H17l6-7-12 7Z"/>
-    <path fill="#102527" d="m12 10 4-1-2 3Z"/>
-    <path fill="#ffc373" d="M5 30h24v3H5zm22-25 3-3 3 3-3 3Z"/>
+    <path fill="#b9aaff" d="M6 27c0-6 4-7 10-10l-2-2-6 3-4-5 9-8 2-5 4 5c9 1 12 10 10 22H17l6-7-12 7Z"/>
+    <path fill="#161629" d="m12 10 4-1-2 3Z"/>
+    <path fill="#ffbc91" d="M5 30h24v3H5zm22-25 3-3 3 3-3 3Z"/>
   </svg>;
 }

@@ -1,12 +1,13 @@
 import { runSuffix } from "../town/place";
 import type { Difficulty } from "@/core/road/road";
 import { POSITIONS } from "@/core/road/positions";
-import { FINALS } from "@/core/road/titleMatches";
+import { trial, type Stage } from "@/core/road/titleMatches";
 import { DUELS, type DuelId } from "@/core/chess/duel";
 import { gameFrom, type Game, type MoveInput } from "@/core/chess/game";
 
 /** O que um duelo lembra só neste navegador, para sobreviver a uma página recarregada. */
 export interface SavedDuel {
+  stage?: Stage;
   advanced?: boolean;
   final?: boolean;
   /** Quantas vezes seguidas a pessoa perdeu. O rival pega mais leve a cada uma. */
@@ -18,7 +19,7 @@ export interface SavedDuel {
 const KEY = "blundercoach.duels";
 const NOTHING: SavedDuel = { losses: 0, game: null };
 
-type Stored = Partial<Record<string, { advanced?: boolean; losses: number; moves: readonly MoveInput[]; final?: boolean }>>;
+type Stored = Partial<Record<string, { stage?: Stage; advanced?: boolean; losses: number; moves: readonly MoveInput[]; final?: boolean }>>;
 
 function readAll(): Stored {
   try {
@@ -34,20 +35,22 @@ export function readDuel(id: DuelId, mode: Difficulty = "medium"): SavedDuel {
   const saved = readAll()[slot(id,mode)];
   if (!saved) return NOTHING;
   try {
-    const final = saved.final === true && FINALS[id];
+    const candidate = saved.final ? 3 : saved.stage ?? 0;
+    const test = trial(id,candidate);
+    const stage = test ? candidate : 0;
     // Old unfinished saves always began on the original board.
     const advanced = saved.advanced ?? (saved.moves.length ? false : undefined);
-    const start = final ? final.start : (advanced && POSITIONS[id]?.fen) || DUELS[id].start;
+    const start = test ? test.start : (advanced && POSITIONS[id]?.fen) || DUELS[id].start;
     const game = saved.moves.length > 0 ? gameFrom(saved.moves,start) : null;
-    return { advanced, losses: Number.isInteger(saved.losses) ? saved.losses : 0, game, ...(final && {final:true}) };
+    return { advanced, losses: Number.isInteger(saved.losses) ? saved.losses : 0, game, ...(stage && {stage}), ...(stage===3 && {final:true}) };
   } catch {
     return NOTHING;
   }
 }
 
-export function saveDuel(id: DuelId, { losses, game, final, advanced }: SavedDuel, mode: Difficulty = "medium") {
+export function saveDuel(id: DuelId, { losses, game, final, advanced, stage }: SavedDuel, mode: Difficulty = "medium") {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [slot(id,mode)]: { losses, moves: game?.moves ?? [], final, advanced } }));
+    localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [slot(id,mode)]: { losses, moves: game?.moves ?? [], final, advanced, stage } }));
   } catch {
     // Sem armazenamento, o duelo só não continua depois de recarregar.
   }

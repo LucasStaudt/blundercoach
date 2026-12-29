@@ -2,17 +2,17 @@
 
 /* Significado de cada cor e regras de uso: docs/visual.md */
 @theme inline {
-  --color-ink: #0b1f19;
-  --color-ink-soft: #536258;
+  --color-ink: #202039;
+  --color-ink-soft: #58586f;
   --color-paper: #ffffff;
   --color-ground: #0b7a53;
   --color-sun: #ff5b3a;
   --color-gold: #ffc24b;
-  --color-harbor: #102527;
-  --color-lagoon: #07685e;
-  --color-mint: #80e1cb;
-  --color-amberlight: #ffc373;
-  --color-mist: #e4f3ef;
+  --color-harbor: #151527;
+  --color-lagoon: #5843bf;
+  --color-mint: #c5bbff;
+  --color-amberlight: #ffbe94;
+  --color-mist: #eeeaff;
   --color-board-light: #e9f8ea;
   --color-board-dark: #3f9d70;
   --color-water: #45a5dc;
@@ -30,7 +30,7 @@
 }
 
 body {
-  background: #1c3032;
+  background: #202036;
   color: var(--color-ink);
 }
 
@@ -56,12 +56,12 @@ body {
   .action-main {
     color: white;
     background-color: var(--color-lagoon);
-    box-shadow: inset 0 -2px rgb(0 0 0 / 14%), 0 3px 8px rgb(5 72 68 / 12%);
+    box-shadow: inset 0 -2px rgb(0 0 0 / 14%), 0 3px 8px rgb(53 35 125 / 13%);
   }
-  .action-main:hover:not(:disabled) { background-color: #07554e; }
+  .action-main:hover:not(:disabled) { background-color: #433497; }
   .action-main:active:not(:disabled) { box-shadow: inset 0 2px 4px rgb(0 0 0 / 18%); }
-  .action-quiet { color: #255653; background-color: #edf4f2; }
-  .action-quiet:hover:not(:disabled) { background-color: #dcebe7; }
+  .action-quiet { color: #403575; background-color: #efecfb; }
+  .action-quiet:hover:not(:disabled) { background-color: #e2def7; }
   /* Uma escolha entre várias. A escolhida fica verde-clara, com a borda da ação principal. */
   .option {
     border: 1px solid rgb(11 31 25 / 18%);
@@ -70,7 +70,7 @@ body {
     cursor: pointer;
     transition: background-color .16s, border-color .16s;
   }
-  .option:hover:not(:disabled) { background-color: #f1f7f5; }
+  .option:hover:not(:disabled) { background-color: #f6f5fc; }
   .option:is(:has(input:checked), [aria-pressed=true], [aria-current]) {
     border-color: var(--color-lagoon);
     background-color: var(--color-mist);
@@ -84,7 +84,7 @@ body {
     gap: .25rem;
     padding: .25rem;
     border-radius: .625rem;
-    background-color: #f0f4f2;
+    background-color: #f1eff8;
   }
   .segments > :is(label, button) {
     display: flex;
@@ -111,11 +111,11 @@ body {
   .note {
     padding: .75rem;
     border-radius: .625rem;
-    background-color: #eef6f3;
+    background-color: #f3f1fc;
   }
   /* Sobre o verde-claro, o botão discreto precisa de um fundo que apareça. */
   .note .action-quiet { background-color: white; }
-  .note .action-quiet:hover:not(:disabled) { background-color: #dcebe7; }
+  .note .action-quiet:hover:not(:disabled) { background-color: #e2def7; }
   /* Etiqueta curta: rating, novidade, prêmio. */
   .tag {
     padding-inline: .5rem;

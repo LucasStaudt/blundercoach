@@ -22,10 +22,11 @@ import { writePlace } from "@/components/road/placeText";
 import { RankingsPanel } from "@/components/road/RankingsPanel";
 import { chairIsKept, EMPTY_CHAIR, KEPT_AGAIN } from "@/core/road/chapters/chair";
 import { CLUB_EXIT, mapOf, placeIn, type PlaceId } from "@/core/road/map";
+import { seedFor } from "@/core/road/field";
 import { personIn, play, talkWith, type PersonId, type Talk } from "@/core/road/people";
 import { placeOf, standingOf } from "@/core/road/rankings";
 import { peopleIn } from "@/core/road/residents";
-import { chapterOf, EPILOGUE_CHAPTER, nextStop, ratingOf, type Hero, type Road } from "@/core/road/road";
+import { chapterOf, EPILOGUE_CHAPTER, nextStop, ratingOf, winsIn, type Hero, type Road } from "@/core/road/road";
 import { CHAPTER_OPENING, GO_TO_HALL, NOTHING_LEFT, STORY } from "@/core/road/story";
 import { titleAt } from "@/core/road/titles";
 import { hasTravelPass, roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
@@ -35,7 +36,6 @@ import { finishDream, watchedDream, readDestination, saveDestination } from "./p
 import { ChapterOpening } from "./ChapterOpening";
 import { Dialogue } from "./Dialogue";
 import { flagOf } from "./flag";
-import { CHARACTERS, sameLook } from "@/core/road/looks";
 import { HeroCard } from "./HeroCard";
 import { finishChair, readChapter, readPlace, readRound, saveChapter, savePlace, saveRound, sawChair } from "./place";
 import { residentArt } from "./scene/residentArt";
@@ -66,7 +66,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const [choice, setChoice] = useState(() => {
     try { return localStorage.getItem(preference); } catch { return null; }
   });
-  const useModel = choice === null ? sameLook(hero.look, { ...CHARACTERS[0].look, build: hero.look.build }) : choice === "3d";
+  const useModel = choice !== "2d";
   const [attempt, setAttempt] = useState(0);
   const [walked, setWalked] = useState(false);
   const replay = replayOf(road);
@@ -127,16 +127,28 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const rating = ratingOf(road);
   const challenged = person === rival || (guarded && person === "victor");
   const previous = duel && challenged ? readDuel(duel, mode) : null;
-  const retryLine = duel && previous && !previous.game && !previous.final && previous.losses
+  const retryLine = duel && previous && !previous.game && !previous.stage && previous.losses
     ? returnLine(duel, "town") : null;
   const rivalHere = rival && peopleIn(place, road, chapter).some(({ id }) => id === rival);
   const departure = reached === 3 ? "Choose your next country" : reached === 4 ? "Fly home for the world championship" : "Go home and sleep. You've earned it";
-  const quickRound = !outside && !visit && !inHall && TOURNAMENTS[chapter] && duel;
-  const goal = plaza ? "Choose a table in the square" : quickRound ? STORY[quickRound].goal : outside ? departure : !duel ? NOTHING_LEFT : rivalHere ? STORY[duel].goal : GO_TO_HALL;
+  const event = !outside && !visit && TOURNAMENTS[chapter];
+  const quickRound = event && !inHall && duel;
+  const badges = winsIn(1, road);
+  const plazaGoal = !badges ? "Start with the Kid Champion or Bishop"
+    : badges === 1 ? `One win left to unlock the Park Master · Play ${road.won.includes("kid") ? "Bishop" : "the Kid Champion"}`
+    : "Beat the Park Master to qualify for the regional tournament";
+  const goal = plaza ? plazaGoal : outside ? departure : !duel ? NOTHING_LEFT
+    : event ? `${event.title} · Round ${roundsPlayed(event, road) + 1} of ${event.rounds.length} · ${seedFor(event, STORY[duel].rival, hero.country)?.name ?? personIn(STORY[duel].rival, chapter).name}`
+    : rivalHere ? STORY[duel].goal : GO_TO_HALL;
 
   function followGoal() {
     if (plaza) return setTables(true);
-    if (quickRound) return router.push("/road-to-gm/duel/"+quickRound);
+    if (quickRound) {
+      savePlace({ place: "hall", cell: mapOf("hall", chapter).start }, mode);
+      setPlace("hall");
+      setAsked(true);
+      return;
+    }
     if (!outside) return town.current?.followObjective();
     if (reached === 3) setPicking(true);
     else setDeparted(reached);
@@ -174,7 +186,6 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
           useModel,
           members:JSON.parse(roster),
           onVisitor:showGuest,
-          modelResidents: choice !== "2d",
           country: host,
           flagUrl: flagOf(host),
           start,
@@ -209,7 +220,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
       town.current = null;
       setPerson(null);
     };
-  }, [roster,choice,useModel,visit,host,chapter, outside, savedPlace, place, road, hero, country, rival, attempt, victor, mode, choosing, destination]);
+  }, [roster,useModel,visit,host,chapter, outside, savedPlace, place, road, hero, country, rival, attempt, victor, mode, choosing, destination]);
 
   function startChapter() {
     const arrival = startIn("town", chapter, mode);
@@ -244,6 +255,8 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   }
 
   function introduce(id: PersonId) {
+    const seed = seedFor(event || undefined, id, hero.country);
+    if (seed) return {portrait: residentArt(id,chapter), name:seed.name, letters:seed.letters, standing:seed.rating+" / Simulated opponent"};
     return {
       portrait: residentArt(id, chapter),
       name: personIn(id, chapter).name,
@@ -255,6 +268,9 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   /** O que a pessoa ouve de quem está ao lado, com o que mudou desde a última partida entre os dois. */
   function linesOf(id: PersonId): Talk {
     const talk = talkWith(id, road, chapter);
+    if (event && seedFor(event,id,hero.country)) {
+      return { lines: [id === rival ? "Board one is ready. Start your game?" : "This board is playing a tournament game."], challenge: id === rival ? duel ?? undefined : undefined };
+    }
     if (retryLine && duel) {
       return guarded
         ? { lines: [KEPT_AGAIN, retryLine], cast: ["victor", "overlord"], challenge: duel }
@@ -263,7 +279,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
     if(id==="victor" && !guarded){
       const last = duel && readDuel(duel,mode);
       const loss = last && last.losses>0 && !last.game
-        ? "I saw your game against "+personIn(STORY[duel!].rival,chapter).name+". Want a practice round? My fee is one very dramatic handshake." : null;
+        ? "I saw your game against "+(seedFor(event || undefined,STORY[duel!].rival,hero.country)?.name ?? personIn(STORY[duel!].rival,chapter).name)+". Want a practice round? My fee is one very dramatic handshake." : null;
       const report = chapter===3 && inHall ? [
         "First round against Vance. I brought two pens in case he asks for an autograph.",
         "Vance got me. Tom is next. Time to put my clock to work.",
@@ -290,12 +306,12 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
         {!inHall && <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("city")}><TrailIcon name="map" className="hidden size-4 sm:block" />City map</button>}
         <button className="min-h-11 px-1 hover:underline" onClick={()=>setGuide("station")}><TrailIcon name="travel" className="hidden size-4 sm:block" />{hasTravelPass(road) ? "Travel" : "Travel map"}</button>
         <button className="min-h-11 shrink-0 px-1 hover:underline" aria-pressed={useModel}
-          title={useModel ? "Return to saved appearance" : "Try the 3D traveler"}
+          title={useModel ? "Switch everyone to illustrated characters" : "Switch everyone to 3D characters"}
           onClick={() => {
             const next = useModel ? "2d" : "3d";
             setChoice(next);
             try { localStorage.setItem(preference, next); } catch { /* Session only */ }
-          }}>3D</button>
+          }}>{useModel ? "3D" : "2D"}</button>
         {!visit && cleared(road,mode) && <button className="min-h-11 shrink-0 font-bold text-white" onClick={()=>setRunsOpen(true)}>
           {replay?.active ? "NG+" : "New Game+"}
         </button>}
@@ -384,7 +400,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
             chapter={chapter}
             cards={winterHost ? opening.map(card=>({...card,title:card.title+" / "+winterHost})) : opening}
             trip={tripTo(chapter, country, destination)}
-            start={chapter === EPILOGUE_CHAPTER ? "The end" : "Off we go"}
+            start={chapter === EPILOGUE_CHAPTER ? "The end" : event ? "Explore the host city" : "Off we go"}
             onStart={startChapter}
           />
         )}
@@ -413,7 +429,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
                 className="pointer-events-auto flex min-h-11 max-w-sm items-center gap-3 border border-[#bd9858] bg-[#211b16]/95 px-3 py-2 text-left text-sm leading-snug text-[#fff0ce] shadow-md enabled:hover:bg-[#483528] max-sm:w-full sm:text-base">
                 <span>
                 {outside && <strong className="block text-[#ffd77d]">Tournament won</strong>}{winterHost && <strong>{winterHost} &middot; </strong>}{goal}.</span>
-                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{plaza ? "Tables" : quickRound ? "Play" : "Go"} &rarr;</strong>}
+                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{plaza ? "Tables" : quickRound ? "Enter hall" : event ? "Find table" : "Go"} &rarr;</strong>}
               </button>}
             </div>
             {!visit && (walked || road.won.length > 0) && !guarded && <RivalInvite mode={mode} chapter={chapter} />}

@@ -1,3 +1,4 @@
+import { seedFor } from "@/core/road/field";
 import { personIn } from "@/core/road/people";
 import { standingOf } from "@/core/road/rankings";
 import { chapterOfDuel, ratingOf, type Hero, type Road } from "@/core/road/road";
@@ -13,13 +14,13 @@ export interface Row extends Standing {
   you: boolean;
 }
 
-export function nameOf(id: EntrantId, hero: Hero) {
-  return id === "you" ? hero.name : personIn(id, 1).name;
+export function nameOf(id: EntrantId, hero: Hero, event?: Tournament) {
+  return id === "you" ? hero.name : seedFor(event,id,hero.country)?.name ?? personIn(id, 1).name;
 }
 
 /** Só os inscritos do mundial têm país próprio. Os outros são da cidade da pessoa. */
-export function countryOf(id: EntrantId, hero: Hero) {
-  return (id !== "you" && personIn(id, 1).country) || hero.country;
+export function countryOf(id: EntrantId, hero: Hero, event?: Tournament) {
+  return seedFor(event,id,hero.country)?.country || (id !== "you" && personIn(id, 1).country) || hero.country;
 }
 
 export function rowsAfter(tournament: Tournament, rounds: number, road: Road, hero: Hero): Row[] {
@@ -28,8 +29,8 @@ export function rowsAfter(tournament: Tournament, rounds: number, road: Road, he
   return standingsAfter(tournament, rounds).map((standing, index) => ({
     ...standing,
     place: index + 1,
-    name: nameOf(standing.id, hero),
-    ...(standing.id === "you" ? yours : standingOf(standing.id, chapter)!),
+    name: nameOf(standing.id, hero, tournament),
+    ...(standing.id === "you" ? yours : seedFor(tournament,standing.id,hero.country) ?? standingOf(standing.id, chapter)!),
     you: standing.id === "you",
   }));
 }

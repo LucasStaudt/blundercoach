@@ -146,7 +146,7 @@ export function PlayGame({initialLevel}:{initialLevel?:string}) {
               <MatchStatus result={resultOf(game)} phase={phase} outcome={match.outcome} player={player} myTurn={myTurn} />
             }
           >
-            {report && !playing && <ReportCard report={report} />}
+            {report && !playing && <><ReportCard report={report} />{!report.helped && <Link href="/profile#chess-dna" className="text-link mt-2">See your Chess DNA</Link>}</>}
             {playing ? (
               <HelpButtons key={round} match={match} rated={progress?.rating != null} />
             ) : (

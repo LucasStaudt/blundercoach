@@ -31,7 +31,7 @@ export function TitleCard({ title, hero, onClose }: { title: Title; hero: string
             <p className="mt-2 leading-snug">{title.text}</p>
             {next && (
               <p className="mt-3 text-base text-ink-soft">
-                Next title: {next.name}, at {next.from}.
+                {title.letters ? 'Next up: the '+title.letters+' cup. Win the qualifier and all three games to earn '+next.letters+'.' : 'Next title: '+next.name+', at '+next.from+'.'}
               </p>
             )}
           </div>

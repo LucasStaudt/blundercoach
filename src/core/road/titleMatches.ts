@@ -1,4 +1,5 @@
 import type { Duel, DuelId } from "../chess/duel";
+import type { PersonId } from "./people";
 
 type Final = Pick<Duel,"start"|"player"|"goal"> & {
   letters: "NM"|"FM"|"IM"|"GM";
@@ -8,6 +9,47 @@ type Final = Pick<Duel,"start"|"player"|"goal"> & {
   rule: string;
   hint: string;
 };
+
+type Heat = Omit<Final,"letters"|"say"> & { rival: PersonId };
+type Cup = { name: string; rounds: [Heat, Heat] };
+export const CUPS: Partial<Record<DuelId,Cup>> = {
+  vance: { name:"NM Federation Cup", rounds:[
+    { rival:"tom", name:"Opposite wings", player:"black", goal:"promote",
+      start:"8/4k3/8/1p6/8/8/6P1/7K b - - 0 1",
+      rule:"Play Black and promote first.", hint:"Count the steps to b1 before moving your king." },
+    { rival:"gwen", name:"Two files", player:"white", goal:"mate",
+      start:"8/5k2/8/8/8/7R/R7/6K1 w - - 0 1",
+      rule:"Deliver mate with two rooks.", hint:"Cut off a rank, then give check with the other rook." }
+  ]},
+  decimal: { name:"FM Continental Cup", rounds:[
+    { rival:"carl", name:"A distant passer", player:"white", goal:"promote",
+      start:"8/5k2/8/P4pp1/5P2/6K1/8/8 w - - 0 1",
+      rule:"Promote before Black can break through.", hint:"Your outside passer is beyond the black king’s reach." },
+    { rival:"kit", name:"The queen’s net", player:"black", goal:"mate",
+      start:"8/8/8/2q5/5k2/8/7K/8 b - - 0 1",
+      rule:"Play Black. Mate with king and queen.", hint:"Leave the defender a move while you bring your king closer." }
+  ]},
+  fortuna: { name:"IM Masters Cup", rounds:[
+    { rival:"hugo", name:"The open file", player:"black", goal:"mate",
+      start:"3r2k1/3r1ppp/8/8/8/8/5PPP/4R1K1 b - - 0 1",
+      rule:"Play Black. Exploit the weak back rank.", hint:"Force the enemy rook to block on the first rank." },
+    { rival:"bea", name:"The reserve tempo", player:"white", goal:"promote",
+      start:"8/4k3/8/4K3/4P3/8/7P/8 w - - 0 1",
+      rule:"Promote against the lone king.", hint:"Use your h-pawn to draw the king away from the centre." }
+  ]},
+};
+
+export type Stage = 0 | 1 | 2 | 3;
+export function trial(id: DuelId, stage: Stage) {
+  if (stage === 3) return FINALS[id];
+  if (stage === 1 || stage === 2) return CUPS[id]?.rounds[stage - 1];
+}
+
+export function nextStage(id: DuelId, stage: Stage): Stage | null {
+  if (!FINALS[id] || stage === 3) return null;
+  if (!CUPS[id] || stage === 2) return 3;
+  return stage === 0 ? 1 : 2;
+}
 
 // The qualifier and its final count as a single win in the tournament and in old saves.
 export const FINALS: Partial<Record<DuelId,Final>> = {

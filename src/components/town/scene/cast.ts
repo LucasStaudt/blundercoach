@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { personIn, type PersonId } from "@/core/road/people";
+import type { Look } from "@/core/road/looks";
 import type { Resident } from "@/core/road/residents";
 import { ratingOf, replayOf, type Road } from "@/core/road/road";
 import { TITLES, titleAt } from "@/core/road/titles";
@@ -44,6 +45,8 @@ function costume(model: THREE.Object3D, color: string, hair?: string, skin?:stri
           if(h>167.0 || bindPoint.z<0.0 || (h>153.0 && value<0.16 && abs(bindPoint.x)>17.0))
             diffuseColor.rgb=mix(c,locks*(0.27+value*1.7),float(locks.g<0.99));
           else diffuseColor.rgb*=skinTone;
+        } else if (abs(bindPoint.x)>24.0 && h>55.0 && h<73.0 && bindPoint.z>-3.0) {
+          diffuseColor.rgb *= skinTone;
         } else if(h>52.0 && (bindPoint.z < -9.0 || c.g>c.r*1.03 || c.r>c.g*1.8 || c.b>c.r*1.1)) {
           diffuseColor.rgb=mix(c,cloak*(value*2.1+0.05),0.9);
         }
@@ -52,9 +55,23 @@ function costume(model: THREE.Object3D, color: string, hair?: string, skin?:stri
   });
 }
 
-export function regalia(model:THREE.Group,road:Road) {
+export function regalia(model:THREE.Group,road:Road,look:Look) {
+  const skin = new THREE.Color(look.skin);
+  // The portrait already has the default complexion painted into the texture.
+  const base = new THREE.Color("#e3ab83");
+  const tint = new THREE.Color(skin.r/base.r,skin.g/base.g,skin.b/base.b);
+  model.traverse(part=>{
+    if (!(part instanceof THREE.SkinnedMesh)) return;
+    const mat:THREE.MeshStandardMaterial = part.material;
+    if (mat.name==="Hair" || mat.name==="Locks") {
+      mat.color.set(look.hairColor).multiplyScalar(mat.name==="Locks" ? 1.55 : .9);
+    }
+    if (mat.name==="Warm skin") mat.color.copy(skin);
+    if (mat.name==="Portrait") mat.color.copy(tint);
+  });
   const veteran = replayOf(road)?.active;
   const rank = veteran ? 7 : TITLES.indexOf(titleAt(ratingOf(road)));
+  if (rank<2 && look.accent!=="#2fa877") costume(model,look.accent);
   if (!rank) return;
   const chest = model.getObjectByName("Chest")!;
   const metal = rank<2?"#c17746":rank<4?"#cadfe5":"#ffcf53";
@@ -118,14 +135,12 @@ function inhabitant(model:THREE.Group,id:PersonId,chapter:number,age:Age):Figure
 
 export async function loadCast(residents: (Resident & {stop?:string})[],chapter:number,model:boolean) {
   if(model) {
-    try {
-      const loader = new GLTFLoader();
-      const [local,victor] = await Promise.all(["local","victor"].map(name=>loader.loadAsync("/town/"+name+".glb?v=club4")));
-      return residents.map(({id,stop})=>{
-        const base = ["victor","presto","speed","decimal","sylvie","gwen","overlord","tom","kit"].includes(id)?victor:local;
-        return inhabitant(clone(base.scene) as THREE.Group,id,chapter,stop?"adult":ageOf(id,chapter));
-      });
-    } catch(error) { console.warn("Using illustrated residents",error); }
+    const loader = new GLTFLoader();
+    const [local,victor] = await Promise.all(["local","victor"].map(name=>loader.loadAsync("/town/"+name+".glb?v=club4")));
+    return residents.map(({id,stop})=>{
+      const base = ["victor","presto","speed","decimal","sylvie","gwen","overlord","tom","kit"].includes(id)?victor:local;
+      return inhabitant(clone(base.scene) as THREE.Group,id,chapter,stop?"adult":ageOf(id,chapter));
+    });
   }
   return Promise.all(residents.map(async ({id,stop})=>figure([await illustration(residentArt(id,chapter))],stop?"adult":ageOf(id,chapter))));
 }

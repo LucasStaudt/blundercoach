@@ -62,7 +62,6 @@ export interface TownOptions {
   road: Road;
   hero: Hero;
   useModel: boolean;
-  modelResidents: boolean;
   members:Member[];
   onVisitor:(guest:Visitor)=>void;
   flagUrl: string | null;
@@ -103,7 +102,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
       const {id,cell} = STOPS[stop];
       residents.push({id,cell,facing:"south",stop});
     }
-    if (options.modelResidents) {
+    if (options.useModel) {
       const available = createWorld(map,residents.map(r=>r.cell));
       const guests: (Resident & {stop:Stop})[] = [
         {id:"gwen",cell:[30,10],facing:"east",stop:"market"},
@@ -135,11 +134,19 @@ export async function createTown(options: TownOptions): Promise<Town> {
       residents.push({guest,id:styles[["street","punk","royal","shadow","star","cadet","varsity","casual"].indexOf(guest.outfit)],cell:guest.cell,facing:guest.cell[0]%2?"south":"east"});
     }
   }
-  const [hero, art, hall, cast] = await Promise.all([
-    createWalker(options.hero.look, ageIn(options.visiting ? chapterOf(road) : chapter), options.useModel,road),
+  // A missing actor asset should never leave a single sprite among 3D actors.
+  const characters = (model:boolean) => Promise.all([
+    createWalker(options.hero.look, ageIn(options.visiting ? chapterOf(road) : chapter), model, road),
+    loadCast(residents,chapter,model),
+  ]);
+  const [[hero, cast], art, hall] = await Promise.all([
+    options.useModel ? characters(true).catch(error=>{
+      signal.throwIfAborted();
+      console.warn("Using illustrated characters for this scene",error);
+      return characters(false);
+    }) : characters(false),
     villageArt(map),
     map.indoor ? hallArt() : undefined,
-    loadCast(residents,chapter,options.modelResidents),
   ]);
   signal.throwIfAborted();
   const people: Neighbor[] = [];

@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import countries from "@/core/road/federations.json";
 import world from "@/core/road/world-ranking.json";
-import brazil from "@/core/road/brazil-ranking.json";
+import { bundledRatings, type RatedPlayer as Player } from "@/core/road/rankings";
 import { browserSupabase } from "@/lib/supabase/client";
 
-type Player = { name: string; rating: number; id?: string; fed?: string };
 type Snapshot = {
   edition: string;
   countries: Record<string, Player[]>;
@@ -50,7 +49,7 @@ async function nationalList(code: string, edition: string): Promise<Player[] | n
   return Array.isArray(data?.players) ? data.players : null;
 }
 
-export function useRanking(country?: string) {
+export function useStoryRatings(country = "") {
   const { countries, world, edition, local } = useFide();
   const [loaded, setLoaded] = useState<{ key: string; rows: Player[] }>();
   const key = edition + country;
@@ -65,7 +64,7 @@ export function useRanking(country?: string) {
     return () => { active = false; };
   }, [country, edition, key, local]);
 
-  const rows: Player[] = !country ? world : loaded?.key === key ? loaded.rows :
-    local && country === "BR" ? brazil : countries[country] ?? [];
-  return { rows, edition, local };
+  const rows = local ? bundledRatings(country).country
+    : loaded?.key === key ? loaded.rows : countries[country] ?? [];
+  return { country: rows, world, edition, local };
 }

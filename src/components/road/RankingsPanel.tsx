@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flagOf } from "@/components/town/flag";
 import { useModal } from "@/components/ui/useModal";
-import { LIST_SIZE, scopesIn, topOf, yourPlace, type Entry, type Scope } from "@/core/road/rankings";
+import { LIST_SIZE, projectRanking, scopesIn, topOf, yourPlace, type Entry, type Scope } from "@/core/road/rankings";
 import { ratingOf, type Hero, type Road } from "@/core/road/road";
 import { titleAt, TITLES } from "@/core/road/titles";
 import { ChessAtlas } from "./ChessAtlas";
-import { useRanking } from "./useFide";
+import { useStoryRatings } from "./useFide";
 import { Letters } from "./Letters";
 
 const TABS: Record<Scope | "titles" | "atlas", string> = {
@@ -32,8 +32,9 @@ interface RankingsPanelProps {
 /** Os Top 100 da história e a escada de títulos. */
 export function RankingsPanel({ road, hero, chapter, onClose }: RankingsPanelProps) {
   const modal = useModal(undefined, onClose);
-  const [story, setStory] = useState(false);
-  const [tab, setTab] = useState<keyof typeof TABS>(() => yourPlace(road, chapter)?.scope ?? "city");
+  const ratings = useStoryRatings(hero.country);
+  const [story, setStory] = useState(true);
+  const [tab, setTab] = useState<keyof typeof TABS>(() => yourPlace(road, chapter, ratings)?.scope ?? "city");
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4">
       <section
@@ -55,7 +56,7 @@ export function RankingsPanel({ road, hero, chapter, onClose }: RankingsPanelPro
               key={option}
               type="button"
               aria-pressed={option === tab}
-              onClick={() => { setTab(option); setStory(false); }}
+              onClick={() => setTab(option)}
               className="min-h-11 flex-auto border-b-2 border-transparent px-2 text-sm font-semibold text-stone-300 hover:text-white aria-pressed:border-amberlight aria-pressed:text-amberlight"
             >
               {TABS[option]}
@@ -71,8 +72,9 @@ export function RankingsPanel({ road, hero, chapter, onClose }: RankingsPanelPro
             ))}
           </div>
         )}
-        {!story && (tab === "world" || (tab === "country" && hero.country))
-          ? <RealRanking key={tab} country={tab === "country" ? hero.country : undefined} />
+        {tab === "country" && !hero.country ? <p className="p-4">Choose a country in your hero profile to see national rankings.</p>
+          : tab === "world" || tab === "country"
+          ? <RealRanking key={tab + String(story)} scope={tab} ratings={ratings} hero={hero} road={story ? road : undefined} />
           : tab === "atlas" ? <div className="min-h-0 overflow-y-auto bg-paper text-ink"><ChessAtlas home={hero.country}/></div> : tab === "titles" ? <Ladder road={road} /> : <Top key={tab} scope={tab} road={road} hero={hero} chapter={chapter} />}
       </section>
     </div>
@@ -123,15 +125,36 @@ function RankingHead({ federation = false }: { federation?: boolean }) {
   );
 }
 
-function RealRanking({ country }: { country?: string }) {
-  const { edition, rows, local } = useRanking(country);
+function RealRanking({ scope, ratings, hero, road }: {
+  scope: "world" | "country";
+  ratings: ReturnType<typeof useStoryRatings>;
+  hero: Hero;
+  road?: Road;
+}) {
+  const { edition, local } = ratings;
+  const country = scope === "country" ? hero.country : undefined;
+  const original = ratings[scope];
+  const rating = road && ratingOf(road);
+  const { rows, place } = projectRanking(original, road);
+  const list = useRef<HTMLDivElement>(null);
+  const you = useRef<HTMLTableRowElement>(null);
+  useEffect(() => {
+    if (list.current && you.current) list.current.scrollTop = you.current.offsetTop - list.current.clientHeight / 2;
+  }, [place]);
   const region = country ? new Intl.DisplayNames(["en"], { type: "region" }).of(country) : "World";
   const [source, url] = !local ? ["FIDE", "https://ratings.fide.com/download_lists.phtml"]
     : !country ? ["WR Chess News", "https://wrchessnews.com/ratings"]
     : country === "BR" ? ["ChessHunter", "https://chesshunter.com/players/federation/bra"]
     : ["OpenPawn / GeorgeLiChess", "https://openpawn.org/ratings/countries"];
   return (
-    <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
+    <>
+    {road && original.length > 0 && (
+      <p className="px-4 pt-2 text-sm text-mint">
+        Campaign rating {rating} · {place ? `Simulated rank #${place}` : `${original.at(-1)!.rating + 1 - ratingOf(road)} more points to enter this list`}
+        {place && place > 1 && ` · Next up: ${original[place - 2].name} (${original[place - 2].rating})`}
+      </p>
+    )}
+    <div ref={list} tabIndex={0} className="relative min-h-0 flex-1 overflow-y-auto">
       <table className="w-full text-sm sm:text-base">
         <caption className="px-4 py-3 text-left text-sm text-stone-300">
           <strong className="text-base text-white">{region} {rows.length === 100 ? "Top 100" : "leaders"} · {edition}</strong>{" · "}
@@ -141,19 +164,21 @@ function RealRanking({ country }: { country?: string }) {
         <RankingHead federation={!country} />
         <tbody>
           {rows.map(({ name, rating, fed, id }, index) => (
-            <tr key={id ?? name} className="border-b border-white/5 hover:bg-white/5">
+            <tr key={index} ref={index + 1 === place ? you : undefined}
+              className={index + 1 === place ? "bg-[#26514f] text-mint" : "border-b border-white/5 hover:bg-white/5"}>
               <td className="w-12 py-2.5 text-center text-stone-400 tabular-nums">{index + 1}</td>
               <th scope="row" className="py-2.5 text-left font-medium">
-                {id ? <a className="hover:underline" target="_blank" rel="noreferrer"
+                {index + 1 === place ? <strong>{name} (you)</strong> : id ? <a className="hover:underline" target="_blank" rel="noreferrer"
                   href={"https://ratings.fide.com/profile/" + id}>{name}</a> : name}
               </th>
-              {!country && <td>{fed}</td>}
+              {!country && <td>{index + 1 === place ? hero.country : fed}</td>}
               <td className="py-2.5 pr-4 text-right font-semibold tabular-nums">{rating}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

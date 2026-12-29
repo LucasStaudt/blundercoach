@@ -7,15 +7,15 @@ import type { Age } from "../ages";
 import { figure, wardrobe } from "./adventurer";
 import { HALF_STEP, player } from "./rig";
 
-function traveler(model: THREE.Group, age: Age, build: Look["build"], road:Road) {
+function traveler(model: THREE.Group, age: Age, look: Look, road:Road) {
   const root = new THREE.Group();
   const height = { kid: 1.1, teen: 1.22, adult: 1.34 }[age];
   const scale = height / (.74 * 191);
   model.scale.setScalar(scale);
-  model.scale.x *= { slim: .93, medium: 1, broad: 1.12 }[build];
+  model.scale.x *= { slim: .93, medium: 1, broad: 1.12 }[look.build];
   root.add(model);
   const animate = player(model, -1);
-  regalia(model, road);
+  regalia(model, road, look);
   let yaw: number | undefined;
   let stride = 0, weight = 0;
   const stepLength = 2 * HALF_STEP * scale;
@@ -40,12 +40,8 @@ function traveler(model: THREE.Group, age: Age, build: Look["build"], road:Road)
 
 export async function createWalker(look: Look, age: Age, useModel: boolean,road:Road) {
   if (useModel) {
-    try {
-      const { scene } = await new GLTFLoader().loadAsync("/town/traveler.glb");
-      return traveler(scene, age, look.build, road);
-    } catch (error) {
-      console.warn("Traveler unavailable, using saved appearance", error);
-    }
+    const { scene } = await new GLTFLoader().loadAsync("/town/traveler.glb");
+    return traveler(scene, age, look, road);
   }
   const sprite = figure(await wardrobe(look), age, look.build);
   let phase = 0;

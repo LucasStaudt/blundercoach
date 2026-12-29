@@ -95,7 +95,7 @@ export function BlunderDNA() {
   const trend = trends(progress.coach);
   const top = weakSpots(progress.coach,book.trials)[0];
   return <Panel className="p-5">
-    <h2 className="font-display text-2xl">Blunder DNA</h2>
+    <h2 className="font-display text-2xl">Mistake patterns</h2>
     {top && <p className="note my-3"><strong>{top.sure ? "Focus" : "Early clue"} · {SKILL_NAMES[top.kind]}</strong><br/>{HABIT_NAMES[top.kind].advice}</p>}
     {trend ? <>
       <p>Games with each mistake in two groups of {trend.size}, in review order. Up to three key mistakes per game.</p>

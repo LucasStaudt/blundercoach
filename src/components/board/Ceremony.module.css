@@ -1,0 +1,51 @@
+.stage {
+  position: relative;
+  height: clamp(180px, 38dvh, 320px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #94713e, #163b37);
+}
+.podium {
+  position: absolute;
+  inset: 77% 12% 0;
+  padding: 8px;
+  background: linear-gradient(100deg,#173832,#366054,#173832);
+  border-top: 5px solid #f8d386;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.medal {
+  position: absolute;
+  left: 50%;
+  top: 39%;
+  transform: translateX(-50%);
+  border-radius: 100%;
+  width: 10%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(125deg,#b97411,#fff2aa,#dc9423);
+  color: #744313;
+  font: bold 22px Georgia,serif;
+  box-shadow: 0 0 0 3px #ffdf93, 0 5px 14px #291e10aa;
+}
+.medal::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 88%;
+  height: 72%;
+  background: #9f2731;
+  clip-path: polygon(0 0,28% 0,50% 65%,72% 0,100% 0,65% 100%,35% 100%);
+}
+.reward { padding: 18px; }
+@media (prefers-reduced-motion:no-preference) {
+  .stage { animation: lights 800ms ease-out; }
+  .medal { animation: award 1s .65s both; }
+  .reward { animation: reveal .5s 1.5s both; }
+}
+@keyframes lights { from { filter: brightness(.15); } }
+@keyframes award {
+  from { transform: translate(-50%,-450%) scale(2); opacity:0; }
+  75% { transform: translate(-50%,10%); }
+}
+@keyframes reveal { from { opacity:0; transform: translateY(12px); } }

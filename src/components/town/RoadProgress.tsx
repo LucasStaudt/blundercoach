@@ -1,6 +1,7 @@
 "use client";
 
 import { CampaignMedals } from "@/components/road/DifficultyPicker";
+import { useStoryRatings } from "@/components/road/useFide";
 import Link from "next/link";
 import { RatingChart } from "@/components/play/RatingChart";
 import { Letters } from "@/components/road/Letters";
@@ -10,19 +11,26 @@ import { Panel } from "@/components/ui/Panel";
 import { DUEL_IDS } from "@/core/chess/duel";
 import { chapterOf, ratingOf, START_RATING, storyWins } from "@/core/road/road";
 import { yourPlace } from "@/core/road/rankings";
+import { roundOf } from "@/core/road/tournament";
 import { STORY } from "@/core/road/story";
 import { titleAt } from "@/core/road/titles";
 
 /** Até onde o herói chegou, com o rating dele depois de cada duelo. */
 export function RoadProgress() {
   const road = useProgress()?.road;
+  const ratings = useStoryRatings(road?.hero?.country);
   if (!road) return null;
   const { hero, won } = road;
   const title = titleAt(ratingOf(road));
-  const place = yourPlace(road, chapterOf(road));
+  const place = yourPlace(road, chapterOf(road), ratings);
   const things = won.flatMap((duel) => {
     const { prize } = STORY[duel];
-    return "name" in prize ? [prize] : [];
+    const items = "name" in prize ? [prize] : [];
+    const event = roundOf(duel);
+    if (event && event.round === event.tournament.rounds.length) {
+      items.push({name: event.tournament.title+" gold medal", text:event.tournament.trophy});
+    }
+    return items;
   });
   return (
     <Panel id="road-to-gm" className="p-5">

@@ -1,3 +1,4 @@
+import { ChessDNA } from "@/components/coach/ChessDNA";
 import { BlunderDNA } from "@/components/road/SideQuest";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -32,6 +33,7 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
         <SignInError searchParams={searchParams} />
       </Suspense>
       <div className="mt-6 grid gap-6">
+        <ChessDNA full />
         <LevelCard />
         <Ratings />
       </div>

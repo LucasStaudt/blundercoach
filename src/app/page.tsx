@@ -1,3 +1,4 @@
+import { ChessDNA } from "@/components/coach/ChessDNA";
 import Image from "next/image";
 import Link from "next/link";
 import cidade from "@/assets/cidade.jpg";
@@ -23,7 +24,7 @@ function ModeText({ mode }: { mode: Mode }) {
         <ModeRating mode={mode.href} />
       </div>
       <p className="mt-1 leading-snug text-pretty">{mode.summary}</p>
-      <span className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-lagoon text-white px-3 font-display text-base whitespace-nowrap group-hover:bg-[#07554e] group-hover:text-white">
+      <span className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-lagoon text-white px-3 font-display text-base whitespace-nowrap group-hover:bg-[#4435a0] group-hover:text-white">
         {mode.action}
       </span>
     </>
@@ -38,22 +39,23 @@ export default function HomePage() {
   const [play, tactics, coach, powers, rpg] = MODES;
   return (
     <>
-      <Panel className="grid overflow-hidden md:grid-cols-[1fr_44%]">
+      <h1 className="sr-only">BlunderCoach</h1>
+      <ChessDNA />
+      <PickUp />
+      <Panel className="mt-6 grid overflow-hidden md:grid-cols-[1fr_44%]">
         <div className="p-5 sm:p-7">
-          <h1 className="text-balance font-display text-3xl leading-tight sm:text-4xl">Turn mistakes into your next adventure.</h1>
-          <p className="mt-3 max-w-md leading-snug">Bring a game or play your coach. Find the moves that cost you material, then face a rival who knows your habits.</p>
+          <h2 className="font-display text-3xl">Road To GM</h2>
+          <p className="mt-3 leading-snug">Start with three pawns. Win your first trophy, travel the world and outplay a rival who remembers your mistakes.</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/coach#review" className="action-main px-5">Review a game</Link>
+            <Link href={rpg.href} className="action-main px-5">Enter the campaign</Link>
             <Link href="/tactics/daily" className="action-quiet px-5">Daily Five</Link>
           </div>
           <Link href="/learn" className="text-link mt-2 text-base">New to chess? Learn the rules</Link>
         </div>
         <Link href={rpg.href} className="group relative min-h-44 overflow-hidden border-t border-ink/10 md:border-t-0 md:border-l">
           <Image src={cidade} alt="The town square in Road To GM" fill preload sizes="(min-width:768px) 45vw, 100vw" className="object-cover object-[62%_50%] transition-transform group-hover:scale-105 motion-reduce:transition-none"/>
-          <span className="absolute bottom-4 left-4 rounded-lg bg-paper px-3 py-2 font-display group-hover:bg-[#07554e] group-hover:text-white">Road To GM · Enter town →</span>
         </Link>
       </Panel>
-      <PickUp />
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel className={CARD + " " + WIDE_CARD}>
           <div className={PICTURE + " relative overflow-hidden"}>

@@ -2,6 +2,8 @@
 
 As abas World e Country abrem os rankings reais. Story preserva a classificação da campanha. Country busca até 100 jogadores ativos do país selecionado. A versão local inclui o [Top 100 brasileiro de dezembro de 2026](https://chesshunter.com/players/federation/bra) e os líderes disponíveis nos demais países. O Atlas e a viagem usam até três líderes ativos por país. A lista mundial mantém as siglas das federações. No mapa, Inglaterra, Escócia e País de Gales compartilham GB.
 
+Em Country e World, Story insere o herói na mesma lista de xadrez clássico, preservando os jogadores reais à frente em caso de empate. FIDE Classical mostra apenas a fonte. Se o herói estiver abaixo do corte, a interface informa a diferença para entrar na lista disponível. Títulos da campanha, adversários, cidade, região e galáxia pertencem ao universo fictício do jogo.
+
 ## Ativação
 
 1. Aplique `supabase/migrations/0004_fide_ratings.sql` no mesmo projeto Supabase usado pelo jogo.
