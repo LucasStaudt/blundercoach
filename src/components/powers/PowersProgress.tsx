@@ -23,7 +23,7 @@ export function PowersProgress() {
       )}
       {games.length > 1 && (
         <div className="mt-4">
-          <RatingChart points={games.map((game) => ({ rating: game.rating, note: describeGame(game) }))} unit="game" />
+          <RatingChart points={games.map((game) => ({ rating: game.rating, note: describeGame(game, true) }))} unit="game" />
         </div>
       )}
       {games.length === 0 ? (
@@ -36,7 +36,7 @@ export function PowersProgress() {
       ) : (
         <>
           <h3 className="mt-5 font-bold">Latest games</h3>
-          <LatestGames games={games} />
+          <LatestGames powers games={games} />
         </>
       )}
     </Panel>

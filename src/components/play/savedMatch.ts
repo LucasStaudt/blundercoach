@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import type { Clock } from "@/core/chess/clock";
 import { gameFrom, type Color, type Game, type MoveInput } from "@/core/chess/game";
-import { LEVELS, type Level, type LevelId } from "@/core/engine/levels";
+import { PLAY_BOTS } from "@/core/engine/playBots";
+import { type Level, type LevelId } from "@/core/engine/levels";
 
 /** Uma partida em andamento, para continuar depois de fechar ou recarregar a página. */
 export interface SavedMatch {
@@ -79,7 +80,7 @@ function parseMatch(text: string | null): SavedMatch | null {
     helped: boolean;
     clock: Clock | null;
   } | null;
-  const level = LEVELS.find(({ id }) => id === saved?.level);
+  const level = PLAY_BOTS.find(({ id }) => id === saved?.level);
   if (!saved || !level || !["white", "black"].includes(saved.player)) return null;
   const game = gameFrom(saved.moves);
   if (!game) return null;

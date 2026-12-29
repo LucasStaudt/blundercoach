@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DUEL_IDS, type StoryDuelId } from "../chess/duel";
 import { BOARDS } from "./map";
 import { peopleIn } from "./residents";
-import { chapterOfDuel, type Road } from "./road";
+import { seedFor } from "./field";
+import { finishDuel, parseRoad, mergeRoad, ratingOf, nextDuel, chapterOfDuel, type Road } from "./road";
 import { STORY } from "./story";
 import { roundOf, roundsPlayed, standingsAfter, TOURNAMENTS, writePoints, type Tournament } from "./tournament";
 
@@ -14,6 +15,32 @@ const finalOrder = (chapter: number) => standingsAfter(TOURNAMENTS[chapter]!, 3)
 describe.each([2, 3, 4])("torneio do capítulo %i", (chapter) => {
   const tournament = TOURNAMENTS[chapter]!;
   const { rounds, entrants, duels } = tournament;
+
+  it("uses seven distinct archived opponents even for small federations", () => {
+    for (const country of ["BR", "US", ""]) {
+      const field = entrants.slice(0,7).map(id => seedFor(tournament,id,country)!.name);
+      expect(new Set(field).size).toBe(7);
+    }
+  });
+
+  it("scores all results and restarts only a lost tournament", () => {
+    for (let n = 0; n < 27; n++) {
+      let road = roadBefore(duels[0] as StoryDuelId);
+      let points = 0;
+      for (const [index, id] of duels.entries()) {
+        const result = Math.floor(n / 3 ** index) % 3;
+        points += result / 2;
+        expect(nextDuel(road)).toBe(id);
+        const before = road;
+        road = mergeRoad(parseRoad(finishDuel(road,id,(["loss","draw","win"] as const)[result],index+1)),before);
+        if (!result) expect(ratingOf(road)).toBe(ratingOf(before)-20);
+        expect(standingsAfter(tournament,index+1,road).find(row => row.id === "you")?.points).toBe(points);
+      }
+      const champion = standingsAfter(tournament,3,road)[0].id === "you";
+      expect(nextDuel(road) !== duels[0]).toBe(champion);
+      if (!champion) expect(nextDuel(finishDuel(road,duels[0],"draw",4))).toBe(duels[1]);
+    }
+  });
 
   it("põe todo mundo para jogar uma vez por rodada, sem repetir adversário", () => {
     const met = new Set<string>();

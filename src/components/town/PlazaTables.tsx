@@ -1,11 +1,16 @@
-import Link from "next/link";
+import { useState } from "react";
 import { PLAZA_TABLES } from "@/core/road/map";
 import { personIn } from "@/core/road/people";
 import { standingOf } from "@/core/road/rankings";
 import { canPlay, winsIn, type Road } from "@/core/road/road";
 import { useModal } from "@/components/ui/useModal";
 
-export function PlazaTables({ road, close }: { road: Road; close: () => void }) {
+export function PlazaTables({ road, close, choose }: {
+  road: Road;
+  close: () => void;
+  choose: (table: typeof PLAZA_TABLES[number]) => boolean;
+}) {
+  const [blocked, setBlocked] = useState(false);
   const modal = useModal(undefined, close);
   const wins = winsIn(1, road);
   return (
@@ -22,7 +27,8 @@ export function PlazaTables({ road, close }: { road: Road; close: () => void }) 
             : "The Park Master is ready. Win this game to enter the regional tournament."}</p>
         </div>
         <ol className="space-y-2 p-3">
-          {PLAZA_TABLES.map(({ host, duel, game }, index) => {
+          {PLAZA_TABLES.map((table, index) => {
+            const { host, duel, game } = table;
             const locked = duel && !canPlay(road, duel);
             const won = duel && road.won.includes(duel);
             const content = <>
@@ -37,11 +43,15 @@ export function PlazaTables({ road, close }: { road: Road; close: () => void }) 
             return <li key={host}>
               {index === 3 && <h3 className="pb-2 pt-3 text-sm font-bold">Optional games · No qualification points</h3>}
               {locked ? <div className={style + " border-[#c7b99e] bg-[#ede4d2] text-[#695b48]"}>{content}</div> :
-                <Link prefetch={false} className={style + " border-[#7d946d] bg-[#e4efdc] hover:bg-[#fae093] focus-visible:bg-[#fae093]"}
-                  href={duel ? "/road-to-gm/duel/" + duel : "/road-to-gm/nemesis"}>{content}</Link>}
+                <button type="button" className={style + " w-full text-left border-[#7d946d] bg-[#e4efdc] hover:bg-[#fae093] focus-visible:bg-[#fae093]"}
+                  onClick={() => {
+                    if (choose(table)) close();
+                    else setBlocked(true);
+                  }}>{content}</button>}
             </li>;
           })}
         </ol>
+        {blocked && <p role="alert" className="px-4 pb-2 text-sm">The path is blocked. Try again in a moment.</p>}
         <p className="px-4 pb-3 text-xs">Opponent ratings are fictional.</p>
       </div>
     </section>

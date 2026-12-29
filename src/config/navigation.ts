@@ -10,41 +10,44 @@ export interface Mode {
   action: string;
 }
 
-/** Modos de jogo, na ordem em que aparecem no menu e na página inicial. */
-export const MODES: Mode[] = [
-  {
-    href: "/play",
-    name: "Play",
-    piece: "p",
-    summary: "A game against the computer, at the level you choose. No account needed.",
-    action: "Play a game",
-  },
-  {
-    href: "/tactics",
-    name: "Tactics",
-    piece: "r",
-    summary: "Find the winning move, if there is one. Sometimes it's only a ghost, and that's yours to spot.",
-    action: "Trust your eyes",
-  },
-  {
-    href: "/coach",
-    name: "Coach",
-    piece: "b",
-    summary: "Play a coach who learns your game, stops you when you slip, and helps you fix it.",
-    action: "Meet your coach",
-  },
-  {
-    href: "/powers",
-    name: "Powers",
-    piece: "q",
-    summary: "Chess with one power: charge it with your moves, then unleash it on any square.",
-    action: "Pick your power",
-  },
-  {
-    href: "/road-to-gm",
-    name: "Road To GM",
-    piece: "n",
-    summary: "A chess RPG in 3D. Start with just a king and pawns, and win the other pieces.",
-    action: "Enter the town",
-  },
-];
+export const play: Mode = {
+  href: "/play",
+  name: "Play",
+  piece: "p",
+  summary: "A game against the computer, at the level you choose. No account needed.",
+  action: "Play a game",
+};
+
+export const tactics: Mode = {
+  href: "/tactics",
+  name: "Tactics",
+  piece: "r",
+  summary: "Find the winning move, if there is one. Sometimes it's only a ghost, and that's yours to spot.",
+  action: "Trust your eyes",
+};
+
+export const coach: Mode = {
+  href: "/coach",
+  name: "Coach",
+  piece: "b",
+  summary: "Play a coach who learns your game, stops you when you slip, and helps you fix it.",
+  action: "Meet your coach",
+};
+
+export const powers: Mode = {
+  href: "/powers",
+  name: "Powers",
+  piece: "q",
+  summary: "Chess with one power: charge it with your moves, then unleash it on any square.",
+  action: "Pick your power",
+};
+
+export const rpg: Mode = {
+  href: "/road-to-gm",
+  name: "Road To GM",
+  piece: "n",
+  summary: "A chess RPG in 3D. Start with just a king and pawns, and win the other pieces.",
+  action: "Enter the town",
+};
+
+export const MODES: Mode[] = [rpg, coach, play, powers, tactics];

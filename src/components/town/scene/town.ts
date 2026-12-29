@@ -5,6 +5,7 @@ import { citySeed, district, seededRandom } from "@/core/road/district";
 import { CHAIR, chairIsKept } from "@/core/road/chapters/chair";
 import { mapOf, type Cell, type Door, type PlaceId } from "@/core/road/map";
 import { personIn, type PersonId } from "@/core/road/people";
+import { seedFor } from "@/core/road/field";
 import { standingOf } from "@/core/road/rankings";
 import { FEWER_FRIENDS, peopleIn, type Resident } from "@/core/road/residents";
 import { chapterOf, type Hero, type Road } from "@/core/road/road";
@@ -84,6 +85,7 @@ export interface Town {
   /** Fala com quem está ao lado. */
   talk: () => void;
   walkTo: (stop:Stop | "square") => void;
+  walkToTable: (host: PersonId) => boolean;
   followObjective: () => void;
   /** Em uma cena com mais gente, passa a palavra. Na mesa, cada um toma o seu lugar. */
   speak: (person: PersonId) => void;
@@ -308,6 +310,19 @@ export async function createTown(options: TownOptions): Promise<Town> {
     else options.onTalk(person.id);
   }
 
+  function walkToTable(id: PersonId) {
+    if (talking || left) return false;
+    const host = people.find(p => !p.guest && !p.stop && p.id === id);
+    if (!host) return false;
+    const path = pathToTalk(world, next ?? here, host.cell);
+    if (!path) return false;
+    canvas.focus({ preventScroll: true });
+    eager = false;
+    goal = host;
+    route = path;
+    return true;
+  }
+
   function click(event: MouseEvent) {
     canvas.focus({ preventScroll: true });
     if (talking) return;
@@ -320,12 +335,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
       .sort((a, b) => a.distance - b.distance);
     if (tables.length) {
       const table = tables.find(({ board }) => distanceTo(board, x, y) < Math.min(30, touched?.distance ?? Infinity));
-      const host = table && people.find(p => !p.guest && !p.stop && p.id === table.host);
-      if (host) {
-        goal = host;
-        route = pathToTalk(world, from, host.cell) ?? [];
-        return;
-      }
+      if (table && walkToTable(table.host)) return;
     }
     if (touched?.distance < TOUCH_REACH) {
       goal = touched.person;
@@ -456,7 +466,12 @@ export async function createTown(options: TownOptions): Promise<Town> {
     let shown: Tip = null;
     if(person?.guest) shown={cell:person.cell,height:2.14,label:person.guest.nickname+" · "+(person.guest.kind==="npc"?"NPC":"Player")+" · "+person.guest.rating};
     else if (person?.stop) shown = {cell:person.cell,height:2.14,label:STOPS[person.stop].action};
-    else if (person) shown = { cell: person.cell, height: 2.14, label: `Talk to ${[standingOf(person.id, chapter)?.letters, personIn(person.id, chapter).name].filter(Boolean).join(" ")}` };
+    else if (person) {
+      const player = seedFor(tournament,person.id,options.hero.country);
+      const name = player?.name ?? personIn(person.id,chapter).name;
+      const title = player ? player.letters : standingOf(person.id,chapter)?.letters;
+      shown = { cell:person.cell, height:2.14, label:"Talk to " + [title,name].filter(Boolean).join(" ") };
+    }
     else if (free && map.scoreboard && atScoreboard()) shown = { cell: map.scoreboard, height: 1, label: "See the standings" };
     for (const { badge, board } of plaques) {
       const { x, y } = view.onScreen(board, 0.12);
@@ -513,6 +528,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
   // A placa de vídeo prepara os materiais sem travar a página.
   await renderer.compileAsync(scene, view.camera);
   const town: Town = {
+    walkToTable,
     talk() {
       if (!talking && !next) greet();
     },

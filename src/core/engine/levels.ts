@@ -1,6 +1,7 @@
 import type { Sight } from "./sight";
 
-export type LevelId = "beginner" | "learner" | "casual" | "club" | "trapster" | "tournament" | "expert";
+export type LevelId = "beginner" | "learner" | "casual" | "club" | "trapster" | "tournament" | "expert"
+  | "penny" | "blitz" | "professor" | "decimal" | "fortuna";
 
 export interface Level {
   id: LevelId;

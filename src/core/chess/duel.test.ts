@@ -42,7 +42,7 @@ describe("duelos", () => {
     const dance = ["e1f1", "e8f8", "f1e1", "f8e8"];
     const game = play(DUELS.bishop.start, ...dance, ...dance);
     expect(duelResultOf(PAWNS, game)).toEqual({ kind: "held" });
-    expect(duelOutcomeOf(PAWNS, game)).toBe("loss");
+    expect(duelOutcomeOf(PAWNS, game)).toBe("draw");
   });
 
   it("o Bispo para de se distrair quando um peão passa do meio", () => {

@@ -9,6 +9,7 @@ import { PIECES_OF, SkinIcon } from "@/components/skins/SkinShape";
 import { useChosenSet } from "@/components/skins/useSkins";
 import type { Color, MoveInput, Promotion } from "@/core/chess/game";
 import { useBoardKeys } from "./useBoardKeys";
+import { useBoardNotes } from "./useBoardNotes";
 
 const PROMOTIONS: { piece: Promotion; name: string }[] = [
   { piece: "q", name: "Queen" },
@@ -45,8 +46,8 @@ interface GameBoardProps {
   orientation: Color;
   /** Lances que dá para escolher agora. Vazio deixa o tabuleiro parado. */
   moves: readonly MoveInput[];
-  /** Lance marcado para sair assim que o adversário responder. */
-  premove?: MoveInput | null;
+  /** Fila de lances planejados, na ordem de execução. */
+  premoves?: readonly MoveInput[];
   /** Casas para destacar como dica. */
   hint?: readonly string[];
   /** Uma seta de um lance que alguém está mostrando. */
@@ -69,7 +70,7 @@ export function GameBoard({
   fen,
   orientation,
   moves,
-  premove,
+  premoves = [],
   hint = [],
   arrow = null,
   lastMove,
@@ -101,7 +102,6 @@ export function GameBoard({
   }
 
   function handleSquare(square: string) {
-    if (premove) onCancelPremove?.();
     if (powers) return void tryMove(square, square);
     if (selected && selected !== square && tryMove(selected, square)) return;
     const movable = moves.some((move) => move.from === square);
@@ -112,13 +112,14 @@ export function GameBoard({
   const progress = useProgress();
   const board = progress ? equippedBoard(progress.road,progress.board) : DEFAULT_BOARD;
   const keys = useBoardKeys(orientation, handleSquare);
+  const notes = useBoardNotes(fen, orientation);
   // O Next guarda as páginas visitadas, então pode haver mais de um tabuleiro no documento.
   const id = useId();
   const occupied = readPieces(fen);
   const styles: Record<string, CSSProperties> = {};
   if (lastMove) styles[lastMove.from] = styles[lastMove.to] = LAST_MOVE;
   if (checkedSquare) styles[checkedSquare] = CHECK;
-  if (premove) styles[premove.from] = styles[premove.to] = PREMOVE;
+  for (const move of premoves) styles[move.from] = styles[move.to] = PREMOVE;
   for (const square of hint) styles[square] = { ...styles[square], ...HINT };
   if (powers) {
     for (const { to } of moves) styles[to] = { ...styles[to], ...(occupied.has(to) ? AIM : SPOT) };
@@ -128,11 +129,29 @@ export function GameBoard({
     styles[to] = { ...styles[to], ...(occupied.has(to) ? CAPTURE : TARGET) };
   }
 
+  for (const mark of notes.marks) {
+    styles[mark.startSquare] = { ...styles[mark.startSquare], backgroundColor: mark.color };
+  }
   if (keys.cursor) styles[keys.cursor] = { ...styles[keys.cursor], boxShadow: CURSOR };
 
+  function cancelQueue() {
+    setSelection(null);
+    onCancelPremove?.();
+  }
+
   return (
+    <>
     <div
       {...keys.props}
+      {...(!promotion && notes.handlers)}
+      onContextMenu={event => event.preventDefault()}
+      onKeyDown={event => {
+        if (event.key !== "Escape") return keys.props.onKeyDown(event);
+        notes.clear();
+        notes.setDrawing(false);
+        setPromoting(null);
+        cancelQueue();
+      }}
       role="application"
       aria-label="Chessboard. Move with the arrow keys and press Enter to choose a square."
       className="relative shadow-block"
@@ -168,15 +187,15 @@ export function GameBoard({
             ),
           }),
           allowDrawingArrows: false,
-          arrows: arrow ? [{ startSquare: arrow.from, endSquare: arrow.to, color: "var(--color-sun)" }] : [],
+          arrows: arrow ? [...notes.arrows, { startSquare: arrow.from, endSquare: arrow.to, color: "var(--color-sun)" }] : notes.arrows,
           allowDragging: moves.length > 0,
           canDragPiece: ({ square }) => moves.some((move) => move.from === square && move.to !== square),
           onSquareClick: ({ square }) => handleSquare(square),
-          onSquareRightClick: () => onCancelPremove?.(),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && tryMove(sourceSquare, targetSquare),
         }}
       />
+      {notes.drawing && <div className="absolute inset-0 z-10 touch-none cursor-crosshair" />}
       {board.effects && lastMove && !powers && <MoveEffect key={fen} id={board.id} to={lastMove.to} side={orientation}/>}
       {children}
       {promotion && (
@@ -185,9 +204,9 @@ export function GameBoard({
           aria-label="Choose a piece to promote to"
           className="absolute inset-0 z-10 grid place-items-center bg-ink/60 p-3"
         >
-          <div className="rounded-xl bg-paper shadow-xl p-4 text-center">
+          <div className="w-full max-w-sm rounded-xl bg-paper shadow-xl p-2 text-center sm:p-4">
             <p className="font-display text-xl">Promote to…</p>
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-4 gap-1 sm:gap-2">
               {PROMOTIONS.map(({ piece, name }) => (
                 <button
                   key={piece}
@@ -197,9 +216,9 @@ export function GameBoard({
                     setPromoting(null);
                     onMove({ from: promotion.from, to: promotion.to, promotion: piece });
                   }}
-                  className="option px-1 py-2 text-base font-semibold"
+                  className="option min-w-0 px-0 py-2 text-xs font-semibold sm:text-base"
                 >
-                  <SkinIcon set={set} piece={piece} color={orientation} className="mx-auto size-12" />
+                  <SkinIcon set={set} piece={piece} color={orientation} className="mx-auto size-10 sm:size-12" />
                   {name}
                 </button>
               ))}
@@ -215,6 +234,20 @@ export function GameBoard({
         </div>
       )}
     </div>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 text-sm text-white">
+      {premoves.length > 0 && <>
+        <span aria-live="polite" className="min-w-0 flex-[1_1_9rem] break-words">
+          {premoves.length === 1 ? "Premove" : "Premoves"} · {premoves.map(m => m.from + "–" + m.to).join(" · ")}
+        </span>
+        <button type="button" className="min-h-11 font-bold underline" onClick={cancelQueue}>Cancel queue</button>
+      </>}
+      <button type="button" aria-pressed={notes.drawing} className="hidden min-h-11 font-bold [@media(any-pointer:coarse)]:block"
+        onClick={() => { setSelection(null); notes.setDrawing(!notes.drawing); }}>
+        {notes.drawing ? "Done drawing" : "Draw"}
+      </button>
+      {notes.drawing && <button type="button" className="min-h-11 underline" onClick={notes.clear}>Clear</button>}
+    </div>
+    </>
   );
 }
 

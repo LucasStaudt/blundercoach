@@ -6,7 +6,7 @@ import { writePlace } from "@/components/road/placeText";
 import type { DuelId } from "@/core/chess/duel";
 import { yourPlace } from "@/core/road/rankings";
 import Link from "next/link";
-import { LABEL, difficultyOf, ratingOf, type Hero, type Road } from "@/core/road/road";
+import { LABEL, difficultyOf, peakOf, ratingOf, type Hero, type Road } from "@/core/road/road";
 import { STORY } from "@/core/road/story";
 import { titleAt } from "@/core/road/titles";
 
@@ -32,7 +32,7 @@ interface HeroCardProps {
 export function HeroCard({ road, hero, chapter, onEdit, onRankings }: HeroCardProps) {
   const team = teamOf(road.won);
   const rating = ratingOf(road);
-  const title = titleAt(rating);
+  const title = titleAt(peakOf(road));
   const place = yourPlace(road, chapter, useStoryRatings(hero.country));
   return (
     <>

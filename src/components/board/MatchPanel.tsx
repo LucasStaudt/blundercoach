@@ -9,9 +9,7 @@ import { ClockFace } from "./ClockFace";
 import type { Match } from "./useMatch";
 
 /** O que o painel precisa saber de uma partida. O modo Powers tem a sua própria. */
-export type PanelMatch = Pick<Match, "clock" | "engineFailed" | "game" | "player" | "playing" | "myTurn" | "retry"> & {
-  premove?: Match["premove"];
-};
+export type PanelMatch = Pick<Match, "clock" | "engineFailed" | "game" | "player" | "playing" | "myTurn" | "retry">;
 
 interface MatchPanelProps {
   match: PanelMatch;
@@ -28,7 +26,7 @@ interface MatchPanelProps {
 
 /** Painel ao lado do tabuleiro durante a partida, igual em todos os modos. */
 export function MatchPanel({ match, training, scan, title, subtitle, status, next, children }: MatchPanelProps) {
-  const { clock, engineFailed, game, player, playing, premove } = match;
+  const { clock, engineFailed, game, player, playing } = match;
   // No celular, durante a partida, isto já está na faixa em cima do tabuleiro.
   const inStrip = playing ? "max-md:hidden" : "";
   return (
@@ -48,11 +46,6 @@ export function MatchPanel({ match, training, scan, title, subtitle, status, nex
         )}
       </div>
       {!playing && next && <div className="md:hidden">{next}</div>}
-      {premove && (
-        <p className="mt-2 text-base">
-          Premove set: {premove.from}–{premove.to}. Click the board to cancel.
-        </p>
-      )}
       {engineFailed && (
         <ActionButton onClick={match.retry} main>
           Try again

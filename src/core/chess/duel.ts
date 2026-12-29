@@ -262,7 +262,7 @@ export type DuelResult =
 /** O jeito de perder um duelo. Cada um rende uma dica diferente. */
 export type DuelLoss = "outrun" | "mated" | "no-pawns" | "held";
 
-/** Empate conta como derrota. Nos duelos de peões, também perde quem fica sem nenhum. */
+/** O empate encerra a partida. Nos duelos de peões, também perde quem fica sem nenhum. */
 export function duelResultOf({ player, goal }: Pick<Duel, "player" | "goal">, game: Game): DuelResult {
   const promoted = goal === "promote" ? game.moves.findIndex((move) => move.promotion) : -1;
   if (promoted >= 0) return { kind: moverOf(game, promoted) === player ? "promoted" : "outrun" };
@@ -279,6 +279,7 @@ export function duelResultOf({ player, goal }: Pick<Duel, "player" | "goal">, ga
 export function duelOutcomeOf(duel: Pick<Duel, "player" | "goal">, game: Game): Outcome | null {
   const { kind } = duelResultOf(duel, game);
   if (kind === "playing") return null;
+  if (kind === "held") return "draw";
   return kind === "promoted" || kind === "mate" || kind === "survived" ? "win" : "loss";
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Panel } from "@/components/ui/Panel";
-import { LEVELS } from "@/core/engine/levels";
+import { PLAY_BOTS } from "@/core/engine/playBots";
 import type { RatedGame } from "@/core/progress/progress";
 import { describeGame } from "./gameText";
 import { Marks } from "./Marks";
@@ -12,7 +12,7 @@ import { useProgress } from "./useProgress";
 
 const RECENT = 5;
 
-export function LatestGames({ games }: { games: readonly RatedGame[] }) {
+export function LatestGames({ games, powers = false }: { games: readonly RatedGame[]; powers?: boolean }) {
   return (
     <ol className="mt-2 overflow-hidden rounded-lg bg-stone-50">
       {games
@@ -20,7 +20,7 @@ export function LatestGames({ games }: { games: readonly RatedGame[] }) {
         .reverse()
         .map((game) => (
           <li key={game.at} className="flex justify-between gap-3 px-3 py-1 even:bg-stone-100">
-            <span className="first-letter:uppercase">{describeGame(game)}</span>
+            <span className="first-letter:uppercase">{describeGame(game, powers)}</span>
             <span>{game.rating}</span>
           </li>
         ))}
@@ -57,10 +57,10 @@ export function PlayProgress() {
         </>
       )}
       <h3 className="mt-5 font-bold">
-        Pawns won: {total} of {LEVELS.length * 3}
+        Pawns won: {total} of {PLAY_BOTS.length * 3}
       </h3>
       <ul className="mt-2 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-        {LEVELS.map(({ id, name }) => (
+        {PLAY_BOTS.map(({ id, name }) => (
           <li key={id} className="flex items-center justify-between gap-3">
             {name}
             <Marks count={marks[id]} />

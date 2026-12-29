@@ -2,7 +2,7 @@ import type { Seed } from "@/core/road/field";
 import { useStoryRatings } from "@/components/road/useFide";
 import { personIn, type PersonId } from "@/core/road/people";
 import { placeOf, standingOf, yourPlace } from "@/core/road/rankings";
-import { ratingOf, type Hero, type Road } from "@/core/road/road";
+import { peakOf, ratingOf, type Hero, type Road } from "@/core/road/road";
 import { titleAt, type Title } from "@/core/road/titles";
 import { PlayerFlag } from "@/components/town/PlayerFlag";
 import { Letters } from "./Letters";
@@ -21,7 +21,7 @@ export function Versus({ seed, rival, road, hero, chapter }: VersusProps) {
   const standing = seed ?? standingOf(rival, chapter);
   const place = placeOf(rival, road, chapter);
   const yours = yourPlace(road, chapter, useStoryRatings(hero.country));
-  const title = titleAt(ratingOf(road));
+  const title = titleAt(peakOf(road));
   return (
     <dl className="mt-4 overflow-hidden rounded-lg bg-stone-50 leading-tight">
       <Player

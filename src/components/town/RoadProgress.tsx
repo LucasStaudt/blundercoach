@@ -9,7 +9,7 @@ import { writePlace } from "@/components/road/placeText";
 import { useProgress } from "@/components/play/useProgress";
 import { Panel } from "@/components/ui/Panel";
 import { DUEL_IDS } from "@/core/chess/duel";
-import { chapterOf, ratingOf, START_RATING, storyWins } from "@/core/road/road";
+import { chapterOf, peakOf, ratingOf, START_RATING, storyWins } from "@/core/road/road";
 import { yourPlace } from "@/core/road/rankings";
 import { roundOf } from "@/core/road/tournament";
 import { STORY } from "@/core/road/story";
@@ -21,7 +21,7 @@ export function RoadProgress() {
   const ratings = useStoryRatings(road?.hero?.country);
   if (!road) return null;
   const { hero, won } = road;
-  const title = titleAt(ratingOf(road));
+  const title = titleAt(peakOf(road));
   const place = yourPlace(road, chapterOf(road), ratings);
   const things = won.flatMap((duel) => {
     const { prize } = STORY[duel];
@@ -50,7 +50,7 @@ export function RoadProgress() {
                 {place && `, ${writePlace(place)}`}
               </p>
               <p className="text-base">
-                {storyWins(road)} of {DUEL_IDS.length} duels won
+                {storyWins(road)} of {DUEL_IDS.length} stages cleared
               </p>
             </div>
             <strong className="font-display text-3xl tabular-nums">{ratingOf(road)}</strong>
@@ -60,7 +60,8 @@ export function RoadProgress() {
               <RatingChart
                 points={[
                   { rating: START_RATING, note: "the day you arrived" },
-                  ...won.map((duel, index) => ({ rating: ratingOf({ hero, won: won.slice(0, index + 1) }), note: `won "${STORY[duel].title}"` })),
+                  ...won.map((duel, index) => ({ rating: ratingOf({ hero, won: won.slice(0, index + 1) }), note: `cleared "${STORY[duel].title}"` })),
+                  { rating: ratingOf(road), note: "current rating" },
                 ]}
                 unit="duel"
                 first={0}

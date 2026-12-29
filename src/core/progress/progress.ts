@@ -1,7 +1,8 @@
 import { DEFAULT_BOARD, parseBoard, type BoardChoice } from "../skins/boards";
 import { EMPTY_RIVALS, parseRivals, type RivalProgress } from "../coach/rivalSync";
 import type { Outcome } from "@/core/chess/game";
-import { LEVELS, type Level, type LevelId } from "../engine/levels";
+import { PLAY_BOTS } from "../engine/playBots";
+import { type Level, type LevelId } from "../engine/levels";
 import { EMPTY_COACH, parseCoach, type CoachProgress } from "../coach/habits";
 import { parseAnswers, type OpeningAnswer } from "../openings/training";
 import { EMPTY_TACTICS, parseTactics, type TacticsProgress } from "../tactics/record";
@@ -134,7 +135,7 @@ export function parseProgress(text: string | null): Progress {
   try {
     const saved = JSON.parse(text ?? "null");
     if (saved?.version !== 1) return EMPTY_PROGRESS;
-    const ids = LEVELS.map(({ id }) => id);
+    const ids = PLAY_BOTS.map(({ id }) => id);
     const elements = parseRated(saved.elements);
     const progress = {
       version: 1 as const,
@@ -171,7 +172,7 @@ function parseRated(saved: Partial<RatedMode> | undefined): RatedMode {
       games
         .filter(
           (game) =>
-            LEVELS.some(({ id }) => id === game?.level) &&
+            PLAY_BOTS.some(({ id }) => id === game?.level) &&
             ["win", "loss", "draw"].includes(game.outcome) &&
             isTime(game.at) &&
             isRating(game.rating),

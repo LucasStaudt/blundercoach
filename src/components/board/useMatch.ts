@@ -23,7 +23,7 @@ import {
   type MoveInput,
   type Outcome,
 } from "@/core/chess/game";
-import { playPremove, premoveOptions } from "@/core/chess/premove";
+import { playPremove, premoveOptions, previewPremoves } from "@/core/chess/premove";
 import { chooseMove, depthOf, type Candidate, type Sight } from "@/core/engine/sight";
 import { Stockfish } from "@/core/engine/stockfish";
 
@@ -71,7 +71,7 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
   const [player, setPlayer] = useState<Color>("white");
   const [game, setGame] = useState<Game>(() => createGame(start));
   const [engineFailed, setEngineFailed] = useState(false);
-  const [premove, setPremove] = useState<MoveInput | null>(null);
+  const [queue, setQueue] = useState<MoveInput[]>([]);
   const [clock, setClock] = useState<Clock | null>(null);
   const [helped, setHelped] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
@@ -133,7 +133,7 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
   /** Abre uma partida nova ou uma que tinha ficado pela metade. Se a vez é do adversário, `wakeUp` pede o lance. */
   function open(state: MatchState) {
     match.current++;
-    setPremove(null);
+    setQueue([]);
     setRound((value) => value + 1);
     setEngineFailed(false);
     setPlayer(state.player);
@@ -154,7 +154,7 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
 
   function takeBack() {
     match.current++;
-    setPremove(null);
+    setQueue([]);
     setHint(null);
     setHelped(true);
     setEngineFailed(false);
@@ -182,7 +182,7 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
 
   function leave(next: Exclude<MatchPhase, "playing">) {
     match.current++;
-    setPremove(null);
+    setQueue([]);
     setEngineFailed(false);
     setHint(null);
     const now = Date.now();
@@ -194,14 +194,15 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
   const judged = judge(game, player);
   const outcome: Outcome | null = phase === "resigned" ? "loss" : phase === "flagged" ? outcomeOnTime(game, player) : judged;
   const playing = phase === "playing" && !judged;
-  const myTurn = playing && turnOf(game) === player && !premove;
-  const premoveDue = playing && turnOf(game) === player ? premove : null;
+  const myTurn = playing && turnOf(game) === player && !queue.length;
+  const premoveDue = playing && turnOf(game) === player ? queue[0] : null;
 
   // Na vez de quem joga, um premove marcado sempre sai ou é descartado. Vale também para o
   // que chega depois da resposta, como o de uma peça que ainda estava sendo arrastada.
   const releasePremove = useEffectEvent((move: MoveInput) => {
-    setPremove(null);
+    if (move !== premoveDue) return;
     const next = playPremove(game, move);
+    setQueue(next ? queue.slice(1) : []);
     if (next) advance(next, player);
   });
   useEffect(() => {
@@ -240,12 +241,14 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
     return () => clearTimeout(timer);
   }, [ticking, player]);
 
+  const preview = playing ? previewPremoves(game, player, queue) : game.fen;
   let moves = NO_MOVES;
   if (myTurn) moves = legalMoves(game);
-  else if (playing) moves = premoveOptions(game, player);
+  else if (playing) moves = premoveOptions({ ...game, fen: preview }, player);
 
   function handleMove(move: MoveInput) {
-    if (!myTurn) return setPremove(move);
+    if (!playing) return;
+    if (!myTurn) return setQueue(previous => [...previous, move]);
     const next = playMove(game, move);
     if (next) advance(next, player);
   }
@@ -258,7 +261,6 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
     outcome,
     playing,
     myTurn,
-    premove: playing ? premove : null,
     engineFailed,
     round,
     helped,
@@ -286,14 +288,14 @@ export function useMatch({ opponent, repertoire, start, judge, distraction, sift
     retry: () => void reply(game, player),
     /** O que o tabuleiro precisa saber. Use `round` como key para limpar a escolha entre partidas. */
     board: {
-      fen: game.fen,
+      fen: preview,
       moves,
-      premove: playing ? premove : null,
+      premoves: playing ? queue : [],
       hint: playing ? hintSquares(hint) : [],
       lastMove: game.moves.at(-1),
       checkedSquare: checkedKing(game),
       onMove: handleMove,
-      onCancelPremove: () => setPremove(null),
+      onCancelPremove: () => setQueue([]),
     },
   };
 }

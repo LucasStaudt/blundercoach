@@ -16,11 +16,11 @@ interface GameShellProps {
 export function GameShell({ board, panel, strip, finished, phone = "board-first" }: GameShellProps) {
   const onPhone = { "board-first": "", "panel-first": "max-md:order-last", "panel-only": "max-md:hidden" }[phone];
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div data-game-shell="" className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-8 lg:grid-cols-[minmax(0,1fr)_clamp(21rem,35vw,28rem)]">
       {/* Baixa o motor enquanto a pessoa escolhe, para a primeira resposta não esperar por ele. */}
       <link rel="prefetch" href={ENGINE_BINARY_URL} as="fetch" />
       <div
-        className={`mx-auto w-full max-w-[min(100%,calc(100dvh-11rem),40rem)] lg:max-w-[min(100%,calc(100dvh-5rem),40rem)] ${onPhone}`}
+        className={`mx-auto min-w-0 w-full max-w-[clamp(17.5rem,calc(100dvh-11rem),40rem)] lg:max-w-[clamp(17.5rem,calc(100dvh-5rem),40rem)] ${onPhone}`}
       >
         {strip && <div className="mb-2 md:hidden">{strip}</div>}
         {board}

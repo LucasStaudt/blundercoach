@@ -25,8 +25,7 @@ export function NavLinks() {
               }`}
             >
               <TrailIcon name={href} className="size-6 shrink-0" />
-              {active && <span aria-hidden="true" className="absolute top-1 right-2 size-1.5 rotate-45 rounded-[1px] bg-amberlight lg:top-1/2 lg:right-4 lg:-translate-y-1/2" />}
-              {name}
+              <span>{name}</span>
             </Link>
           </li>
         );

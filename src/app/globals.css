@@ -34,6 +34,31 @@ body {
   color: var(--color-ink);
 }
 
+/* Reserve the same 72px whether the labels are open or closed. */
+@media (min-width: 64rem) {
+  body:has(main [data-game-shell]:not([hidden] *)) [data-sidebar] {
+    width: 4.5rem;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    white-space: nowrap;
+  }
+  body:has(main [data-game-shell]:not([hidden] *)) [data-sidebar] a > svg {
+    flex-shrink: 0;
+  }
+  body:has(main [data-game-shell]:not([hidden] *)) [data-sidebar]:not(:hover, :focus-within) a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  body:has(main [data-game-shell]:not([hidden] *)) [data-sidebar]:is(:hover, :focus-within) {
+    width: 14rem;
+    margin-right: -9.5rem;
+    box-shadow: 10px 0 24px rgb(0 0 0 / 24%);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: 3px;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useModal } from "@/components/ui/useModal";
 import { Letters } from "@/components/road/Letters";
 import type { Hero, Road } from "@/core/road/road";
-import { roundsPlayed, writePoints, type EntrantId, type Pairing, type Tournament } from "@/core/road/tournament";
+import { resultsAt, roundsPlayed, writePoints, type EntrantId, type Pairing, type Tournament } from "@/core/road/tournament";
 import { flagOf } from "./flag";
 import { countryOf, nameOf, rowsAfter } from "./standings";
 
@@ -37,9 +37,9 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
               ? trophy
               : played === 0
                 ? welcome
-                : `Round ${played} of ${rounds.length} is over. You won, so you play on.`}
+                : `Round ${played} of ${rounds.length} is over. A win scores 1, a draw ½ and a loss 0.`}
           </p>
-          {seedFor(tournament,tournament.entrants[0],hero.country) && <p className="mt-2 text-sm text-ink-soft">Simulated games and results. Player ratings from the December 2026 archive.</p>}
+          {seedFor(tournament,tournament.entrants[0],hero.country) && <p className="mt-2 text-sm text-ink-soft">Simulated games. Opponent ratings from the December 2026 archive. Bot strength follows your difficulty setting.</p>}
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
             <section>
               <h3 className="font-display text-lg">{played === 0 ? "Players" : over ? "Final standings" : "Standings"}</h3>
@@ -47,7 +47,7 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
             </section>
             <div className={`grid content-start gap-4 ${played === 0 ? "max-sm:order-first" : ""}`}>
               {!over && <Games tournament={tournament} title={`Round ${played + 1}`} pairings={rounds[played]} hero={hero} flags={flags} />}
-              {played > 0 && <Games tournament={tournament} title={`Round ${played} results`} pairings={rounds[played - 1]} hero={hero} flags={flags} done />}
+              {played > 0 && <Games tournament={tournament} title={`Round ${played} results`} pairings={resultsAt(tournament,played - 1,road)} hero={hero} flags={flags} done />}
             </div>
           </div>
         </div>
@@ -64,22 +64,23 @@ export function TournamentPanel({ tournament, road, hero, onClose }: TournamentP
   );
 }
 
-export function RoundReport({ tournament, road, hero }: Omit<TournamentPanelProps, "onClose">) {
-  const played = roundsPlayed(tournament, road);
+export function RoundReport({ tournament, road, hero, completed }: Omit<TournamentPanelProps, "onClose"> & {completed?:number}) {
+  const played = completed ?? roundsPlayed(tournament, road);
   const me = rowsAfter(tournament, played, road, hero).find(row => row.you);
   if (!me || !played) return null;
   return (
     <section className="mt-3 rounded-xl bg-stone-50 p-3 text-sm" aria-label="Tournament results">
       <h2 className="font-bold">{tournament.title} · {played}/{tournament.rounds.length}</h2>
       <p className="mb-2 text-lagoon">
-        {played === tournament.rounds.length ? "Champion" : "Place #" + me.place}
+        {played === tournament.rounds.length && me.place === 1 ? "Champion" : "Place #" + me.place}
         {" · "}{writePoints(me.points)} {me.points === 1 ? "point" : "points"}
         {" · "}Tiebreak {writePoints(me.tiebreak)}
       </p>
+      {played === tournament.rounds.length && me.place !== 1 && <p className="mb-2 font-bold">Tournament over. Return to the hall for a new attempt.</p>}
       <Standings tournament={tournament} played={played} road={road} hero={hero} />
       <details className="mt-1">
         <summary className="py-2 font-semibold text-lagoon">Other boards &amp; tiebreaks</summary>
-        <Games tournament={tournament} title={`Round ${played} results`} pairings={tournament.rounds[played - 1]} hero={hero} flags={tournament.flags} done />
+        <Games tournament={tournament} title={`Round ${played} results`} pairings={resultsAt(tournament,played - 1,road)} hero={hero} flags={tournament.flags} done />
         <p className="mt-2 text-ink-soft">Ties are broken by the total points of the opponents you have played, then by entry order.</p>
       </details>
     </section>

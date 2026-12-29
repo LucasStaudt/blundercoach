@@ -17,7 +17,7 @@ export function Ratings() {
       <p className="mt-1">One for each mode, because each one asks for something different.</p>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {MODES.map(({ href, name, piece }) => (
-          <li key={href} className="max-sm:last:col-span-2">
+          <li key={href} className="max-sm:first:col-span-2">
             <a href={href.replace("/", "#")} className="option flex h-full flex-col justify-between p-3 leading-tight">
               <span className="flex items-center gap-1.5 text-base font-bold">
                 <PieceIcon piece={piece} className="size-6 shrink-0" />

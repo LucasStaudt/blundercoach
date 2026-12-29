@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { gameFrom, type Color, type Game, type Outcome } from "@/core/chess/game";
-import { LEVELS, type LevelId } from "@/core/engine/levels";
+import { PLAY_BOTS } from "@/core/engine/playBots";
+import { type LevelId } from "@/core/engine/levels";
 
 /** As últimas partidas terminadas no Play, para o treinador poder olhar. */
 export interface FinishedGame {
@@ -27,7 +28,7 @@ export function readFinishedGames(): readonly FinishedGame[] {
     const saved: FinishedGame[] = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     current = saved.flatMap((entry) => {
       const game = gameFrom(entry.game.moves);
-      const known = LEVELS.some(({ id }) => id === entry.level);
+      const known = PLAY_BOTS.some(({ id }) => id === entry.level);
       return game && known ? [{ ...entry, game }] : [];
     });
   } catch {

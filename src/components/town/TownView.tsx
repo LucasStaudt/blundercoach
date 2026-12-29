@@ -26,7 +26,7 @@ import { seedFor } from "@/core/road/field";
 import { personIn, play, talkWith, type PersonId, type Talk } from "@/core/road/people";
 import { placeOf, standingOf } from "@/core/road/rankings";
 import { peopleIn } from "@/core/road/residents";
-import { chapterOf, EPILOGUE_CHAPTER, nextStop, ratingOf, winsIn, type Hero, type Road } from "@/core/road/road";
+import { chapterOf, EPILOGUE_CHAPTER, nextStop, peakOf, ratingOf, winsIn, type Hero, type Road } from "@/core/road/road";
 import { CHAPTER_OPENING, GO_TO_HALL, NOTHING_LEFT, STORY } from "@/core/road/story";
 import { titleAt } from "@/core/road/titles";
 import { hasTravelPass, roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
@@ -66,7 +66,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const [choice, setChoice] = useState(() => {
     try { return localStorage.getItem(preference); } catch { return null; }
   });
-  const useModel = choice !== "2d";
+  const useModel = choice === "3d";
   const [attempt, setAttempt] = useState(0);
   const [walked, setWalked] = useState(false);
   const replay = replayOf(road);
@@ -341,7 +341,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
           aria-hidden="true"
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-full border border-[#d4ae65] bg-[#241c16]/95 px-1.5 text-sm text-[#ffdf96] leading-snug font-bold whitespace-nowrap tabular-nums group-data-covered/town:invisible"
         >
-          <Letters letters={titleAt(rating).letters} />
+          <Letters letters={titleAt(peakOf(road)).letters} />
           {rating}
         </p>
         {/* A ponta gira para o lado do rival quando ele está fora da cena. */}
@@ -406,7 +406,13 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
         )}
         {status === "ready" && sheet && <TournamentPanel tournament={tournament} road={road} hero={hero} onClose={closeSheet} />}
         {status === "ready" && ranking && <RankingsPanel road={road} hero={hero} chapter={chapter} onClose={closeRankings} />}
-        {plaza && tables && <PlazaTables road={road} close={() => setTables(false)} />}
+        {plaza && tables && <PlazaTables road={road} close={() => setTables(false)}
+          choose={({ host, duel }) => {
+            if (status !== "failed") return town.current?.walkToTable(host) ?? false;
+            // Keep the accessible shortcut when WebGL could not open the village.
+            router.push(duel ? "/road-to-gm/duel/" + duel : "/road-to-gm/nemesis");
+            return true;
+          }} />}
         {status === "ready" && !person && !scene && !covered && (
           <>
             {replay?.active && <Link href="/road-to-gm/training" className="absolute bottom-3 right-3 rounded border border-amber-400 bg-stone-900 px-3 py-2 font-bold text-amber-200">★ Training room</Link>}

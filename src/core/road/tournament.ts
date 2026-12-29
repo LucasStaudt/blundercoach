@@ -1,11 +1,11 @@
 import type { DuelId } from "../chess/duel";
 import type { PersonId } from "./people";
-import type { Road } from "./road";
+import { recordOf, type Road } from "./road";
 
 /** Quem joga um torneio. "you" é a pessoa. */
 export type EntrantId = "you" | PersonId;
 /** Os pontos do primeiro da dupla: vitória, empate ou derrota. */
-type Score = 1 | 0.5 | 0;
+export type Score = 1 | 0.5 | 0;
 
 export interface Pairing {
   players: readonly [EntrantId, EntrantId];
@@ -20,11 +20,7 @@ export interface Standing {
   tiebreak: number;
 }
 
-/**
- * Um torneio suíço de três rodadas e oito inscritos. A mesa 1 é sempre a da pessoa, contra o rival do
- * duelo da vez. Quem perde o duelo joga de novo, então ela chega à rodada seguinte com todos os pontos,
- * e os outros resultados podem ser fixos.
- */
+/** Fixed pairings. Only the simulated boards have predetermined results. */
 export interface Tournament {
   duels: readonly DuelId[];
   title: string;
@@ -43,8 +39,8 @@ const REGIONAL: Tournament = {
   duels: ["speed", "theory", "champion"],
   title: "Regional tournament",
   champion: "Regional champion!",
-  trophy: "Three wins, a trophy and an open ticket. You can now visit any country and return whenever you like.",
-  welcome: "Eight players, three rounds. Win all three games to earn the regional trophy and an open ticket to travel the world.",
+  trophy: "First place earns you a trophy and an open ticket. You can now visit any country and return whenever you like.",
+  welcome: "Eight players, three rounds. Win 1 point, draw ½, lose 0. First place wins the trophy. Ties go to the highest sum of opponents’ points, then entry order.",
   entrants: ["champion", "theory", "speed", "gwen", "carl", "tom", "kit", "you"],
   rounds: [
     [
@@ -72,8 +68,8 @@ const NATIONAL: Tournament = {
   duels: ["presto", "penny", "vance"],
   title: "National championship",
   champion: "National champion!",
-  trophy: "Three wins out of three. The national trophy is yours, and so is its fanfare.",
-  welcome: "Eight players, three rounds, no roof problems. A win is worth one point, a draw half a point. Win your game to move on to the next round.",
+  trophy: "The national trophy is yours, and so is its fanfare.",
+  welcome: "Eight players, three rounds. Win 1 point, draw ½, lose 0. First place wins the trophy. Ties go to the highest sum of opponents’ points, then entry order.",
   entrants: ["vance", "penny", "presto", "gwen", "speed", "tom", "victor", "you"],
   rounds: [
     [
@@ -102,8 +98,8 @@ const WORLD: Tournament = {
   flags: true,
   title: "World championship",
   champion: "World champion!",
-  trophy: "Three wins out of three. The best player on the planet is you.",
-  welcome: "Eight players from around the world, three rounds, one planet. Win your game to move on to the next round. Please don't feed the sponsor.",
+  trophy: "The best player on the planet is you.",
+  welcome: "Eight players, three rounds. Win 1 point, draw ½, lose 0. First place wins the trophy. Ties go to the highest sum of opponents’ points, then entry order.",
   entrants: ["sylvie", "fortuna", "decimal", "bea", "hugo", "kit", "carl", "you"],
   rounds: [
     [
@@ -135,7 +131,18 @@ export function hasTravelPass(road: Road) {
 }
 
 export function roundsPlayed({ duels }: Tournament, road: Road) {
+  const scores = recordOf(road)?.scores[duels[0]];
+  if (scores) return scores.length === duels.length && !hasCup(duels, road) ? 0 : scores.length;
   return duels.filter((duel) => road.won.includes(duel)).length;
+}
+
+function hasCup(duels: readonly DuelId[], road: Road) {
+  return duels.every(id => road.won.includes(id));
+}
+
+export function resultsAt(event: Tournament, index: number, road?: Road): readonly Pairing[] {
+  const score = road && recordOf(road)?.scores[event.duels[0]]?.[index];
+  return event.rounds[index].map(pair => score !== undefined && pair.players[0] === "you" ? {...pair, score} : pair);
 }
 
 /** Em que torneio e em que rodada este duelo é jogado, contando a partir de 1. */
@@ -145,8 +152,9 @@ export function roundOf(duel: DuelId) {
 }
 
 /** A classificação depois de tantas rodadas, do primeiro ao último. */
-export function standingsAfter({ entrants, rounds: all }: Tournament, rounds: number): Standing[] {
-  const games = all.slice(0, rounds).flat();
+export function standingsAfter(event: Tournament, rounds: number, road?: Road): Standing[] {
+  const { entrants } = event;
+  const games = event.rounds.slice(0, rounds).flatMap((_, i) => resultsAt(event, i, road));
   const pointsOf = (id: EntrantId) =>
     games.reduce((total, { players, score }) => total + (players[0] === id ? score : players[1] === id ? 1 - score : 0), 0);
   const rivalsOf = (id: EntrantId) =>

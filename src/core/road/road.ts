@@ -1,4 +1,5 @@
-import { isTime } from "../progress/limits";
+import { roundOf, roundsPlayed, standingsAfter, TOURNAMENTS, type Score } from "./tournament";
+import { isTime, isRating } from "../progress/limits";
 import { DUEL_IDS, SIDE_DUEL_IDS, type DuelId } from "../chess/duel";
 import { COUNTRIES, NO_COUNTRY } from "./countries";
 import { parseLook, type Look } from "./looks";
@@ -18,7 +19,17 @@ type Runs = Partial<Record<Difficulty, readonly DuelId[]>>;
 
 type Replay = { started: number; switched: number; active: boolean; stored: readonly DuelId[] };
 type Replays = Partial<Record<Difficulty, Replay>>;
+type RecordKey = Difficulty | `${Difficulty}+`;
+interface RunRecord {
+  at: number;
+  started: number;
+  rating: number;
+  peak: number;
+  scores: Partial<Record<DuelId, Score[]>>;
+}
+type Records = Partial<Record<RecordKey, RunRecord>>;
 export interface Road {
+  records?: Records;
   replays?: Replays;
   difficulty?: Difficulty;
   selectedAt?: number;
@@ -59,8 +70,12 @@ export function winsIn(chapter: number, { won }: Road) {
 }
 
 /** O próximo duelo da história, ou null quando ela acabou. */
-export function nextDuel({ won }: Road): DuelId | null {
-  return DUEL_IDS.find((id) => !won.includes(id)) ?? null;
+export function nextDuel(road: Road): DuelId | null {
+  const id = DUEL_IDS.find(id => !road.won.includes(id));
+  if (!id) return null;
+  const event = roundOf(id)?.tournament;
+  if (!event) return id;
+  return event.duels[roundsPlayed(event, road)] ?? id;
 }
 
 /** Quantos duelos da história ela já venceu, sem contar os de fora da ordem. */
@@ -98,20 +113,21 @@ export function allWins(road: Road) {
   return new Set(DIFFICULTIES.flatMap(mode => [...winsAt(road, mode), ...road.replays?.[mode]?.stored ?? []]));
 }
 
-function campaign(hero: Hero | null, mode: Difficulty, at: number, runs: Runs, replays?: Replays): Road {
+function campaign(hero: Hero | null, mode: Difficulty, at: number, runs: Runs, replays?: Replays, records?: Records): Road {
+  const data = records && Object.keys(records).length ? {records} : {};
   const otherRuns: Runs = {};
   for (const key of DIFFICULTIES) {
     if (key !== mode && runs[key]?.length) otherRuns[key] = runs[key];
   }
   const won = runs[mode] ?? [];
-  if (replays && Object.keys(replays).length) return {hero, won, difficulty: mode, selectedAt: at, otherRuns, replays};
-  if (mode === "medium" && !at && !Object.keys(otherRuns).length) return {hero, won};
-  return {hero, won, difficulty: mode, selectedAt: at, otherRuns};
+  if (replays && Object.keys(replays).length) return {...data, hero, won, difficulty: mode, selectedAt: at, otherRuns, replays};
+  if (mode === "medium" && !at && !Object.keys(otherRuns).length) return {...data, hero, won};
+  return {...data, hero, won, difficulty: mode, selectedAt: at, otherRuns};
 }
 
 export function selectDifficulty(road: Road, mode: Difficulty, at: number) {
   if (mode === difficultyOf(road)) return road;
-  return campaign(road.hero, mode, at, {...road.otherRuns, [difficultyOf(road)]: road.won}, road.replays);
+  return campaign(road.hero, mode, at, {...road.otherRuns, [difficultyOf(road)]: road.won}, road.replays, road.records);
 }
 
 const knownWins = (list: unknown) => Array.isArray(list)
@@ -149,7 +165,17 @@ export function mergeRoad(a: Road, b: Road): Road {
     runs[mode] = newest.active ? extra : base;
     replays[mode] = { ...newest, stored: newest.active ? base : extra };
   }
-  return campaign(a.hero ?? b.hero, difficultyOf(last), last.selectedAt ?? 0, runs, replays);
+  const records: Records = {};
+  for (const mode of DIFFICULTIES) {
+    for (const key of [mode, `${mode}+`] as const) {
+      const started = key === mode ? 0 : replays[mode]?.started;
+      const latest = [a.records?.[key], b.records?.[key]]
+        .filter((r): r is RunRecord => !!r && r.started === started)
+        .sort((x,y) => y.at - x.at)[0];
+      if (latest) records[key] = latest;
+    }
+  }
+  return campaign(a.hero ?? b.hero, difficultyOf(last), last.selectedAt ?? 0, runs, replays, records);
 }
 
 /** Lê o que foi salvo. O texto pode ter sido mexido, então nada é dado como certo. */
@@ -166,6 +192,22 @@ export function parseRoad(saved: unknown): Road {
     if (DUEL_IDS.every(id => (r.active ? stored : runs[key])?.includes(id)))
       replays[key] = { started:r.started, switched:r.switched, active:r.active, stored };
   }
+  const records: Records = {};
+  for (const difficulty of DIFFICULTIES) {
+    for (const key of [difficulty, `${difficulty}+`] as const) {
+      const r = (saved as Road | null)?.records?.[key];
+      if (!r || r.started !== (key === difficulty ? 0 : replays[difficulty]?.started) ||
+          !isTime(r.started) || !isTime(r.at) || !isRating(r.rating) || !isRating(r.peak) || r.peak < r.rating) continue;
+      const scores: RunRecord["scores"] = {};
+      for (const event of Object.values(TOURNAMENTS)) {
+        if (!event) continue;
+        const id = event.duels[0], list = r.scores?.[id];
+        if (Array.isArray(list) && list.length > 0 && list.length <= event.duels.length &&
+            list.every(x => x === 0 || x === 0.5 || x === 1)) scores[id] = [...list];
+      }
+      records[key] = {at:r.at, started:r.started, rating:r.rating, peak:r.peak, scores};
+    }
+  }
   const name = typeof hero?.name === "string" ? cleanName(hero.name) : "";
   const look = parseLook(hero?.look);
   const country = hero?.country ?? NO_COUNTRY;
@@ -173,13 +215,13 @@ export function parseRoad(saved: unknown): Road {
       name && look
         ? { name, look, country: COUNTRIES.includes(country) ? country : NO_COUNTRY }
         : null,
-    mode, isTime(selectedAt) ? selectedAt : 0, runs, replays,
+    mode, isTime(selectedAt) ? selectedAt : 0, runs, replays, records,
   );
 }
 
 export const START_RATING = 400;
 /**
- * O rating do personagem depois de cada duelo. Faz parte da história e só sobe. Do capítulo 3 ao GM,
+ * O rating do personagem depois de cada duelo. Metas de progresso para a primeira vitória. Do capítulo 3 ao GM,
  * cada vitória passa de um título: 2000, 2200, 2300, 2400 e 2500.
  */
 const RATINGS: Record<DuelId, number> = {
@@ -191,8 +233,52 @@ const RATINGS: Record<DuelId, number> = {
   scout: 2900, inspector: 2950, overlord: 3000,
 };
 
-export function ratingOf({ won }: Road) {
+function milestone({ won }: Road) {
   // The two opening badges give the same milestones in either order.
   return Math.max(START_RATING, ...won.map(duel =>
     duel === "bishop" && !won.includes("kid") ? RATINGS.kid : RATINGS[duel]));
+}
+
+function recordKey(road: Road): RecordKey {
+  return replayOf(road)?.active ? `${difficultyOf(road)}+` : difficultyOf(road);
+}
+
+export function recordOf(road: Road) {
+  const record = road.records?.[recordKey(road)];
+  return record?.started === (replayOf(road)?.active ? replayOf(road)?.started : 0) ? record : undefined;
+}
+
+export const ratingOf = (road: Road) => recordOf(road)?.rating ?? milestone(road);
+export const peakOf = (road: Road) => recordOf(road)?.peak ?? milestone(road);
+
+export function finishDuel(road: Road, id: DuelId, outcome: "win" | "draw" | "loss", at: number): Road {
+  if (!canPlay(road,id) || road.won.includes(id)) return road;
+  const event = roundOf(id)?.tournament;
+  const previous = recordOf(road);
+  const scores = {...previous?.scores};
+  const won = outcome === "win";
+  const value = ratingOf(road);
+  let rating = outcome === "loss" ? Math.max(100, value - 20) : value;
+  let next = road;
+  if (event) {
+    const played = roundsPlayed(event,road);
+    const key = event.duels[0];
+    const prior = scores[key]?.slice(0,played) ?? Array<Score>(played).fill(1);
+    scores[key] = [...prior, won ? 1 : outcome === "draw" ? 0.5 : 0];
+    if (won) rating = Math.max(value, RATINGS[id]);
+  } else if (won) {
+    next = winDuel(road,id);
+    rating = Math.max(value, milestone(next));
+  }
+  const record = {at, started:replayOf(road)?.active ? replayOf(road)!.started : 0,
+    rating, peak:Math.max(peakOf(road),rating), scores};
+  next = {...next, records:{...road.records, [recordKey(road)]:record}};
+  if (event && scores[event.duels[0]]?.length === event.duels.length) {
+    if (standingsAfter(event,event.duels.length,next)[0].id === "you") {
+      return event.duels.reduce(winDuel,next);
+    }
+    // Older saves used individual wins to track the unfinished edition.
+    return {...next, won:next.won.filter(duel => !event.duels.includes(duel))};
+  }
+  return next;
 }

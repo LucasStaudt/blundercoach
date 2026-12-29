@@ -3,7 +3,7 @@ import { CHAIR, chairIsKept } from "./chapters/chair";
 import { BOARDS, PLAZA_TABLES } from "./map";
 import type { PersonId } from "./people";
 import { DUELS_PER_CHAPTER, EPILOGUE_CHAPTER, winsIn, type Road } from "./road";
-import { TOURNAMENTS } from "./tournament";
+import { roundsPlayed, TOURNAMENTS } from "./tournament";
 
 type Facing = "north" | "south" | "east" | "west";
 
@@ -101,7 +101,7 @@ function hallPeople(road: Road, chapter: number): Resident[] {
   const tournament = TOURNAMENTS[chapter];
   if (!tournament) return chapter === 5 ? LEGENDS : [];
   const last = tournament.rounds.length - 1;
-  const played = winsIn(chapter, road);
+  const played = roundsPlayed(tournament, road);
   // Depois da final, todos ficam onde terminaram.
   const seated = tournament.rounds[Math.min(played, last)].flatMap(({ players }, board) =>
     players.map((id, side): Resident | null => {

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { flagOf } from "@/components/town/flag";
 import { useModal } from "@/components/ui/useModal";
 import { LIST_SIZE, projectRanking, scopesIn, topOf, yourPlace, type Entry, type Scope } from "@/core/road/rankings";
-import { ratingOf, type Hero, type Road } from "@/core/road/road";
+import { peakOf, ratingOf, type Hero, type Road } from "@/core/road/road";
 import { titleAt, TITLES } from "@/core/road/titles";
 import { ChessAtlas } from "./ChessAtlas";
 import { useStoryRatings } from "./useFide";
@@ -225,7 +225,7 @@ function summary(entries: readonly Entry[], place: number, road: Road) {
 /** Os títulos, do começo ao topo, com o que falta. */
 function Ladder({ road }: { road: Road }) {
   const rating = ratingOf(road);
-  const current = titleAt(rating);
+  const current = titleAt(peakOf(road));
   return (
     <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
       <ol className="flex flex-col-reverse">

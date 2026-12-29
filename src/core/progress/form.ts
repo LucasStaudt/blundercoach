@@ -57,7 +57,7 @@ const CURVE = { base: -2140, slope: -1045 };
 const LOWEST = 100;
 const HIGHEST = 2400;
 /** Quanto uma partida só costuma errar o rating da pessoa. */
-const SPREAD = 620;
+export const SINGLE_GAME_SPREAD = 620;
 /** Por mais partidas que haja, a conta não acerta mais do que isso. */
 const FLOOR = 160;
 
@@ -76,7 +76,7 @@ export function estimateRating(form: readonly FormGame[]): Estimate | null {
   const moves = recent.reduce((sum, game) => sum + game.moves, 0);
   const loss = recent.reduce((sum, game) => sum + game.loss * game.moves, 0) / moves;
   const rating = ratingFromLoss(loss);
-  const margin = Math.max(SPREAD / Math.sqrt(recent.length), FLOOR);
+  const margin = Math.max(SINGLE_GAME_SPREAD / Math.sqrt(recent.length), FLOOR);
   return { rating: round(rating), low: round(clamp(rating - margin)), high: round(clamp(rating + margin)) };
 }
 

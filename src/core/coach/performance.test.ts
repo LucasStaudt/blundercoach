@@ -1,7 +1,23 @@
 import { expect, it } from "vitest";
 import { createGame, playNotation, positionsOf } from "../chess/game";
 import { gamePerformance } from "../progress/form";
-import { performance } from "./performance";
+import { decisionPerformance, performance } from "./performance";
+
+it("does not boost the estimate with forced or already decided moves", () => {
+  const choice = { loss: .03, forced: false, before: 0 };
+  const moves = Array(10).fill(choice);
+  const forced = { ...choice, loss: 0, forced: true };
+  const routine = { ...choice, loss: 0, before: -1200 };
+  expect(decisionPerformance([...moves, forced, routine])).toEqual(decisionPerformance(moves));
+  expect(decisionPerformance([...moves.slice(1), forced]).rating).toBeNull();
+  expect(decisionPerformance([...moves, { ...routine, before: 1200, loss: .6 }]).decisions).toBe(11);
+});
+
+it("distinguishes repeated mistakes from small losses with the same average", () => {
+  const move = (loss: number) => ({loss, before: 0, forced: false});
+  const uneven = [...Array(8).fill(move(0)), move(.12), move(.12)];
+  expect(decisionPerformance(Array(10).fill(move(.024))).rating!).toBeGreaterThan(decisionPerformance(uneven).rating!);
+});
 
 it("scores both sides from the viewer's perspective without rating a short game", () => {
   const game = playNotation(playNotation(createGame(), "e4")!, "e5")!;

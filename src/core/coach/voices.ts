@@ -2,7 +2,7 @@ import type { Fact, FactKind, PieceName } from "./facts";
 import type { MoveIdea } from "./hints";
 import type { Thought } from "./notebook";
 
-type CoachId = "mabel" | "gus";
+type CoachId = "mabel" | "gus" | "fun" | "boost";
 
 /** Um treinador é só um jeito de falar. O que ele diz vem sempre do mesmo fato. */
 export interface Coach {
@@ -51,7 +51,7 @@ const both = ([first, second]: readonly [PieceName, PieceName]) =>
 /** Gentil e sem termos técnicos. */
 const MABEL: Coach = {
   id: "mabel",
-  name: "Mabel",
+  name: "Patient Coach",
   style: "Patient. Plain words, no jargon.",
   greeting: "Hello! Bring me a game, and we'll look at it together.",
   openingsGreeting: "I'll play a move, and you answer. If it goes wrong, we go back and try again.",
@@ -181,7 +181,7 @@ const MABEL: Coach = {
 /** Veterano de clube: resmunga do lance, nunca da pessoa, e usa os termos do xadrez. */
 const GUS: Coach = {
   id: "gus",
-  name: "Gus",
+  name: "Grumpy Coach",
   style: "Grumpy club veteran. Real chess terms.",
   greeting: "Forty years at the club, and I've seen every blunder. Let's see yours.",
   openingsGreeting: "Everybody has a plan until move three. Pick a first move, and I'll test yours.",
@@ -340,4 +340,42 @@ export const THOUGHT_NAMES: Record<Thought, { asked: string; told: string }> = {
   rushed: { asked: "I moved too fast", told: "you moved too fast" },
 };
 
-export const COACHES: readonly Coach[] = [MABEL, GUS];
+
+const FUN: Coach = {
+  ...MABEL, id: "fun", name: "Playful Coach", style: "Jokes about the position, never about you.",
+  greeting: "Your king called. He’d like a roof and three pawns.",
+  openingsGreeting: "Let’s get those knights out before they start charging rent.",
+  right: "That’s the move! Someone wake up the crowd.",
+  wrong: "Plot twist. What can they take if you do that?",
+  clean: "No big mistakes. My red pen just filed for unemployment.",
+  explain: fact => ({
+    "missed-mate": "The curtain was ready to fall!", "allowed-mate": "The king needs an exit plan.",
+    "loose-piece": "The gift shop is open.", "bad-trade": "Let’s check that receipt.",
+    fork: "Two pieces, one very hungry attacker.", "lost-material": "Time for an inventory check.",
+    "missed-material": "Free samples on the board!", "worse-position": "A little trouble in the kingdom."
+  })[fact.kind] + " " + MABEL.explain(fact),
+  hint: idea => "Detective work! " + MABEL.hint(idea),
+  reason: idea => "Case closed. " + MABEL.reason(idea),
+  training: { ...MABEL.training, greeting: "I’ve hidden a few banana peels on this board.",
+    stop: "Freeze! Let’s rewind the tape.", fixed: "Nice save. We’ll keep that take.",
+    passed: "You saw my trap! I want a refund.", clean: "No stops. My whistle stayed in my pocket.",
+    goodbye: "Same board next time. Different traps." }
+};
+
+const BOOST: Coach = {
+  ...MABEL, id: "boost", name: "Motivating Coach", style: "Small goals and encouragement.",
+  greeting: "Let’s find one move you’d play differently next time. That’s progress.",
+  openingsGreeting: "Try your favorite opening. We’ll build confidence one move at a time.",
+  right: "You found it! Remember what tipped you off.",
+  wrong: "Take another shot. Start with their biggest threat.",
+  clean: "You kept it together all game. Keep that routine.",
+  explain: fact => MABEL.explain(fact) + " Try it again from here while the idea is fresh.",
+  hint: idea => "One step at a time. " + MABEL.hint(idea),
+  reason: idea => "Remember this pattern. " + MABEL.reason(idea),
+  training: { ...MABEL.training, greeting: "Let’s catch one threat you usually miss.",
+    stop: "Here’s a chance to improve.", fixed: "You made the adjustment. That’s progress.",
+    passed: "You spotted the trap on your own!", clean: "You stayed focused from start to finish.",
+    goodbye: "Take one idea from this game into the next one." }
+};
+
+export const COACHES: readonly Coach[] = [MABEL, FUN, BOOST, GUS];

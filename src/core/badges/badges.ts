@@ -1,3 +1,4 @@
+import { PLAY_BOTS } from "../engine/playBots";
 import { LEVELS } from "../engine/levels";
 import type { Progress, RatedGame } from "../progress/progress";
 import { ratingsOf } from "../progress/ratings";
@@ -72,7 +73,7 @@ const GIANT = 200;
 /** Compara com o rating de antes da partida, que é o que ficou da anterior. */
 function beatGiant(games: readonly RatedGame[]) {
   return games.some(({ level, outcome }, index) => {
-    const opponent = LEVELS.find(({ id }) => id === level)!;
+    const opponent = PLAY_BOTS.find(({ id }) => id === level)!;
     return index > 0 && outcome === "win" && opponent.rating - games[index - 1].rating >= GIANT;
   });
 }
@@ -236,8 +237,8 @@ export const GROUPS: readonly BadgeGroup[] = [
       {
         id: "fullJar",
         name: "Full Jar",
-        text: "Every pawn from every opponent. The lid barely closes.",
-        how: `Win all ${LEVELS.length * 3} pawns`,
+        text: "Your first jar of pawns. The lid barely closes.",
+        how: `Earn ${LEVELS.length * 3} pawns in Play`,
         href: "/play",
         goal: ({ marks }) => ({
           have: Object.values(marks).reduce<number>((sum, count) => sum + count, 0),

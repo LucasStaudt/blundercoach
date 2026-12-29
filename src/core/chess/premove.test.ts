@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGame, parseEngineMove, playMove, type Color, type Game } from "./game";
-import { playPremove, premoveOptions } from "./premove";
+import { playPremove, premoveOptions, previewPremoves } from "./premove";
 
 function play(...moves: string[]): Game {
   return moves.reduce((game, uci) => {
@@ -17,6 +17,22 @@ const targets = (game: Game, player: Color, from: string) =>
     .sort();
 
 describe("premove", () => {
+  it("encadeia o mesmo cavalo sem alterar a partida real", () => {
+    const game = play("e2e4");
+    const first = { from: "g1", to: "f3" };
+    const second = { from: "f3", to: "g5" };
+    const preview = { ...game, fen: previewPremoves(game, "white", [first]) };
+    expect(targets(preview, "white", "f3")).toContain("g5");
+    expect(targets(preview, "white", "g1")).toEqual([]);
+    expect(previewPremoves(game, "white", [first, second]).split("/")[3]).toBe("6N1");
+    expect(game).toEqual(play("e2e4"));
+  });
+
+  it("projeta o roque das pretas e permite continuar com a torre", () => {
+    const game = play("e2e4", "e7e5", "g1f3", "g8f6", "b1c3", "f8c5", "d2d3");
+    const fen = previewPremoves(game, "black", [{ from:"e8", to:"g8" }, { from:"f8", to:"e8" }]);
+    expect(fen.split("/")[0]).toBe("rnbqr1k1");
+  });
   it("segue o jeito de cada peça andar, mesmo com o caminho ocupado", () => {
     const game = play("e2e4");
     expect(targets(game, "white", "g1")).toEqual(["e2", "f3", "h3"]);

@@ -8,8 +8,8 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
   const coach = useCoach();
   return (
     <fieldset className="mt-3">
-      <legend className="font-bold">Your coach</legend>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <legend className="font-bold">How do you want to be coached?</legend>
+      <div className="mt-2 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
         {COACHES.map((option) => (
           <label
             key={option.id}
@@ -22,13 +22,14 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
               checked={option.id === coach.id}
               onChange={() => chooseCoach(option)}
             />
-            <strong className="block">{option.name}</strong>
-            <span className="text-base">{option.style}</span>
+            <strong className="block">{option.name.replace(" Coach", "")}</strong>
+            <span className="block mt-1 text-sm">{option.style}</span>
           </label>
         ))}
       </div>
       <p aria-live="polite" className="note mt-3">
-        “{openings ? coach.openingsGreeting : coach.greeting}”
+        <span className="block text-sm font-semibold">{openings ? "Before practice" : "When you miss a move"}</span>
+        “{openings ? coach.openingsGreeting : coach.wrong}”
       </p>
     </fieldset>
   );

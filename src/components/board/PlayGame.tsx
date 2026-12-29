@@ -15,7 +15,8 @@ import type { TimeControl } from "@/core/chess/clock";
 import { outcomeOf, resultOf, type Color, type Game, type Outcome } from "@/core/chess/game";
 import { gameId, recordReading } from "@/core/coach/habits";
 import { keepOwnGames, keepSlips, ownGame } from "@/core/coach/notebook";
-import { LEVELS, nearestLevel, type Level } from "@/core/engine/levels";
+import { PLAY_BOTS, suggestedBot } from "@/core/engine/playBots";
+import { type Level } from "@/core/engine/levels";
 import type { ScoredPosition } from "@/core/engine/scoring";
 import { reviewGame } from "@/core/engine/review";
 import { playedOn } from "@/core/badges/record";
@@ -31,9 +32,9 @@ export function PlayGame({initialLevel}:{initialLevel?:string}) {
   const [choice, setChoice] = useState<ColorChoice>("white");
   const [control, setControl] = useState<TimeControl | null>(null);
   const progress = useProgress();
-  const [chosen, setLevel] = useState<Level | null>(() => LEVELS.find(level => level.id === initialLevel) ?? null);
+  const [chosen, setLevel] = useState<Level | null>(() => PLAY_BOTS.find(level => level.id === initialLevel) ?? null);
   // Sem escolha, sugere o adversário mais parecido com a pessoa.
-  const level = chosen ?? nearestLevel(progress?.rating?.value ?? 0);
+  const level = chosen ?? suggestedBot(progress?.rating?.value ?? 0);
   const saved = playMatch.useSaved();
   const [report, setReport] = useState<(GameReport & { scan?: ScoredPosition[] }) | null>(null);
   const match = useMatch({ opponent: level.sight, judge: outcomeOf, onEnd: finish });

@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { personIn, type PersonId } from "@/core/road/people";
 import type { Look } from "@/core/road/looks";
 import type { Resident } from "@/core/road/residents";
-import { ratingOf, replayOf, type Road } from "@/core/road/road";
+import { peakOf, replayOf, type Road } from "@/core/road/road";
 import { TITLES, titleAt } from "@/core/road/titles";
 import { ageOf, type Age } from "../ages";
 import { figure, residentArt, type Figure } from "./adventurer";
@@ -70,7 +70,7 @@ export function regalia(model:THREE.Group,road:Road,look:Look) {
     if (mat.name==="Portrait") mat.color.copy(tint);
   });
   const veteran = replayOf(road)?.active;
-  const rank = veteran ? 7 : TITLES.indexOf(titleAt(ratingOf(road)));
+  const rank = veteran ? 7 : TITLES.indexOf(titleAt(peakOf(road)));
   if (rank<2 && look.accent!=="#2fa877") costume(model,look.accent);
   if (!rank) return;
   const chest = model.getObjectByName("Chest")!;

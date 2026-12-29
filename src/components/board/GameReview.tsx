@@ -7,7 +7,7 @@ import { SCAN_DEPTH } from "@/core/coach/analysis";
 import { grades, performance } from "@/core/coach/performance";
 import { scorePositions, type ScoredPosition } from "@/core/engine/scoring";
 import { Stockfish } from "@/core/engine/stockfish";
-import { MIN_MOVES } from "@/core/progress/form";
+import { MIN_MOVES, SINGLE_GAME_SPREAD } from "@/core/progress/form";
 import { winChance } from "@/core/progress/marks";
 import { fileDuel } from "@/core/road/training";
 import { updateNotebook } from "@/components/coach/notebookStore";
@@ -78,10 +78,18 @@ function Summary({game, player, positions}: Props & {positions: ScoredPosition[]
     <div className={grid + " bg-board-light text-sm font-bold"}><span/><span>You</span><span>Rival</span></div>
     <div className={grid}><span className="text-left">Accuracy</span>{sides.map((s,i) =>
       <strong key={i}>{s.accuracy == null ? "—" : s.accuracy + "%"}</strong>)}</div>
-    <div className={grid + " bg-mist"}><span className="text-left">Est. rating</span>{sides.map((s,i) =>
-      <strong key={i}>{s.rating ?? "—"}</strong>)}</div>
-    <p className="px-2 py-2 text-sm leading-tight">Rough performance for this game only. {sides.some(s => !s.rating) && <>Needs {MIN_MOVES} moves per side. </>}
-      {game.start !== DEFAULT_POSITION && "Standard chess evaluation. Special objectives can skew these scores."}</p>
+    <div className={grid + " bg-mist"}><span className="text-left">Performance</span>{sides.map((s,i) =>
+      <strong key={i}>{s.rating === null ? "—" : "≈" + s.rating}</strong>)}</div>
+    <div className={grid + " text-sm"}><span className="text-left">Decisions rated</span>{sides.map((s,i) =>
+      <span key={i}>{s.decisions}</span>)}</div>
+    <div className="px-2 py-2 text-sm leading-tight">
+      <p>One game only. {sides.some(s => s.rating === null) && <>Needs {MIN_MOVES} rated decisions per side. </>}
+        {game.start !== DEFAULT_POSITION && "Special objectives can skew these scores."}</p>
+      <details className="mt-1">
+        <summary className="cursor-pointer font-semibold underline">How is this estimated?</summary>
+        <p className="mt-1">Accuracy covers every move. Performance skips forced replies and routine moves in decided positions. Larger drops in winning chances weigh more. A single game can be off by {SINGLE_GAME_SPREAD} points or more. Check your profile for a longer-term estimate.</p>
+      </details>
+    </div>
     {grades.map((grade,i) => <div className={grid + " even:bg-board-light"} key={grade}>
       <span className="text-left"><b className={"mr-1 inline-block w-6 text-center " + badges[i]}>{symbols[i]}</b>{grade}</span>
       {sides.map((s,j) => <span key={j}>{s.counts[i]}</span>)}

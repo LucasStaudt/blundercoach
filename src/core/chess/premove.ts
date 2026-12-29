@@ -1,4 +1,4 @@
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import { playMove, type Color, type Game, type MoveInput } from "./game";
 
 type Step = readonly [file: number, rank: number];
@@ -6,6 +6,31 @@ type Step = readonly [file: number, rank: number];
 const DIAGONALS: Step[] = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 const LINES: Step[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const JUMPS: Step[] = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+
+// Only the board preview changes. The engine and clock always use the real game.
+export function previewPremoves(game: Game, player: Color, queue: readonly MoveInput[]): string {
+  if (!queue.length) return game.fen;
+  const board = new Chess(game.fen);
+  const color = player === "white" ? "w" : "b";
+  for (const move of queue) {
+    const from = move.from as Square, to = move.to as Square;
+    const piece = board.get(from);
+    if (piece?.color !== color || board.get(to)?.type === "k") break;
+    board.remove(from);
+    const rank = from[1];
+    if (piece.type === "k" && from === "e" + rank && (to === "g" + rank || to === "c" + rank)) {
+      const short = to[0] === "g";
+      const corner = ((short ? "h" : "a") + rank) as Square;
+      const rook = board.get(corner);
+      if (rook?.type === "r" && rook.color === color) {
+        board.remove(corner);
+        board.put(rook, ((short ? "f" : "d") + rank) as Square);
+      }
+    }
+    board.put({ color, type: piece.type === "p" && /[18]$/.test(to) ? "q" : piece.type }, to);
+  }
+  return board.fen();
+}
 
 /**
  * Lances que dá para deixar marcados enquanto o adversário pensa. Vale o jeito de

@@ -8,7 +8,7 @@ import { ModeRating } from "@/components/progress/ModeRating";
 import { PickUp } from "@/components/progress/PickUp";
 import { GhostIcon, RealIcon } from "@/components/tactics/CallIcons";
 import { Panel } from "@/components/ui/Panel";
-import { MODES, type Mode } from "@/config/navigation";
+import { rpg, coach, play, powers, tactics, type Mode } from "@/config/navigation";
 import { BLUNDER, START_POSITION } from "@/config/samples";
 import { NemesisIcon } from "@/components/road/NemesisIcon";
 
@@ -36,15 +36,12 @@ const WIDE_CARD = "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
 const PICTURE = "h-28 w-full border-b border-ink/10 sm:h-full sm:min-h-44 sm:border-r sm:border-b-0";
 
 export default function HomePage() {
-  const [play, tactics, coach, powers, rpg] = MODES;
   return (
     <>
       <h1 className="sr-only">BlunderCoach</h1>
-      <ChessDNA />
-      <PickUp />
-      <Panel className="mt-6 grid overflow-hidden md:grid-cols-[1fr_44%]">
+      <Panel className="grid overflow-hidden md:grid-cols-[1fr_44%]">
         <div className="p-5 sm:p-7">
-          <h2 className="font-display text-3xl">Road To GM</h2>
+          <h2 className="font-display text-3xl">{rpg.name}</h2>
           <p className="mt-3 leading-snug">Start with three pawns. Win your first trophy, travel the world and outplay a rival who remembers your mistakes.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href={rpg.href} className="action-main px-5">Enter the campaign</Link>
@@ -56,7 +53,17 @@ export default function HomePage() {
           <Image src={cidade} alt="The town square in Road To GM" fill preload sizes="(min-width:768px) 45vw, 100vw" className="object-cover object-[62%_50%] transition-transform group-hover:scale-105 motion-reduce:transition-none"/>
         </Link>
       </Panel>
+      <PickUp />
+      <div className="mt-6"><ChessDNA /></div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Panel className={CARD + " " + WIDE_CARD}>
+          <div className={PICTURE + " relative overflow-hidden bg-board-light"}>
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
+              <BoardPreview {...BLUNDER} />
+            </div>
+          </div>
+          <div className="p-5"><ModeText mode={coach} /></div>
+        </Panel>
         <Panel className={CARD + " " + WIDE_CARD}>
           <div className={PICTURE + " relative overflow-hidden"}>
             {/* No celular a figura é baixa, e o meio do tabuleiro estaria vazio. */}
@@ -65,23 +72,6 @@ export default function HomePage() {
             </div>
           </div>
           <div className="p-5"><ModeText mode={play} /></div>
-        </Panel>
-        <Panel className={`${CARD} ${WIDE_CARD}`}>
-          <div className={`grid grid-cols-2 place-items-center bg-board-light px-4 ${PICTURE}`}>
-            <RealIcon className="h-24 sm:h-28" />
-            <GhostIcon className="h-24 sm:h-28" />
-          </div>
-          <div className="p-5">
-            <ModeText mode={tactics} />
-          </div>
-        </Panel>
-        <Panel className={CARD + " " + WIDE_CARD}>
-          <div className={PICTURE + " relative overflow-hidden bg-board-light"}>
-            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
-              <BoardPreview {...BLUNDER} />
-            </div>
-          </div>
-          <div className="p-5"><ModeText mode={coach} /></div>
         </Panel>
         <Panel className={`${CARD} ${WIDE_CARD}`}>
           <div className={`relative overflow-hidden ${PICTURE}`}>
@@ -107,6 +97,15 @@ export default function HomePage() {
             <h2 className="font-display text-2xl">Spot the difference</h2>
             <p className="mt-1 leading-snug">One piece moved. Which board still has a winning tactic?</p>
             <Link href="/tactics/twins" className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-amberlight px-3 font-display text-base after:absolute after:inset-0 hover:bg-[#ffdb9f]">Compare positions</Link>
+          </div>
+        </Panel>
+        <Panel className={`${CARD} ${WIDE_CARD}`}>
+          <div className={`grid grid-cols-2 place-items-center bg-board-light px-4 ${PICTURE}`}>
+            <RealIcon className="h-24 sm:h-28" />
+            <GhostIcon className="h-24 sm:h-28" />
+          </div>
+          <div className="p-5">
+            <ModeText mode={tactics} />
           </div>
         </Panel>
       </div>

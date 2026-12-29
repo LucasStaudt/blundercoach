@@ -1,7 +1,7 @@
 import type { DuelId } from "../chess/duel";
 import { personIn, type PersonId } from "./people";
 import { RANKED, ratingIn, type Home } from "./rankedPeople";
-import { ratingOf, type Road } from "./road";
+import { peakOf, ratingOf, type Road } from "./road";
 import { strangersOf } from "./strangers";
 import { titleAt, type Title } from "./titles";
 import brazil from "./brazil-ranking.json";
@@ -68,7 +68,7 @@ export function scopesIn(chapter: number): readonly Scope[] {
 /** Todo mundo de um lugar, do melhor ao pior. No empate, a pessoa passa na frente. */
 function everyoneIn(scope: Scope, road: Road, chapter: number): Entry[] {
   const homes = SCOPES.slice(0, SCOPES.indexOf(scope) + 1);
-  const you: Entry = { id: "you", name: "", rating: ratingOf(road), letters: titleAt(ratingOf(road)).letters, known: true };
+  const you: Entry = { id: "you", name: "", rating: ratingOf(road), letters: titleAt(peakOf(road)).letters, known: true };
   const known = (Object.keys(RANKED) as PersonId[]).filter((id) => homes.includes(RANKED[id]!.home)).map((id): Entry => {
     const { name, country } = personIn(id, chapter);
     return { id, name, country, ...standingOf(id, chapter)!, known: true };
@@ -146,6 +146,6 @@ export function climbOf(duel: DuelId, before: Road, after: Road, chapter: number
   const moves = placesOf("you", after, chapter, ratings)
     .map(({ scope, place }) => ({ scope, before: places.find((old) => old.scope === scope)?.place, after: place }))
     .filter((move) => move.before !== move.after);
-  const title = titleAt(to);
-  return { from, to, title: title === titleAt(from) ? null : title, moves: moves.slice(-SHOWN_MOVES) };
+  const title = titleAt(peakOf(after));
+  return { from, to, title: title === titleAt(peakOf(before)) ? null : title, moves: moves.slice(-SHOWN_MOVES) };
 }

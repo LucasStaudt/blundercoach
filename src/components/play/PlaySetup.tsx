@@ -7,9 +7,10 @@ import { StickyAction } from "@/components/ui/StickyAction";
 import type { TimeControl } from "@/core/chess/clock";
 import type { Level } from "@/core/engine/levels";
 import type { Progress } from "@/core/progress/progress";
+import { BotPicker } from "./BotPicker";
 import { PlayerRating } from "./PlayerRating";
 import type { SavedMatch } from "./savedMatch";
-import { ColorPicker, EngineCredit, OpponentChoice, type ColorChoice } from "./SetupChoices";
+import { ColorPicker, EngineCredit, type ColorChoice } from "./SetupChoices";
 
 const CONTROLS: { name: string; control: TimeControl | null }[] = [
   { name: "None", control: null },
@@ -51,7 +52,7 @@ export function PlaySetup(props: PlaySetupProps) {
         </div>
       )}
       {progress && <PlayerRating progress={progress} />}
-      <OpponentChoice level={level} marks={progress?.marks} onLevel={onLevel} />
+      <BotPicker level={level} marks={progress?.marks} onLevel={onLevel} />
       <ColorPicker choice={choice} onChoice={onChoice} />
       <Link href="/pieces" className="text-link mt-1">
         Change how your pieces look
