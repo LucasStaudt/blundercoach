@@ -1,7 +1,14 @@
 {
   "name": "blundercoach",
+  "main": "worker/live.mjs",
+  "durable_objects": {
+    "bindings": [{ "name": "TABLES", "class_name": "ChessLobby" }]
+  },
+  "migrations": [{ "tag": "chess-v1", "new_sqlite_classes": ["ChessLobby"] }],
   "compatibility_date": "2026-12-01",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/live"],
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

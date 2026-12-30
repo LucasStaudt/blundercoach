@@ -83,7 +83,7 @@ export const STORY: Record<DuelId, DuelStory> = {
     goal: "Sit down with the Park Master, at the table in the square",
     challenge: "Pick a side. Leave that folded score sheet under the short leg, though. It's holding up the table.",
     rules: PAWN_RULES,
-    victory: "I haven't had to think that hard since Pete sat there. Take my knights. Same time tomorrow?",
+    victory: "I haven't had to think that hard since Pete sat there. Take my knights. And come back tomorrow. I've got something for you.",
     rematch: {
       challenge: "I found two old knights in a drawer. They remember the moves better than I do. Sit down.",
       victory: "Again! These knights are older than you. So am I. Same time tomorrow?",
@@ -174,14 +174,14 @@ const EPILOGUE = {
 export const CHAPTER_OPENING: Partial<Record<number, readonly Card[]>> = {
   2: [
     {
-      title: "Chapter 2: The bus to the sea",
-      text: "For years, the Park Master saved you a seat after school. Today there's a bus ticket on it.\n\nThe regional tournament starts tomorrow by the sea. You turn to wave goodbye. The whole square is on the bus. The vendor bought a ticket for the stand.",
+      title: "Chapter 2: A seat at board one",
+      text: "The Park Master hands you a folded score sheet. For once, it isn't holding up the table. Your name is on the list for the Regional, just down the street at the harbor club.\n\nThree rounds. Eight players. First prize is an open ticket to the national championship.",
     },
   ],
   3: [
     {
       title: "Chapter 3: The missing roof",
-      text: "You packed a bigger bag for the national championship. Then the national hall lost its roof overnight. The whole roof. Nobody has found it. The organizer dialed a wrong number and landed in a group chat with five northern chess clubs. All five offered to host. You picked one.\n\nThe vendor packed the stand again. The Park Master booked two seats on the plane. One of them is empty. He says it's taken.",
+      text: "At the gate, you unfold the ticket Nana slipped under the trophy. Your first flight. Your first national championship.\n\nFive northern clubs offered to host after the national hall lost its roof. You picked one. The Park Master booked two seats on the plane. One is empty. He says it's taken.",
     },
   ],
   4: [

@@ -9,7 +9,7 @@ import { seedFor } from "@/core/road/field";
 import { standingOf } from "@/core/road/rankings";
 import { FEWER_FRIENDS, peopleIn, type Resident } from "@/core/road/residents";
 import { chapterOf, type Hero, type Road } from "@/core/road/road";
-import { roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
+import { lostTournament, roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
 import { createWorld, isBeside, pathToTalk, sameCell } from "@/core/road/world";
 import { ageIn } from "../ages";
 import { rowsAfter } from "../standings";
@@ -186,7 +186,7 @@ export async function createTown(options: TownOptions): Promise<Town> {
   const grass = vale?.grass;
   const tournament = TOURNAMENTS[chapter];
   const room = hall && addHall(scene, map, hall, {
-    rows: tournament ? rowsAfter(tournament, roundsPlayed(tournament, road), road, options.hero) : null,
+    rows: tournament ? rowsAfter(tournament, lostTournament(tournament, road) ? tournament.rounds.length : roundsPlayed(tournament, road), road, options.hero) : null,
     font: getComputedStyle(container).getPropertyValue("--font-display"),
     world: chapter === 4,
   });

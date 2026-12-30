@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { savedRival, savedTraining } from "@/components/coach/savedTraining";
 import { useChallengeLeft } from "@/components/coach/TodayCard";
@@ -12,7 +13,7 @@ import { nextDuel } from "@/core/road/road";
 import { STORY } from "@/core/road/story";
 
 /** Para quem volta ao site: o que ficou pela metade. Na primeira visita não aparece nada. */
-export function PickUp() {
+export function PickUp({ children }: { children: ReactNode }) {
   const progress = useProgress();
   const road = progress?.road;
   const sets = progress ? newSets(progress) : [];
@@ -40,18 +41,17 @@ export function PickUp() {
       text: sets.map(({ name }) => name).join(", "),
     },
   ].filter((item) => item !== null && item !== undefined && item !== false);
-  if (items.length === 0) return null;
-  return (
-    <ul aria-label="Pick up where you left off" className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3">
-      {items.map(({ href, title, text }) => (
+  const shortcuts = (group: typeof items, label: string) => group.length > 0 && (
+    <ul aria-label={label} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-2 sm:gap-3">
+      {group.map(({ href, title, text }) => (
         <li key={href}>
           <Link
             href={href}
-            className="flex h-full items-center gap-3 rounded-xl bg-harbor px-4 py-3 leading-tight text-white hover:bg-[#1e4443]"
+            className="flex h-full items-center gap-3 rounded-xl bg-harbor px-4 py-2 leading-tight text-white hover:bg-[#1e4443]"
           >
             <span className="min-w-0 flex-1">
-              <strong className="block font-display text-lg">{title}</strong>
-              <span className="text-base text-stone-300">{text}</span>
+              <strong className="block font-display text-base">{title}</strong>
+              <span className="text-sm text-stone-300">{text}</span>
             </span>
             <TrailIcon name="forward" className="size-5 shrink-0 text-amberlight" />
           </Link>
@@ -59,4 +59,9 @@ export function PickUp() {
       ))}
     </ul>
   );
+  return <>
+    {shortcuts(items.slice(0, 2), "Pick up where you left off")}
+    {children}
+    {shortcuts(items.slice(2), "More shortcuts")}
+  </>;
 }

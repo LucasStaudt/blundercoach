@@ -21,13 +21,28 @@
 .filters {gap:4px;margin-top:18px}
 .filters button {padding:10px 14px;border-radius:10px;background:#ffffff0c;text-transform:capitalize;font-size:14px}
 .filters button[aria-pressed=true]{background:#e6e1ff;color:#231c4c;font-weight:700}
-.card:has(.detail) {background:white}
-.card:has(.detail) .hero {border-bottom-left-radius:0;border-bottom-right-radius:0}
-.detail {padding:clamp(20px,3vw,36px)}
+.card:has(.detail) {display:grid;gap:16px;box-shadow:none;overflow:visible}
+.card:has(.detail) .hero {box-shadow:0 12px 32px #090a1726}
+.detail {padding:clamp(16px,2vw,24px);border-radius:inherit;background:white}
 .stats {display:grid;grid-template-columns:1fr 1fr;gap:20px 38px;margin:24px 0;font-variant-numeric:tabular-nums}
 .track {margin:7px 0;background:#efedf8;border-radius:8px;overflow:hidden}
 .track div {height:7px;background:linear-gradient(90deg,#5b48c3,#9281f2);border-radius:8px}
-.quality {background:#f2f0fc;padding:16px;border-radius:12px}
+.quality {background:#e6f7f4;color:#12413e;padding:16px;border-radius:12px}
+/* Leave room for the legend and both actions on short laptop screens. */
+@media (min-width:761px) and (max-height:850px) {
+  .hero {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .copy {padding:clamp(16px,3dvh,26px) 0 clamp(16px,3dvh,26px) clamp(20px,2.5vw,36px)}
+  .title {font-size:clamp(30px,5dvh,42px);margin:8px 0}
+  .actions {margin-top:14px;gap:6px 14px}
+  .record {margin-top:8px}
+  .visual {padding:10px 8px 14px}
+  .chart {max-width:clamp(340px,56dvh,440px)}
+  .preview .chart {max-width:clamp(330px,calc((100dvh - 360px) * 1.38),450px)}
+  .preview .actions a {padding-block:10px}
+}
+@media(min-width:1200px){
+  .stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;margin:16px 0}
+}
 @media(max-width:760px){
   .hero,.stats {grid-template-columns:1fr}
   .copy {padding:22px 22px 0}
@@ -35,4 +50,9 @@
   .actions {gap:4px 12px;margin-top:12px;font-size:14px}
   .actions a:first-child {padding:12px}
   .chart {max-width:380px}
+  .preview .copy {padding:16px 16px 0}
+  .preview .title {font-size:28px;margin:6px 0}
+  .preview .record {margin-top:6px}
+  .preview .actions {margin-top:8px}
+  .preview .visual {padding:6px 8px 12px}
 }

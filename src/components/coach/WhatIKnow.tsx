@@ -23,13 +23,13 @@ export function WhatIKnow({ coach: memory }: { coach: CoachProgress }) {
   const fixed = notebook.slips.filter(({ streak }) => streak >= 2).length;
   const sure = spots.some((spot) => spot.sure);
   return (
-    <section className="mt-6">
+    <section className="mt-4 rounded-xl bg-slate-50 p-4">
       <h2 className="font-display text-xl">What {coach.name} knows about you</h2>
       <p className="mt-1">{intro(coach.name, games, sure)}</p>
       {spots.length > 0 && (
-        <ol className="mt-3 grid gap-2">
+        <ol className="mt-3 grid gap-2 md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
           {spots.map(({ kind, games: found, of, tried, passed, sure }) => (
-            <li key={kind} className="rounded-lg border border-ink/15 px-3 py-2 leading-tight">
+            <li key={kind} className="rounded-lg bg-white px-3 py-2 leading-tight">
               <strong className="block">
                 {HABIT_NAMES[kind].name}
                 {!sure && <span className="font-medium"> (just a guess for now)</span>}

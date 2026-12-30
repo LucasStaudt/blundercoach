@@ -100,23 +100,23 @@ const WORLD: Tournament = {
   champion: "World champion!",
   trophy: "The best player on the planet is you.",
   welcome: "Eight players, three rounds. Win 1 point, draw ½, lose 0. First place wins the trophy. Ties go to the highest sum of opponents’ points, then entry order.",
-  entrants: ["sylvie", "fortuna", "decimal", "bea", "hugo", "kit", "carl", "you"],
+  entrants: ["sylvie", "victor", "decimal", "bea", "hugo", "kit", "carl", "you"],
   rounds: [
     [
       { players: ["you", "decimal"], score: 1 },
       { players: ["sylvie", "hugo"], score: 1 },
-      { players: ["fortuna", "carl"], score: 1 },
+      { players: ["victor", "carl"], score: 1 },
       { players: ["bea", "kit"], score: 1 },
     ],
     [
-      { players: ["you", "fortuna"], score: 1 },
+      { players: ["you", "victor"], score: 1 },
       { players: ["sylvie", "bea"], score: 1 },
       { players: ["decimal", "carl"], score: 1 },
       { players: ["hugo", "kit"], score: 0.5 },
     ],
     [
       { players: ["you", "sylvie"], score: 1 },
-      { players: ["fortuna", "bea"], score: 0.5 },
+      { players: ["victor", "bea"], score: 0.5 },
       { players: ["decimal", "kit"], score: 0.5 },
       { players: ["carl", "hugo"], score: 1 },
     ],
@@ -134,6 +134,10 @@ export function roundsPlayed({ duels }: Tournament, road: Road) {
   const scores = recordOf(road)?.scores[duels[0]];
   if (scores) return scores.length === duels.length && !hasCup(duels, road) ? 0 : scores.length;
   return duels.filter((duel) => road.won.includes(duel)).length;
+}
+
+export function lostTournament({duels}: Tournament, road: Road) {
+  return recordOf(road)?.scores[duels[0]]?.length === duels.length && !hasCup(duels,road);
 }
 
 function hasCup(duels: readonly DuelId[], road: Road) {

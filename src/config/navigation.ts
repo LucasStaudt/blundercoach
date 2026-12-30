@@ -14,7 +14,7 @@ export const play: Mode = {
   href: "/play",
   name: "Play",
   piece: "p",
-  summary: "A game against the computer, at the level you choose. No account needed.",
+  summary: "Find a player online, invite a friend or take on a bot. No account needed.",
   action: "Play a game",
 };
 

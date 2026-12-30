@@ -24,7 +24,7 @@ export interface Look {
   detail: (typeof DETAILS)[number];
   build: (typeof BUILDS)[number];
   skin: (typeof SKINS)[number];
-  hairColor: (typeof HAIR_COLORS)[number];
+  hairColor: (typeof HAIR_COLORS)[number] | "#8951ba";
   eyeColor: (typeof EYE_COLORS)[number];
   accent: (typeof ACCENTS)[number];
 }

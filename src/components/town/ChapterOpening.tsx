@@ -18,7 +18,7 @@ interface ChapterOpeningProps {
 const scenes: Record<number,string[][]> = {
   2: [["master","vendor","kid"]],
   3: [["guild6","guild5","guild3"]],
-  4: [["guild4","sylvie","fortuna"]],
+  4: [["guild4","sylvie","guild1"]],
   5: [["philidor","anderssen","morphy"]],
   6: [["scout","overlord","inspector"]],
   7: [["inspector","vendor"],["master","pete"],["mesa"]],

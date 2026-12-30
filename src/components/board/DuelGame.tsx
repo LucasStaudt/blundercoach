@@ -9,7 +9,8 @@ import anderssen from "@/assets/people/anderssen.webp";
 import bishop from "@/assets/people/bishop.webp";
 import champion from "@/assets/people/champion.webp";
 import decimal from "@/assets/people/decimal.webp";
-import fortuna from "@/assets/people/fortuna.webp";
+import { DEFAULT_POSITION } from "chess.js";
+import fortuna from "@/assets/people/victor3.webp";
 import inspector from "@/assets/people/inspector.webp";
 import kid from "@/assets/people/kid.webp";
 import master from "@/assets/people/master.webp";
@@ -33,6 +34,7 @@ import { ClimbResult } from "@/components/road/ClimbResult";
 import { TitleCard } from "@/components/road/TitleCard";
 import { seedFor } from "@/core/road/field";
 import { Ceremony } from "./Ceremony";
+import { TicketScene } from "@/components/town/TicketScene";
 import { FINALS, CUPS, trial, nextStage, type Stage } from "@/core/road/titleMatches";
 import { Versus } from "@/components/road/Versus";
 import { updateRoad } from "@/components/town/updateRoad";
@@ -44,7 +46,7 @@ import { personIn } from "@/core/road/people";
 import { climbOf, standingOf, type Climb } from "@/core/road/rankings";
 import { returnLine } from "@/core/road/encounters";
 import { roadOpponent } from "@/core/road/difficulty";
-import { LABEL, cleared, difficultyOf, type Difficulty, canPlay, chapterOf, chapterOfDuel, ratingOf, finishDuel } from "@/core/road/road";
+import { LABEL, cleared, difficultyOf, type Difficulty, canPlay, chapterOf, chapterOfDuel, ratingOf, finishDuel, formatOf, goldOf, seasonOf } from "@/core/road/road";
 import { STORY, type DuelStory } from "@/core/road/story";
 import { roundOf } from "@/core/road/tournament";
 import { AskBox } from "./AskBox";
@@ -73,16 +75,17 @@ export function DuelGame({ id }: { id: DuelId }) {
   const road = useProgress()?.road;
   if (!road) return null;
   const mode = difficultyOf(road);
-  return <DuelStages key={id+mode} id={id} mode={mode}/>;
+  const open = formatOf(road,id) === "open";
+  return <DuelStages key={id+mode+open} open={open} id={id} mode={mode}/>;
 }
 
-function DuelStages({id,mode}: {id:DuelId; mode:Difficulty}) {
-  const [stage,setStage] = useState<Stage>(() => readDuel(id,mode).stage ?? 0);
-  const [advanced, setAdvanced] = useState(() => readDuel(id,mode).advanced ?? !POSITIONS[id]?.optional);
-  return <CampaignDuel key={String(stage)+String(advanced)} advanced={advanced} switchBoard={()=>setAdvanced(!advanced)} id={id} mode={mode} stage={stage} qualify={setStage}/>;
+function DuelStages({id,mode,open}: {open:boolean; id:DuelId; mode:Difficulty}) {
+  const [stage,setStage] = useState<Stage>(() => readDuel(id,mode,open).stage ?? 0);
+  const [advanced, setAdvanced] = useState(() => readDuel(id,mode,open).advanced ?? !POSITIONS[id]?.optional);
+  return <CampaignDuel open={open} key={String(stage)+String(advanced)} advanced={advanced} switchBoard={()=>setAdvanced(!advanced)} id={id} mode={mode} stage={stage} qualify={setStage}/>;
 }
 
-function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:boolean; switchBoard:()=>void; id:DuelId; mode:Difficulty; stage:Stage; qualify:(value:Stage)=>void}) {
+function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard,open}: {open:boolean; advanced:boolean; switchBoard:()=>void; id:DuelId; mode:Difficulty; stage:Stage; qualify:(value:Stage)=>void}) {
   const test = FINALS[id];
   const final = stage === 3;
   const cup = CUPS[id];
@@ -90,17 +93,18 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
   const [advance,setAdvance] = useState<Stage | null>(null);
   const [celebrated,setCelebrated] = useState(false);
   const step = ["Qualifier","Quarterfinal","Semifinal","Final"][stage];
-  const option = !exam ? POSITIONS[id] : undefined;
+  const option = !exam && !open ? POSITIONS[id] : undefined;
   const position = advanced ? option : undefined;
-  const duel = exam ? {...DUELS[id], ...exam} : position ? {...DUELS[id],start:position.fen} : DUELS[id];
+  const duel = exam ? {...DUELS[id], ...exam} : open ? {...DUELS[id], start:DEFAULT_POSITION, player:"white" as const, goal:"mate" as const} : position ? {...DUELS[id],start:position.fen} : DUELS[id];
   const story = exam ? {...STORY[id], title:step+" / "+exam.name,
     challenge:exam.rule,
-    rules:[exam.rule], tips:{}, rematch:undefined} : STORY[id];
+    rules:[exam.rule], tips:{}, rematch:undefined} : open ? {...STORY[id], title:"Open · Full board",
+      challenge:"All sixteen pieces. White to move.", rules:["Win by checkmate. A draw scores half a point."], tips:{}, rematch:undefined} : STORY[id];
   const road = useProgress()?.road;
   const ratings = useStoryRatings(road?.hero?.country);
   const [losses, setLosses] = useState(0);
   const [unfinished, setUnfinished] = useState<Game | null>(null);
-  const [report,setReport] = useState<{delta:number; champion:boolean} | null>(null);
+  const [report,setReport] = useState<{delta:number; gold:number; champion:boolean} | null>(null);
   const [prize, setPrize] = useState(false);
   const [climb, setClimb] = useState<Climb | null>(null);
   const [honored, setHonored] = useState(false);
@@ -109,6 +113,7 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
   // Uma revanche, ou a simultânea, pode vir bem depois do capítulo do duelo.
   const chapter = road && (road.won.includes(id) || id === "simul") ? chapterOf(road) : chapterOfDuel(id);
   const { opponent, distraction } = roadOpponent(id,mode,losses);
+  const form = road && id==="fortuna" && !exam ? seasonOf(road).form : 0;
 
   function finishMatch(_game: Game, _player: Color, outcome: Outcome) {
     const now = outcome === "loss" ? losses + 1 : 0;
@@ -116,11 +121,11 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
     setUnfinished(null);
     const next = nextStage(id, stage);
     if (next && outcome==="win" && road && !road.won.includes(id)) {
-      saveDuel(id,{losses:0,game:null,stage:next,final:next===3},mode);
+      saveDuel(id, { open,losses:0,game:null,stage:next,final:next===3},mode);
       setAdvance(next);
       return;
     }
-    saveDuel(id, { advanced, losses: now, game:null, stage:0, final:false },mode);
+    saveDuel(id, { open, advanced, losses: now, game:null, stage:0, final:false },mode);
     if (!road) return;
     if (outcome !== "win") markPlayed();
     const after = updateRoad((current,at) => difficultyOf(current) === mode ? finishDuel(current,id,outcome,at) : current);
@@ -135,14 +140,14 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
       }
       setInHall(!champion);
     }
-    setReport(counted ? {delta:ratingOf(after)-ratingOf(road), champion} : null);
+    setReport(counted ? {gold:goldOf(after)-goldOf(road), delta:ratingOf(after)-ratingOf(road), champion} : null);
     setPrize(counted && (!round || round.round < round.tournament.duels.length || champion));
     setClimb(outcome === "win" ? climbOf(id,road,after,chapter,ratings) : null);
     setHonored(false);
   }
 
   const match = useMatch({
-    opponent,
+    opponent: form ? {...opponent,grip:Math.max(1,opponent.grip+form/100)} : opponent,
     start: duel.start,
     judge: (game) => duelOutcomeOf(duel, game),
     distraction,
@@ -160,15 +165,15 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
   const hydrated = road !== undefined;
   const [loaded, setLoaded] = useState(false);
   if (hydrated && !loaded) {
-    const saved = readDuel(id,mode);
+    const saved = readDuel(id,mode,open);
     setLoaded(true);
     setInHall(readPlace(mode).place === "hall");
     setLosses(saved.losses);
     setUnfinished(saved.game);
   }
   useEffect(() => {
-    if (playing) saveDuel(id, { losses, game, stage, final, advanced },mode);
-  }, [playing, id, losses, game, mode, stage, final, advanced]);
+    if (playing) saveDuel(id, { open, losses, game, stage, final, advanced },mode);
+  }, [playing, id, losses, game, mode, stage, final, advanced, open]);
   const preview = unfinished ?? game;
   const ready = phase === "setup" && loaded && road && canPlay(road, id) && turnOf(preview) === duel.player;
   const board = phase !== "setup" ? match.board : {
@@ -186,7 +191,7 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
   const back = !inTown
     ? { href: "/road-to-gm", label: "Back to Road To GM" }
     : { href: "/road-to-gm/town", label: wonCup ? "Step outside" : inHall ? "Return to the hall" :
-      prize && id === "master" ? "Travel to the regional tournament" : chapter === 1 ? "Back to the square" : "Back to the town" };
+      prize && id === "master" ? "Meet the Park Master" : chapter === 1 ? "Back to the square" : "Back to the town" };
 
   const rival = exam && "rival" in exam ? exam.rival : STORY[id].rival;
   const seed = seedFor(event?.tournament,rival,road?.hero?.country ?? "");
@@ -233,7 +238,7 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
               {position ? "Use original position" : "Jump ahead · "+option.name}
             </button>}
           </div>}
-          {seed || exam ? <p className="mt-3 text-sm text-ink-soft">{exam ? "A loss scores 0 and a draw ½. Either ends this round." : position?.hint ?? "Simulated game using archived ratings."}</p> : <Speech id={id}>{position?.hint || (!exam && !unfinished && losses > 0 && returnLine(id, "duel")) || (road?.won.includes(id) && story.rematch?.challenge) || story.challenge}</Speech>}
+          {rival === "victor" ? <Speech id={id}>{final ? "One sacrifice away from GM. I saved you a spot next to my name." : STORY.fortuna.challenge}</Speech> : seed || exam ? <p className="mt-3 text-sm text-ink-soft">{exam ? "A loss scores 0 and a draw ½. Either ends this round." : position?.hint ?? "Simulated game using archived ratings."}</p> : <Speech id={id}>{position?.hint || (!exam && !unfinished && losses > 0 && returnLine(id, "duel")) || (road?.won.includes(id) && story.rematch?.challenge) || story.challenge}</Speech>}
           {versus}
           <h2 className="mt-3 font-bold">How to win</h2>
           <ul className="mt-1 list-disc pl-6">
@@ -313,6 +318,8 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
             <>
               <p className="note">{match.outcome === "win" ? "Win · 1 point" : match.outcome === "draw" ? "Draw · ½ point" : "Loss · 0 points"} · Rating {ratingOf(road)} ({report.delta > 0 ? "+" : ""}{report.delta})</p>
               {climb && <ClimbResult climb={climb} />}
+              {report.gold > 0 && <p className="my-2 rounded-lg bg-amber-100 p-3 font-bold text-amber-950">+{report.gold} gold · Balance {goldOf(road)}</p>}
+              {id === "fortuna" && match.outcome === "win" && <Speech id={id}>{STORY.fortuna.victory}</Speech>}
               <RoundReport tournament={event.tournament} road={road} hero={road.hero} completed={event.round} />
             </>
           ) : match.outcome === "win" ? (
@@ -384,8 +391,9 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
 
   return (
     <>
-      {wonCup && road?.hero && !celebrated ?
-        <Ceremony hero={road.hero} tournament={event.tournament} onClose={()=>setCelebrated(true)} /> :
+      {wonCup && road?.hero && !celebrated ? (
+        id === "champion" ? <TicketScene hero={road.hero} ticket onClose={()=>setCelebrated(true)}/> :
+        <Ceremony hero={road.hero} tournament={event.tournament} onClose={()=>setCelebrated(true)} />) :
         match.outcome === "win" && climb?.title && !honored && (
         <TitleCard title={climb.title} hero={road?.hero?.name ?? "You"} onClose={() => setHonored(true)} />
       )}
@@ -400,7 +408,7 @@ function CampaignDuel({id,mode,stage,qualify,advanced,switchBoard}: {advanced:bo
             />
           )
         }
-        board={<GameBoard key={round} {...board} orientation={duel.player} />}
+        board={<GameBoard campaign key={round} {...board} orientation={duel.player} />}
         panel={panel()}
       />
     </>

@@ -12,7 +12,7 @@ import { useRivalBook } from "@/components/road/RivalSync";
 import { returnLine } from "@/core/road/encounters";
 import { readDuel } from "@/components/board/savedDuel";
 import { updateRoad } from "./updateRoad";
-import { switchRun, replayOf, cleared, difficultyOf, type Difficulty } from "@/core/road/road";
+import { switchRun, formatOf, replayOf, cleared, difficultyOf, type Difficulty } from "@/core/road/road";
 import { assignment } from "@/core/road/training";
 import { rivalGreeting } from "@/core/coach/rival";
 import { RivalInvite } from "@/components/road/RivalInvite";
@@ -29,9 +29,10 @@ import { peopleIn } from "@/core/road/residents";
 import { chapterOf, EPILOGUE_CHAPTER, nextStop, peakOf, ratingOf, winsIn, type Hero, type Road } from "@/core/road/road";
 import { CHAPTER_OPENING, GO_TO_HALL, NOTHING_LEFT, STORY } from "@/core/road/story";
 import { titleAt } from "@/core/road/titles";
-import { hasTravelPass, roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
+import { hasTravelPass, lostTournament, roundsPlayed, TOURNAMENTS } from "@/core/road/tournament";
 import { GrandmasterDream } from "./GrandmasterDream";
 import { WinterTrip } from "@/components/road/ChessAtlas";
+import { TicketScene } from "./TicketScene";
 import { finishDream, watchedDream, readDestination, saveDestination } from "./place";
 import { ChapterOpening } from "./ChapterOpening";
 import { Dialogue } from "./Dialogue";
@@ -86,7 +87,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const greeting = book && rivalGreeting({...book,rivalry:book.rivalry.filter(r=>(r.matchup?.mode??"medium")===mode)});
   // Depois do final ele fica na praça, jogando ou não.
   const guarded = !visit && chairIsKept(road, chapter);
-  const victor = !visit && !!book && !guarded && (chapter !== 3 || outside);
+  const victor = !visit && !!book && !guarded && ((chapter !== 3 && chapter !== 4) || outside);
   const opening = !visit && read < chapter ? CHAPTER_OPENING[chapter] : undefined;
   const rival = visit || outside ? null : duel && STORY[duel].rival;
   const { country } = hero;
@@ -99,12 +100,12 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const place = visit || outside || opening ? "town" : placeIn(chapter, savedPlace);
   const inHall = place === "hall";
   // A tabela se abre sozinha na chegada e depois de cada rodada. A final é festejada na praça.
-  const tournament = inHall || outside ? TOURNAMENTS[chapter] : undefined;
+  const tournament = !visit ? TOURNAMENTS[chapter] : undefined;
   // Cada torneio tem a sua contagem: 21 é o segundo capítulo depois da primeira rodada.
   const rounds = tournament ? chapter * 10 + roundsPlayed(tournament, road) : 0;
   const [seen, setSeen] = useState(()=>readRound(mode));
   const [asked, setAsked] = useState(false);
-  const sheet = tournament && !opening && (asked || seen !== rounds);
+  const sheet = tournament && !opening && (asked || ((inHall || outside) && seen !== rounds));
   const lobby=useLobby();
   const [guest,showGuest]=useState<Visitor|null>(null);
   function closeGuest(){showGuest(null);town.current?.endTalk();}
@@ -126,18 +127,20 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   const scene = guarded && !chairSeen;
   const rating = ratingOf(road);
   const challenged = person === rival || (guarded && person === "victor");
-  const previous = duel && challenged ? readDuel(duel, mode) : null;
+  const previous = duel && challenged ? readDuel(duel,mode,formatOf(road,duel)==="open") : null;
   const retryLine = duel && previous && !previous.game && !previous.stage && previous.losses
     ? returnLine(duel, "town") : null;
   const rivalHere = rival && peopleIn(place, road, chapter).some(({ id }) => id === rival);
   const departure = reached === 3 ? "Choose your next country" : reached === 4 ? "Fly home for the world championship" : "Go home and sleep. You've earned it";
   const event = !outside && !visit && TOURNAMENTS[chapter];
   const quickRound = event && !inHall && duel;
+  const finished = event && lostTournament(event,road);
   const badges = winsIn(1, road);
   const plazaGoal = !badges ? "Start with the Kid Champion or Bishop"
     : badges === 1 ? `One win left to unlock the Park Master · Play ${road.won.includes("kid") ? "Bishop" : "the Kid Champion"}`
     : "Beat the Park Master to qualify for the regional tournament";
   const goal = plaza ? plazaGoal : outside ? departure : !duel ? NOTHING_LEFT
+    : finished && event ? `${event.title} · Results and next events`
     : event ? `${event.title} · Round ${roundsPlayed(event, road) + 1} of ${event.rounds.length} · ${seedFor(event, STORY[duel].rival, hero.country)?.name ?? personIn(STORY[duel].rival, chapter).name}`
     : rivalHere ? STORY[duel].goal : GO_TO_HALL;
 
@@ -149,6 +152,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
       setAsked(true);
       return;
     }
+    if (finished) return setAsked(true);
     if (!outside) return town.current?.followObjective();
     if (reached === 3) setPicking(true);
     else setDeparted(reached);
@@ -268,6 +272,10 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
   /** O que a pessoa ouve de quem está ao lado, com o que mudou desde a última partida entre os dois. */
   function linesOf(id: PersonId): Talk {
     const talk = talkWith(id, road, chapter);
+    if (finished && event && event.entrants.includes(id)) {
+      return { lines: ["The tournament is over. Check the final standings to choose your next event."] };
+    }
+    if (event && id === "victor" && chapter === 4) return talk;
     if (event && seedFor(event,id,hero.country)) {
       return { lines: [id === rival ? "Board one is ready. Start your game?" : "This board is playing a tournament game."], challenge: id === rival ? duel ?? undefined : undefined };
     }
@@ -277,12 +285,12 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
         : { lines: [retryLine], challenge: duel };
     }
     if(id==="victor" && !guarded){
-      const last = duel && readDuel(duel,mode);
+      const last = duel && readDuel(duel,mode,formatOf(road,duel)==="open");
       const loss = last && last.losses>0 && !last.game
         ? "I saw your game against "+(seedFor(event || undefined,STORY[duel!].rival,hero.country)?.name ?? personIn(STORY[duel!].rival,chapter).name)+". Want a practice round? My fee is one very dramatic handshake." : null;
       const report = chapter===3 && inHall ? [
-        "First round against Vance. I brought two pens in case he asks for an autograph.",
-        "Vance got me. Tom is next. Time to put my clock to work.",
+        "First round against the top seed. I brought two pens in case he asks for an autograph.",
+        "The top seed got me. Tom is next. Time to put my clock to work.",
         "A draw with Tom. Now I need to watch both of Presto’s hands."
       ][roundsPlayed(TOURNAMENTS[3]!,road)] : null;
       const news = [loss,report,greeting].filter((line):line is string=>!!line);
@@ -298,6 +306,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
     <div>
       <h1 className="sr-only">Road To GM</h1>
       <nav data-hidden={covered || !!person || scene || status !== "ready" || undefined} aria-label="Explore the city" className="city-menu flex min-h-12 flex-wrap items-center gap-0.5 rounded-t-xl bg-harbor px-2 py-1 text-sm font-semibold text-stone-200 data-hidden:invisible">
+        <Link className="flex min-h-11 items-center rounded-lg bg-[#ffe0a5] px-3 font-bold text-[#162d35]" href="/road-to-gm/circuit">Circuit</Link>
         <Link className="flex min-h-11 items-center px-1 font-bold text-white hover:underline" href="/road-to-gm/players">
           <TrailIcon name="players" className="size-4 text-mint" />
           {lobby.match?.status==="invite" ? "Duel invite!" : lobby.match?.status==="playing" ? "Resume duel" : "Players"}
@@ -395,7 +404,8 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
           setDream(false);
           town.current?.endTalk();
         }}/>}
-        {status === "ready" && opening && !choosing && (
+        {status === "ready" && opening && !choosing && (chapter === 2 ?
+          <TicketScene hero={hero} ticket={false} onClose={startChapter}/> :
           <ChapterOpening
             chapter={chapter}
             cards={winterHost ? opening.map(card=>({...card,title:card.title+" / "+winterHost})) : opening}
@@ -404,7 +414,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
             onStart={startChapter}
           />
         )}
-        {status === "ready" && sheet && <TournamentPanel tournament={tournament} road={road} hero={hero} onClose={closeSheet} />}
+        {(status === "ready" || status === "failed") && sheet && <TournamentPanel tournament={tournament} road={road} hero={hero} onClose={closeSheet} />}
         {status === "ready" && ranking && <RankingsPanel road={road} hero={hero} chapter={chapter} onClose={closeRankings} />}
         {plaza && tables && <PlazaTables road={road} close={() => setTables(false)}
           choose={({ host, duel }) => {
@@ -425,7 +435,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
                     onClick={() => setAsked(true)}
                     className="rounded-lg min-h-11 bg-amberlight px-3 text-base font-bold hover:bg-[#ffdb9f] max-sm:absolute max-sm:top-full max-sm:left-0 max-sm:mt-2"
                   >
-                    Standings
+                    {outside || roundsPlayed(tournament,road) ? "Standings" : "Tournaments"}
                   </button>
                 )}
               </div>
@@ -435,7 +445,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
                 className="pointer-events-auto flex min-h-11 max-w-sm items-center gap-3 border border-[#bd9858] bg-[#211b16]/95 px-3 py-2 text-left text-sm leading-snug text-[#fff0ce] shadow-md enabled:hover:bg-[#483528] max-sm:w-full sm:text-base">
                 <span>
                 {outside && <strong className="block text-[#ffd77d]">Tournament won</strong>}{winterHost && <strong>{winterHost} &middot; </strong>}{goal}.</span>
-                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{plaza ? "Tables" : quickRound ? "Enter hall" : event ? "Find table" : "Go"} &rarr;</strong>}
+                {duel && <strong className="ml-auto shrink-0 rounded-sm bg-[#ffd77d] px-2 py-1 text-[#261b10]">{plaza ? "Tables" : quickRound ? "Enter hall" : finished ? "Choose" : event ? "Find table" : "Go"} &rarr;</strong>}
               </button>}
             </div>
             {!visit && (walked || road.won.length > 0) && !guarded && <RivalInvite mode={mode} chapter={chapter} />}
@@ -467,7 +477,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
             talk={linesOf(person)}
             onSpeaker={(speaker) => town.current?.speak(speaker)}
             beaten={(talked) => road.won.includes(talked)}
-            onRival={person === "victor" && !guarded ? () => router.push("/road-to-gm/nemesis") : undefined}
+            onRival={person === "victor" && !guarded && !inHall ? () => router.push("/road-to-gm/nemesis") : undefined}
             onAccept={(challenge) => router.push(`/road-to-gm/duel/${challenge}`)}
             onClose={endTalk}
           />
@@ -487,7 +497,7 @@ export function TownView({ road, hero, onEdit, visit }: TownViewProps) {
             >
               Try again
             </button>
-            {plaza ? <button className="font-bold underline" onClick={() => setTables(true)}>Choose a table</button> : duel && (
+            {finished ? <button className="font-bold underline" onClick={followGoal}>Results and next events</button> : plaza ? <button className="font-bold underline" onClick={() => setTables(true)}>Choose a table</button> : duel && (
               <Link href={`/road-to-gm/duel/${duel}`} className="font-bold underline">
                 Play the next duel without it
               </Link>

@@ -41,14 +41,14 @@ export function ChessDNA({full=false}:{full?:boolean}) {
   const example=!latest && side==="all";
   const loss=latest?.loss;
   const prior=earlier?.loss;
-  return <section id="chess-dna" className={styles.card} aria-label="Chess DNA">
+  return <section id="chess-dna" className={full ? styles.card : `${styles.card} ${styles.preview}`} aria-label="Chess DNA">
     <div className={styles.hero}>
       <div className={styles.copy}>
         <div className={styles.kicker}><span aria-hidden>✦</span> Chess DNA</div>
         <h2 className={styles.title}>{!latest ? example ? "What kind of player are you?" : "No games on this side yet" :
           total<3 ? "Your first moves" : latest.style}</h2>
         {latest ? <>
-          <p>Your first eight moves in {latest.count === 1 ? "one game" : "your latest "+latest.count+" games"}. Each axis shows how often you played that way.</p>
+          <p>Your first eight moves in {latest.count === 1 ? "one game" : "your latest "+latest.count+" games"}.{full && " Each axis shows how often you played that way."}</p>
           <div className={styles.record}>{latest.wins}W · {latest.draws}D · {latest.count-latest.wins-latest.draws}L
             <span>{total<6 ? (6-total)+" more to compare" : "vs. previous "+earlier?.count}</span></div>
         </> : <p>Play eight moves on your side and finish the game without hints or takebacks. Or bring a completed game to your coach.</p>}

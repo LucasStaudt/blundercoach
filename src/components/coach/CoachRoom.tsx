@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PieceIcon } from "@/components/board/PieceIcon";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { GameBoard } from "@/components/board/GameBoard";
 import type { Game } from "@/core/chess/game";
@@ -151,29 +152,36 @@ export function CoachRoom() {
       <h1 className="font-display text-3xl">Coach</h1>
       {stage.name === "picking" && (
         <>
-          <Link href="/coach/past" className="text-link">Play your past self</Link>
-          <CoachChoice />
-          {stage.failed && (
-            <p role="alert" className="mt-3 rounded-lg bg-sun p-3 font-bold">
-              We couldn&apos;t read that game. Please try again.
-            </p>
-          )}
-          <Link
-            href="/coach/game"
-            className="action-main mt-4"
-          >
-            Play {coach.name}
-          </Link>
-          <p className="mt-2">
-            A game that goes looking for your weak spots. When you slip, {coach.name} stops, explains, and you take the
-            move back.
-          </p>
+          <div className="mt-3 grid gap-4 md:grid-cols-[1.25fr_1fr]">
+            <div className="rounded-xl bg-sky-50 px-4 pb-4">
+              <CoachChoice />
+              {stage.failed && (
+                <p role="alert" className="mt-3 rounded-lg bg-sun p-3 font-bold">
+                  We couldn&apos;t read that game. Please try again.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col justify-center rounded-xl bg-linear-to-br from-[#f4f1ff] to-[#e9e5fb] p-5 md:px-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-2xl">Train with your coach</h2>
+                <div aria-hidden className="flex shrink-0 items-end -space-x-4">
+                  <PieceIcon piece="n" className="size-14 -scale-x-100 -rotate-6 drop-shadow-sm" />
+                  <PieceIcon piece="p" className="size-9 drop-shadow-sm [&_path]:fill-amberlight" />
+                </div>
+              </div>
+              <p className="mt-2 leading-snug text-ink-soft">
+                When you miss a move, your coach pauses the game, explains why and lets you try again.
+              </p>
+              <Link href="/coach/game" className="action-main mt-5">Start training</Link>
+              <Link href="/coach/past" className="text-link mx-auto mt-1 text-lagoon">Play your past self</Link>
+            </div>
+          </div>
           {memory && <WhatIKnow coach={memory} />}
           <div className="mt-6 grid gap-6 border-t border-ink/10 pt-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
             <GamePicker onPick={(picked) => void read([picked])} onPickAll={(picked) => void read(picked)} />
             <div className="grid content-start gap-6 max-md:order-first">
               <TodayCard />
-              <section>
+              <section className="rounded-xl bg-mist p-4">
                 <h2 className="font-display text-xl">Train your openings</h2>
                 <p className="mt-1">
                   {coach.name} plays a move, you answer, and you see how it goes for you and for everyone else.
@@ -239,7 +247,7 @@ export function CoachRoom() {
     </Panel>
   );
   // Sem uma partida só para mostrar, o tabuleiro não teria o que dizer.
-  if (!only) return <div className="mx-auto max-w-3xl">{panel}</div>;
+  if (!only) return <div className="mx-auto max-w-5xl">{panel}</div>;
   return (
     <GameShell
       board={<GameBoard fen={stage.name === "lessons" && stage.corrected ? stage.corrected.fen : only.game.fen} orientation={only.player} moves={[]} onMove={() => {}} />}

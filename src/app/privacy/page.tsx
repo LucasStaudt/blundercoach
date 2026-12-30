@@ -9,11 +9,16 @@ export const metadata: Metadata = {
 };
 
 // Mudou aqui? Mude também em /privacidade e em docs/dados-pessoais.md.
+const ONLINE = {
+  title: "Casual online games",
+  text: "Opening Play online connects to Cloudflare with a random session key kept in this tab. To pair players and reconnect games, the server processes queue and invitation data, session keys, moves, clocks and results. Your opponent sees the moves, colors, clocks, connection status and result. No account or chat is used. Games are scheduled for deletion five minutes after the result or timeout, or sooner when leaving the finished table. Only share the invitation link with your intended opponent.",
+};
 const SECTIONS: LegalSection[] = soloOnly ? [
   {
-    title: "Solo beta",
+    title: "Guest beta",
     text: "You play without an account. The game does not send progress to a server, load ads or use advertising cookies. We do not sell data. External links lead to sites with their own privacy policies.",
   },
+  ONLINE,
   {
     title: "Data controller and privacy contact",
     text: siteConfig.privacyContact ?? "Internal preview. Privacy contact pending.",
@@ -36,6 +41,7 @@ const SECTIONS: LegalSection[] = soloOnly ? [
     text: "You or your guardian can contact us above to request confirmation, access, correction, information about sharing, objection or deletion where applicable, including for rankings. You may also contact Brazil’s data protection authority (ANPD). Please do not send passwords or game files to start a request.",
   },
 ] : [
+  ONLINE,
   {
     title:"Optional players’ club",
     text:"Joining shares your chosen nickname, avatar, Play rating, duel rating, games count, rank and online status with signed-in players. Avatars can appear while offline. We store invitations, game moves and results on the server for live play. Expired matches are cleaned up when another invitation is sent. Leaving the club deletes your entry and associated matches. Your account and solo progress remain.",

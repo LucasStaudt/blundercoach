@@ -17,7 +17,7 @@ interface RankedPerson {
  * tinta não entram: o rating só foi inventado muito depois delas.
  */
 export const RANKED: Partial<Record<PersonId, RankedPerson>> = {
-  victor: { home: "region", ratings: { 1: 580, 2: 1120, 3: 1540, 4: 2240, 5: 2440, 6: 2540 } },
+  victor: { home: "region", ratings: { 1: 580, 2: 1120, 3: 1540, 4: 2610, 5: 2620, 6: 2650 } },
   kid: { home: "city", ratings: { 1: 480, 2: 610, 3: 790, 4: 930 } },
   bishop: { home: "city", ratings: { 1: 640, 2: 700 } },
   master: { home: "city", ratings: { 1: 1090 } },
@@ -28,7 +28,7 @@ export const RANKED: Partial<Record<PersonId, RankedPerson>> = {
   tom: { home: "region", ratings: { 1: 1040, 3: 1550 } },
   carl: { home: "region", ratings: { 1: 980, 4: 2260 } },
   kit: { home: "region", ratings: { 1: 900, 3: 1540, 4: 2280 } },
-  presto: { home: "country", ratings: { 1: 1990 }, letters: "NM" },
+  presto: { home: "country", ratings: { 1: 1780 } },
   penny: { home: "country", ratings: { 1: 2190 }, letters: "NM" },
   vance: { home: "country", ratings: { 1: 2290 }, letters: "FM" },
   hugo: { home: "world", ratings: { 1: 2560 } },

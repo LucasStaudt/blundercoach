@@ -18,7 +18,7 @@ export function useChallengeLeft() {
 export function TodayCard() {
   const challenge = useChallengeLeft();
   return (
-    <section>
+    <section className="rounded-xl bg-amber-50 p-4">
       <h2 className="font-display text-xl">Today&apos;s challenge</h2>
       <p className="mt-1">
         {!challenge

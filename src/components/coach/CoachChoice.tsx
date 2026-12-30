@@ -9,7 +9,7 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
   return (
     <fieldset className="mt-3">
       <legend className="font-bold">How do you want to be coached?</legend>
-      <div className="mt-2 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
         {COACHES.map((option) => (
           <label
             key={option.id}
@@ -27,7 +27,7 @@ export function CoachChoice({ openings = false }: { openings?: boolean }) {
           </label>
         ))}
       </div>
-      <p aria-live="polite" className="note mt-3">
+      <p aria-live="polite" className="mt-3 rounded-lg bg-white p-3 text-sky-950">
         <span className="block text-sm font-semibold">{openings ? "Before practice" : "When you miss a move"}</span>
         “{openings ? coach.openingsGreeting : coach.wrong}”
       </p>

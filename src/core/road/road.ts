@@ -1,3 +1,5 @@
+import { closeWeek, cost, eligible, fresh, items, parseSeason, scoreSide, shop, type Entry, type Item, type Season, type Side } from "./circuit";
+import type { Outcome } from "../chess/game";
 import { roundOf, roundsPlayed, standingsAfter, TOURNAMENTS, type Score } from "./tournament";
 import { isTime, isRating } from "../progress/limits";
 import { DUEL_IDS, SIDE_DUEL_IDS, type DuelId } from "../chess/duel";
@@ -20,7 +22,13 @@ type Runs = Partial<Record<Difficulty, readonly DuelId[]>>;
 type Replay = { started: number; switched: number; active: boolean; stored: readonly DuelId[] };
 type Replays = Partial<Record<Difficulty, Replay>>;
 type RecordKey = Difficulty | `${Difficulty}+`;
+export type Format = "story" | "open";
+type Editions = Partial<Record<DuelId, Format>>;
+type Places = Partial<Record<DuelId, number>>;
 interface RunRecord {
+  season?:Season;
+  formats?: Editions;
+  best?: Places;
   at: number;
   started: number;
   rating: number;
@@ -172,7 +180,18 @@ export function mergeRoad(a: Road, b: Road): Road {
       const latest = [a.records?.[key], b.records?.[key]]
         .filter((r): r is RunRecord => !!r && r.started === started)
         .sort((x,y) => y.at - x.at)[0];
-      if (latest) records[key] = latest;
+      if (latest) {
+        const best: Places = {};
+        for (const event of Object.values(TOURNAMENTS)) {
+          if (!event) continue;
+          const id = event.duels[0];
+          for (const rec of [a.records?.[key], b.records?.[key]]) {
+            const place = rec?.best?.[id];
+            if (rec?.started === started && place) best[id] = Math.min(best[id] ?? Infinity, place);
+          }
+        }
+        records[key] = Object.keys(best).length ? {...latest,best} : latest;
+      }
     }
   }
   return campaign(a.hero ?? b.hero, difficultyOf(last), last.selectedAt ?? 0, runs, replays, records);
@@ -199,13 +218,19 @@ export function parseRoad(saved: unknown): Road {
       if (!r || r.started !== (key === difficulty ? 0 : replays[difficulty]?.started) ||
           !isTime(r.started) || !isTime(r.at) || !isRating(r.rating) || !isRating(r.peak) || r.peak < r.rating) continue;
       const scores: RunRecord["scores"] = {};
+      const formats: Editions = {}, best: Places = {};
       for (const event of Object.values(TOURNAMENTS)) {
         if (!event) continue;
         const id = event.duels[0], list = r.scores?.[id];
+        const place = r.best?.[id], format = r.formats?.[id];
+        if (format === "open" || format === "story") formats[id] = format;
+        if (place && Number.isInteger(place) && place >= 1 && place <= event.entrants.length) best[id] = place;
         if (Array.isArray(list) && list.length > 0 && list.length <= event.duels.length &&
             list.every(x => x === 0 || x === 0.5 || x === 1)) scores[id] = [...list];
       }
-      records[key] = {at:r.at, started:r.started, rating:r.rating, peak:r.peak, scores};
+      const season=parseSeason(r.season);
+      records[key] = {...(season && {season}),at:r.at, started:r.started, rating:r.rating, peak:r.peak, scores,
+        ...(Object.keys(formats).length && {formats}), ...(Object.keys(best).length && {best})};
     }
   }
   const name = typeof hero?.name === "string" ? cleanName(hero.name) : "";
@@ -251,6 +276,82 @@ export function recordOf(road: Road) {
 export const ratingOf = (road: Road) => recordOf(road)?.rating ?? milestone(road);
 export const peakOf = (road: Road) => recordOf(road)?.peak ?? milestone(road);
 
+export function formatOf(road: Road, id: DuelId): Format {
+  const event = roundOf(id)?.tournament;
+  return event ? recordOf(road)?.formats?.[event.duels[0]] ?? "story" : "story";
+}
+
+export function enterEvent(road: Road, first: DuelId, format: Format, at: number): Road {
+  const event = roundOf(first)?.tournament;
+  if (!event || first !== event.duels[0] || nextDuel(road) !== first || roundsPlayed(event,road)) return road;
+  const previous = recordOf(road);
+  const scores = {...previous?.scores};
+  delete scores[first];
+  const record = {...previous, at, rating:ratingOf(road), peak:peakOf(road), scores,
+    started:replayOf(road)?.active ? replayOf(road)!.started : 0,
+    formats:{...previous?.formats,[first]:format}};
+  return {...road, records:{...road.records,[recordKey(road)]:record}};
+}
+
+// One purse per championship in this run. Replays only improve the best finish.
+export function purse(first: DuelId, place: number) {
+  const base = first === "decimal" ? 400 : first === "presto" ? 200 : 100;
+  return place === 1 ? base : place === 2 ? base / 2 : place === 3 ? base / 4 : 0;
+}
+
+export function seasonOf(road:Road):Season {
+  const record=recordOf(road);
+  if(record?.season) return record.season;
+  // Existing saves keep the podiums they earned before the calendar was added.
+  let cups=0, podiums=0;
+  for(const event of Object.values(TOURNAMENTS)) {
+    if(!event) continue;
+    if(event.duels.every(id=>road.won.includes(id))) {
+      cups++;
+      podiums++;
+    } else if((record?.best?.[event.duels[0]] ?? 8)<=3) podiums++;
+  }
+  return cups || podiums ? {...fresh,cups,podiums} : fresh;
+}
+
+function saveSeason(road:Road,season:Season,at:number):Road {
+  const record = {scores:{},...recordOf(road),at,rating:ratingOf(road),peak:peakOf(road),season,
+    started:replayOf(road)?.active ? replayOf(road)!.started : 0};
+  return {...road,records:{...road.records,[recordKey(road)]:record}};
+}
+export function registerSide(road:Road,id:Side,at:number):Road {
+  const s=seasonOf(road);
+  if (!road.hero || s.active || !eligible(id,s,ratingOf(road))) return road;
+  return saveSeason(road,{...s,active:{id,week:s.week,seed:at,scores:[]}},at);
+}
+export function finishSide(road:Road,entry:Entry,outcome:Outcome,at:number,moves?:string[]):Road {
+  const s=seasonOf(road), a=s.active;
+  if (!a || a.seed!==entry.seed || a.id!==entry.id || a.scores.length!==entry.scores.length) return road;
+  return saveSeason(road,scoreSide(s,a,outcome,ratingOf(road),moves),at);
+}
+export function changeItem(road:Road,item:Item,at:number):Road {
+  if(!items.includes(item)) return road;
+  const s=seasonOf(road);
+  const bought=s.owned.includes(item);
+  if(!bought && goldOf(road)<shop[item].price) return road;
+  const owned=bought?s.owned:[...s.owned,item];
+  const equipped=s.equipped.includes(item)?s.equipped.filter(i=>i!==item):[...s.equipped,item];
+  return saveSeason(road,{...s,owned,equipped},at);
+}
+export function goldOf(road: Road) {
+  const season=seasonOf(road);
+  return Math.max(0,season.earned-cost(season)+majorGold(road));
+}
+
+function majorGold(road:Road) {
+  return Object.values(TOURNAMENTS).reduce((sum,event) => {
+    if (!event) return sum;
+    const first = event.duels[0];
+    const place = event.duels.every(id=>road.won.includes(id)) ? 1 : recordOf(road)?.best?.[first] ?? 0;
+    return sum + purse(first,place);
+  },0);
+}
+
 export function finishDuel(road: Road, id: DuelId, outcome: "win" | "draw" | "loss", at: number): Road {
   if (!canPlay(road,id) || road.won.includes(id)) return road;
   const event = roundOf(id)?.tournament;
@@ -270,11 +371,19 @@ export function finishDuel(road: Road, id: DuelId, outcome: "win" | "draw" | "lo
     next = winDuel(road,id);
     rating = Math.max(value, milestone(next));
   }
-  const record = {at, started:replayOf(road)?.active ? replayOf(road)!.started : 0,
+  const record: RunRecord = {...previous, at, started:replayOf(road)?.active ? replayOf(road)!.started : 0,
     rating, peak:Math.max(peakOf(road),rating), scores};
   next = {...next, records:{...road.records, [recordKey(road)]:record}};
   if (event && scores[event.duels[0]]?.length === event.duels.length) {
-    if (standingsAfter(event,event.duels.length,next)[0].id === "you") {
+    const rows=standingsAfter(event,event.duels.length,next);
+    const place = rows.findIndex(row=>row.id==="you")+1;
+    const first = event.duels[0];
+    record.best = {...previous?.best,[first]:Math.min(previous?.best?.[first] ?? Infinity, place)};
+    if (first==="speed" || first==="presto" || first==="decimal") {
+      const rival=rows.findIndex(row=>row.id==="victor")+1;
+      record.season=closeWeek(seasonOf(road),first,place,rows[place-1].points,majorGold(next)-majorGold(road),at,0,rival || undefined);
+    }
+    if (place === 1) {
       return event.duels.reduce(winDuel,next);
     }
     // Older saves used individual wins to track the unfinished edition.

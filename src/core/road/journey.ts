@@ -43,10 +43,7 @@ export function tripTo(chapter: number, country: string, choice?: string): Trip 
   const home = spotOf(country);
   if (country === NO_COUNTRY || !home) return null;
   const abroad = hostOf(3, country, choice);
-  const [, , x, y] = ATLAS[country];
   switch (chapter) {
-    case 2:
-      return { from: home, to: [x, y], host: country };
     case 3:
       return { from: home, to: spotOf(abroad)!, host: abroad };
     case 4:

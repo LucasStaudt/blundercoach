@@ -355,9 +355,10 @@ describe("viagem", () => {
     }
   });
 
-  it("vai para o litoral, para outro país e volta para casa", () => {
+  it("fica na cidade até o título regional, depois viaja e volta para casa", () => {
     expect([1, 5, 6, 7].map((chapter) => tripTo(chapter, "BR"))).toEqual([null, null, null, null]);
-    expect(tripTo(2, "BR")).toMatchObject({ from: spotOf("BR"), host: "BR" });
+    expect(tripTo(2, "BR")).toBeNull();
+    expect(tripTo(2, "BR", "NO")).toBeNull();
     expect(tripTo(3, "BR")).toMatchObject({ host: "IS" });
     expect(tripTo(3, "IS")).toMatchObject({ host: "FI" });
     expect(tripTo(4, "BR")).toMatchObject({ to: spotOf("BR"), host: "BR" });

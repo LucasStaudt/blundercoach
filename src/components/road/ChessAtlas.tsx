@@ -54,7 +54,7 @@ export function WinterTrip({home, initial, cancel, confirm, booking = false}: {b
         {cancel && <button className="float-right px-2 font-bold underline" onClick={cancel}>Cancel</button>}
         <p className="text-sm font-bold uppercase tracking-widest">Chapter 3 · Winter invitation</p>
         <h2 className="font-display text-2xl">Where should we play?</h2>
-        <p className="mb-3 text-base">{!booking ? "Choose where to play when you reach chapter 3. You can change your choice until then." : "Five clubs offered to host the championship this winter. Select a country to preview the route and confirm your flight."}</p>
+        <p className="mb-3 text-base">Your regional prize covers the flight. The national hall lost its roof, so five clubs offered to host this winter. Pick a country to preview your route.</p>
         <p className="mb-1 text-sm font-bold">Highest listed classical rating</p>
           <div className="mb-3 flex flex-wrap gap-1">
           {destinations(home).map(c=><button key={c} aria-pressed={code===c} onClick={()=>choose(c)}

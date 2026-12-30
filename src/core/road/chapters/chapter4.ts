@@ -22,18 +22,14 @@ export const STORY_4: Record<"decimal" | "fortuna" | "sylvie", DuelStory> = {
     },
   },
   fortuna: {
-    rival: "fortuna",
-    title: "The unlucky squares",
-    goal: "Round 2: play Fortuna Bell, at board one",
-    challenge: "Dark squares are bad luck, so my pawns all start on light ones. I left one bishop at home, too. In a circle of salt.",
+    rival: "victor",
+    title: "Two names on the board",
+    goal: "Round 2: face GM Victor Knell at board one",
+    challenge: "Remember that wobbly table? I kept the score sheet. Today we can finally sign it with the same two letters.",
     rules: MATE_RULES,
-    victory: "I knew it. I put my left shoe on first today. Here, take one of my lucky socks. The luck likes you better.",
-    prize: { name: "Lucky sock", text: "Just the left one. It has been washed. Once." },
-    tips: {
-      mated: "Checkmate! I touched wood the whole time. My queen walks on every color, so check where she can land before you attack.",
-      held: "A draw, the luckiest way of not losing. You have an extra bishop, so trade the other pieces and let him decide the game.",
-      resigned: "Don't go, it's bad luck! I have no bishop for the dark squares, so they're hard for me to guard. Put your knights and your bishop there.",
-    },
+    victory: "I kept my runner-up card. Tonight I'm crossing it out and writing coach. Go get that crown.",
+    prize: { name: "First score sheet", text: "The paper is worn at the folds. Both signatures now start with GM." },
+    tips: {},
   },
   sylvie: {
     rival: "sylvie",
@@ -61,19 +57,14 @@ export const RIVALS_4: Record<"decimal" | "fortuna" | "sylvie", RivalLines> = {
     },
   },
   fortuna: {
-    before: {
-      0: ["Never say \"good luck\" in here. Say \"mind the ladder.\" It's safer.", "I'm playing Carl. I brought my lucky coin, my lucky sock and my other lucky sock."],
-    },
-    turn: ["Carl castled on move four. Four! Terrible number. I had to win with my eyes half closed.", "Round two, board one. Two plus one is three, and three is good. Sit down, left side first."],
-    after: {
-      2: ["A Grandmaster! I saw it in my tea. I also saw three strangers and a lot of luggage, but it was old tea.", "Another game? Walk around the table once, to be safe."],
-      3: ["Bea went backwards and I went around the bad squares, so we never met. A draw!", "Third place. Three is my lucky number, since a minute ago. Another game?"],
-    },
+    before: { 0: ["See you at board one. I saved you a seat."] },
+    turn: ["Two kids from the same square. One board. I hope they fixed that wobble."],
+    after: { 2: ["Go on. The world number one is waiting."], 3: ["Same table in the square tomorrow?"] },
   },
   sylvie: {
     before: {
       0: ["Sorry, is this your chair? It's everybody's chair? Then sorry, everybody.", "I'm playing Hugo. I wrote him a card that says sorry. It's for later."],
-      1: ["I won in nineteen moves and apologized in seventeen of them.", "You have Fortuna next? She's lovely. I once stepped on her lucky shoelace. I still send flowers."],
+      1: ["I won in nineteen moves and apologized in seventeen of them.", "Victor kept a seat for you at board one."],
     },
     turn: ["You have two points and I have two points, so one of us is going to be sad. Sorry.", "Nobody has surprised me in years. I'd really like that. If it's not too much trouble."],
     after: {
@@ -96,7 +87,7 @@ export const PLAYER_LINES_4: Partial<Record<PersonId, readonly Lines[]>> = {
     ["I drew with Dex! And in the middle, I made a move of my own. By accident. It was good.", "Please don't tell anybody. I have a reputation."],
   ],
   carl: [
-    ["I castled my way to the world championship. Nobody can believe it. Me neither.", "Fortuna's first. I castle on move four. I hope she likes fours."],
+    ["I castled my way to the world championship. Nobody can believe it. Me neither.", "Victor first. I hope he likes castling."],
     ["She does not like fours.", "My king was very safe. My other fifteen pieces had a hard day."],
     ["Dex said my castling was 100 percent correct. Then he took everything else.", "I have one idea left. It's a bit wild. I can't even say it out loud."],
     ["I castled on the OTHER side! The long way! And I won!", "I'm a new man. My king has a new view."],
@@ -104,7 +95,7 @@ export const PLAYER_LINES_4: Partial<Record<PersonId, readonly Lines[]>> = {
   bea: [
     ["I always step back first. You jump farther that way.", "I walked here backwards, so I saw who was following me. A fellow in a very tall hat. The hat had ears."],
     ["Kit and I backed away from each other for thirty moves. Kit hit the wall first.", "Sylvie's next. I'll take a step back and see what happens."],
-    ["Every time I stepped back, Sylvie stepped forward. And said sorry.", "Now I have Fortuna. She avoids half the board. We may never meet."],
+    ["Every time I stepped back, Sylvie stepped forward. And said sorry.", "Now I have Victor. He brought his old score sheets."],
     ["We never met. A draw!", "I'm fifth, but if you read the list from the bottom, I'm fourth. I always read from the bottom."],
   ],
   hugo: [
@@ -121,7 +112,7 @@ export const ARBITER_LINES_4: readonly Lines[] = [
     "He asked if my table in the square was taken. I said yes. By me.",
     "You start with Dex, at board one. A win is one point, a draw is half. Knights first?",
   ],
-  ["That was your last norm! Win the next qualifier and the IM Masters Cup to reach 2500.", "Fortuna's next, at board one. Don't walk under anything. Knights first?"],
+  ["That was your last norm! Win the next qualifier and the IM Masters Cup to reach 2500.", "GM Victor Knell is waiting at board one."],
   ["Grandmaster! I'm not crying. The badge is poking me.", "One game left. Sylvie has two points, same as you. It's for the world. Knights first?"],
   ["World champion. And I remember when you couldn't reach the pieces.", "I stayed until the last move, so nobody kept my table warm. It's only one afternoon. What could happen? One game, champion?"],
 ];
@@ -136,7 +127,7 @@ export const RESIDENTS_4: Partial<Record<PersonId, Lines>> = {
 /** A vendedora indica o próximo passo. */
 export const VENDOR_LINES_4: Record<"decimal" | "fortuna" | "sylvie", string> = {
   decimal: "The whole world is in our chess club, under the rook banner! Dex is first. He weighed my melons. Twice.",
-  fortuna: "Win the IM Masters Cup to become a Grandmaster! Fortuna's at the club. She buys melons in pairs, so none of them feels alone.",
+  fortuna: "Win the IM Masters Cup to become a Grandmaster! Victor is waiting at board one.",
   sylvie: "The world final, at the club! Sylvie paid for a melon, said sorry, and paid again. The sponsor took all the others.",
 };
 

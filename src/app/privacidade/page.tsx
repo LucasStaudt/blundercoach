@@ -9,11 +9,16 @@ export const metadata: Metadata = {
 };
 
 // A versão em português de /privacy. As duas precisam dizer a mesma coisa.
+const ONLINE = {
+  title: "Partidas casuais online",
+  text: "Abrir Play online conecta à Cloudflare com uma chave aleatória de sessão guardada nesta aba. Para formar pares e reconectar partidas, o servidor processa fila, convites, chaves de sessão, lances, relógios e resultados. O adversário vê lances, cores, relógios, estado da conexão e resultado. Não há conta nem chat nessa modalidade. A exclusão da partida é programada para cinco minutos após o resultado ou fim do tempo, ou antes ao sair da mesa encerrada. Compartilhe o link de convite apenas com quem deseja enfrentar.",
+};
 const SECTIONS: LegalSection[] = soloOnly ? [
   {
-    title: "Beta individual",
+    title: "Beta sem conta",
     text: "Você joga sem conta. O jogo não envia seu progresso a um servidor, não carrega anúncios nem usa cookies de publicidade. Não vendemos dados. Links externos levam a sites com políticas próprias.",
   },
+  ONLINE,
   {
     title: "Responsável e contato para exercer seus direitos",
     text: siteConfig.privacyContact ?? "Prévia interna. Contato de privacidade pendente.",
@@ -36,6 +41,7 @@ const SECTIONS: LegalSection[] = soloOnly ? [
     text: "Você ou seu responsável pode usar o contato acima para pedir confirmação, acesso, correção, informações sobre compartilhamento, oposição ou exclusão quando aplicável, inclusive sobre rankings. Também pode recorrer à ANPD. Não envie senhas nem arquivos de partidas para iniciar o pedido.",
   },
 ] : [
+  ONLINE,
   {
     title:"Clube opcional de jogadores",
     text:"Ao participar, você compartilha apelido, avatar, ratings de Play e duelos, número de partidas, posição e presença online com jogadores autenticados. O avatar pode aparecer mesmo offline. Para jogar ao vivo, armazenamos convites, lances e resultados no servidor. O próximo convite limpa partidas expiradas. Sair do clube remove seu perfil público e as partidas associadas, mantendo sua conta e o progresso solo.",

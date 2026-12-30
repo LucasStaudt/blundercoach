@@ -39,22 +39,25 @@ export default function HomePage() {
   return (
     <>
       <h1 className="sr-only">BlunderCoach</h1>
-      <Panel className="grid overflow-hidden md:grid-cols-[1fr_44%]">
-        <div className="p-5 sm:p-7">
-          <h2 className="font-display text-3xl">{rpg.name}</h2>
-          <p className="mt-3 leading-snug">Start with three pawns. Win your first trophy, travel the world and outplay a rival who remembers your mistakes.</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href={rpg.href} className="action-main px-5">Enter the campaign</Link>
-            <Link href="/tactics/daily" className="action-quiet px-5">Daily Five</Link>
+      <div className="flex flex-col gap-[clamp(12px,2dvh,20px)]">
+        <Panel className="grid overflow-hidden md:grid-cols-[minmax(0,1fr)_38%] xl:grid-cols-[1fr_44%]">
+          <div className="self-center px-4 py-3 sm:px-6 sm:py-[clamp(14px,2.5dvh,28px)]">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <h2 className="font-display text-2xl sm:text-3xl">{rpg.name}</h2>
+              <Link href="/learn" className="text-link text-sm text-lagoon">Learn the rules</Link>
+            </div>
+            <p className="mt-1 leading-snug">Win your first trophy, travel the world and outplay a rival who remembers your mistakes.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href={rpg.href} className="action-main px-3 sm:px-5">Enter campaign</Link>
+              <Link href="/play/online" className="action-quiet px-3 sm:px-5">Play online</Link>
+            </div>
           </div>
-          <Link href="/learn" className="text-link mt-2 text-base">New to chess? Learn the rules</Link>
-        </div>
-        <Link href={rpg.href} className="group relative min-h-44 overflow-hidden border-t border-ink/10 md:border-t-0 md:border-l">
-          <Image src={cidade} alt="The town square in Road To GM" fill preload sizes="(min-width:768px) 45vw, 100vw" className="object-cover object-[62%_50%] transition-transform group-hover:scale-105 motion-reduce:transition-none"/>
-        </Link>
-      </Panel>
-      <PickUp />
-      <div className="mt-6"><ChessDNA /></div>
+          <Link href={rpg.href} className="group relative min-h-24 overflow-hidden border-t border-ink/10 md:border-t-0 md:border-l">
+            <Image src={cidade} alt="The town square in Road To GM" fill preload sizes="(min-width:768px) 45vw, 100vw" className="object-cover object-[62%_50%] transition-transform group-hover:scale-105 motion-reduce:transition-none"/>
+          </Link>
+        </Panel>
+        <PickUp><ChessDNA /></PickUp>
+      </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel className={CARD + " " + WIDE_CARD}>
           <div className={PICTURE + " relative overflow-hidden bg-board-light"}>

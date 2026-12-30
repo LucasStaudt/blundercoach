@@ -68,7 +68,7 @@ interface RatingBoxProps {
 
 export function RatingBox({ title, rating, canChange = false, children }: RatingBoxProps) {
   return (
-    <div className="note mt-3 flex items-center justify-between gap-3">
+    <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-teal-50 px-3 py-2 text-teal-950">
       <div>
         <h2 className="font-bold">{title}</h2>
         <div className="text-base">{isProvisional(rating) && !canChange ? "Still settling" : children}</div>
@@ -96,7 +96,7 @@ export function ReportCard({ report, title = "Your rating" }: { report: GameRepo
   const { rating, helped, review } = report;
   const change = rating ? rating.after - rating.before : 0;
   return (
-    <div aria-live="polite" className="note mt-3">
+    <div aria-live="polite" className="mt-3 rounded-xl bg-teal-50 p-3 text-teal-950">
       {rating ? (
       <p className="flex items-baseline justify-between gap-3">
         <strong>{title}</strong>

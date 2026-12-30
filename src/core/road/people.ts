@@ -9,7 +9,7 @@ import type { Lines, RivalLines } from "./chapters/types";
 import { VICTOR_AT_THE_PARTY, VICTOR_LINES } from "./chapters/victor";
 import type { Look } from "./looks";
 import { canPlay, chapterOfDuel, DUELS_PER_CHAPTER, EPILOGUE_CHAPTER, nextDuel, winsIn, type Road } from "./road";
-import { TOURNAMENTS } from "./tournament";
+import { roundsPlayed, TOURNAMENTS } from "./tournament";
 
 export type PersonId = StoryDuelId | "victor" | "vendor" | "gwen" | "carl" | "tom" | "kit" | "bea" | "hugo";
 
@@ -119,6 +119,21 @@ export interface Talk {
 /** O que cada um diz muda conforme a pessoa avança. */
 export function talkWith(id: PersonId, road: Road, chapter: number): Talk {
   if ((id === "victor" || id === "overlord") && chairIsKept(road, chapter)) return { ...play(KEPT_CHAIR, road), challenge: "overlord" };
+  const event = TOURNAMENTS[chapter];
+  // Scores advance the round even on a loss. The cup is only added to won at the end.
+  if (event && event.entrants.includes(id) && id !== "victor") {
+    const played = roundsPlayed(event,road);
+    if (played && played < event.duels.length && !road.won.includes(event.duels[0])) {
+      if (event.rounds[played][0].players[1] === id) {
+        return {lines:["Your next game is at board one. Ready?"],challenge:event.duels[played]};
+      }
+      return {lines:["My game is on another board. Check the standings for the pairings."]};
+    }
+  }
+  if (id === "victor" && chapter === 4) {
+    if (nextDuel(road) === "fortuna") return {lines:RIVALS_4.fortuna.turn, challenge:"fortuna"};
+    if (nextDuel(road) === "sylvie") return {lines:["The world number one is waiting. I'll keep score."]};
+  }
   if (id === "victor") {
     const party = TOURNAMENTS[chapter] && winsIn(chapter, road) === DUELS_PER_CHAPTER;
     return { lines: party ? VICTOR_AT_THE_PARTY : VICTOR_LINES[chapter] };

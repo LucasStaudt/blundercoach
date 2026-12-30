@@ -4,49 +4,49 @@ import { DifficultyPicker, CampaignMedals } from "@/components/road/DifficultyPi
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import Link from "next/link";
 import { useState } from "react";
-import { ChessAtlas, WinterTrip } from "@/components/road/ChessAtlas";
+import { ChessAtlas } from "@/components/road/ChessAtlas";
 import { GrandmasterDream } from "./GrandmasterDream";
-import { readDestination, saveDestination } from "./place";
+import { TicketScene } from "./TicketScene";
+import { hasTravelPass } from "@/core/road/tournament";
 import { useModal } from "@/components/ui/useModal";
-import { destinations } from "@/core/road/journey";
-import { chapterOf, difficultyOf, storyWins } from "@/core/road/road";
+import { storyWins } from "@/core/road/road";
 import { useProgress } from "@/components/play/useProgress";
 
 /** Entra na cidade, criando o personagem na primeira vez. */
 export function StartRoad() {
-  const [panel, show] = useState<"atlas" | "dream" | "trip" | null>(null);
+  const [panel, show] = useState<"atlas" | "dream" | "entry" | "ticket" | null>(null);
   const close = () => show(null);
   const road = useProgress()?.road;
   const hero = road?.hero;
-  const mode = difficultyOf(road);
-  const saved = road && readDestination(mode);
-  const host = saved && destinations(hero?.country ?? "").includes(saved) ? saved : undefined;
   return (
     <>
     <DifficultyPicker />
     <Link
       href="/road-to-gm/town"
-      className="action-main mt-5"
+      className="action-main mt-3"
     >
       {hero ? (storyWins(road) ? `Continue as ${hero.name}` : `Start as ${hero.name}`) : "Start your journey"}
       <TrailIcon name="forward" />
     </Link>
-    <div className="mt-3 flex flex-wrap gap-x-4 text-base font-bold underline">
+    <div className="mt-1 flex flex-wrap gap-x-4 text-sm font-semibold text-ink-soft underline">
       <button className="min-h-11" onClick={()=>show("atlas")}>World chess atlas</button>
       {hero && <button className="min-h-11" onClick={()=>show("dream")}>Watch the opening</button>}
-      {hero && chapterOf(road) < 3 && <button className="min-h-11" onClick={()=>show("trip")}>
-        {host ? "Winter trip: " + new Intl.DisplayNames(["en"],{type:"region"}).of(host) : "Plan your winter trip"}
-      </button>}
+      {hero && road.won.includes("master") && <button className="min-h-11" onClick={()=>show("entry")}>Replay invitation</button>}
+      {hero && hasTravelPass(road) && <button className="min-h-11" onClick={()=>show("ticket")}>Replay ticket ceremony</button>}
     </div>
     {panel && <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-3">
       {panel === "atlas" && <AtlasDialog home={hero?.country ?? ""} close={close}/>}
       {panel === "dream" && hero && <GrandmasterDream hero={hero} onClose={close}/>}
-      {panel === "trip" && hero && <WinterTrip home={hero.country} initial={host} cancel={close}
-        confirm={code=>{saveDestination(mode,code); close();}}/>}
+      {hero && (panel === "entry" || panel === "ticket") &&
+        <TicketScene hero={hero} ticket={panel==="ticket"} replay onClose={close}/>}
     </div>}
-    {road && <CampaignMedals road={road} />}
     </>
   );
+}
+
+export function RoadAwards() {
+  const road = useProgress()?.road;
+  return road ? <CampaignMedals road={road} /> : null;
 }
 
 function AtlasDialog({home,close}:{home:string; close:()=>void}) {

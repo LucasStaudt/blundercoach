@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { regalia } from "./cast";
-import type { Road } from "@/core/road/road";
+import { seasonOf, type Road } from "@/core/road/road";
 import type { Look } from "@/core/road/looks";
 import type { Age } from "../ages";
 import { figure, wardrobe } from "./adventurer";
@@ -39,6 +39,9 @@ function traveler(model: THREE.Group, age: Age, look: Look, road:Road) {
 }
 
 export async function createWalker(look: Look, age: Age, useModel: boolean,road:Road) {
+  const gear=seasonOf(road).equipped;
+  look={...look,...(gear.includes("coat") && {outfit:"royal",accent:"#f2b632"}),
+    ...(gear.includes("hair") && {hair:"curls",hairColor:"#8951ba"})};
   if (useModel) {
     const { scene } = await new GLTFLoader().loadAsync("/town/traveler.glb");
     return traveler(scene, age, look, road);

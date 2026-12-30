@@ -8,16 +8,16 @@ export const VICTOR_LINES: Readonly<Record<number, Lines>> = {
     "One game, full armies. Bring all your pieces. I'll give most of them back.",
   ],
   2: [
-    "I'd be in this tournament, but the form had no box for \"nemesis.\" I was still drawing one when the desk closed.",
-    "So I'm free all day. One game, full armies. You bring the sunscreen.",
+    "I cleared a space for trophies. My mother filled it with school photos.",
+    "I circled my worst move on the score sheet. See if you can punish it.",
   ],
   3: [
-    "Five clubs offered to host this. Guess who went to the other four first.",
+    "I made it through qualifying. They gave me a ticket too. Guess who had the window seat.",
     "The hood isn't mysterious. It's cold. Sit down before my knights freeze.",
   ],
   4: [
-    "I'm first reserve for the world championship. If anybody gets sick, I'm in. How are you feeling? Any cough?",
-    "Fine. Then I'll have to beat you out here, where nobody hands out a trophy.",
+    "My last norm came through. I asked for two nameplates.",
+    "One for board one. The other is for our old table in the square.",
   ],
   5: [
     "World champion. I heard the applause from the street. My hands may have joined in. I've spoken to them.",

@@ -2,7 +2,9 @@
 
 Escrito em 25/12/2026. Não substitui um advogado. Se o código mudar o que guarda, mude este arquivo, `/privacy` e `/privacidade` juntos.
 
-## Beta individual em 29/12/2026
+## Beta sem conta em 29/12/2026
+
+Play online usa um Durable Object da Cloudflare para a fila e as mesas casuais. A chave aleatória da aba fica em sessionStorage e vai no primeiro frame WebSocket. O convite usa outro identificador, no fragmento do link. A fila e o convite dependem de uma conexão ativa. As chaves dos jogadores, lances, relógios e resultado ficam em SQLite durante o jogo e por até cinco minutos previstos após o fim, com limpeza por alarme ou saída da mesa encerrada. Sem chat, login, nomes, anúncios ou atualização do ranking. Conferir retenção de backups e logs do provedor separadamente.
 
 Antes da publicação, configurar NEXT_PUBLIC_PRIVACY_CONTACT com nome e e-mail público do responsável. Conferir /privacidade e /privacy no build final. Manter NEXT_PUBLIC_ACCOUNTS_ENABLED, NEXT_PUBLIC_ADSENSE_ENABLED e NEXT_PUBLIC_CHESSCOM_IMPORT em false. Não enviar .env.local nem chaves ao provedor. Não habilitar métricas ou scripts adicionais sem rever o aviso.
 

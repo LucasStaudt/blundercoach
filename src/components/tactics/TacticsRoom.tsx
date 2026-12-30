@@ -97,32 +97,28 @@ export function TacticsRoom() {
 
   const won = tactics?.famous.filter(({ best }) => best !== "none").length ?? 0;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+    <div className="grid items-start gap-4 md:grid-cols-2">
       <Panel className="p-5">
         <h1 className="font-display text-3xl">Tactics: real or ghost?</h1>
         <p className="mt-2">
-          In a real game, nobody tells you when there&apos;s a winning move. So here we don&apos;t either. Look at the
-          position and make the call:
+          Is there a winning move? Make the call, then play your move.
         </p>
         <ul className="mt-3 grid gap-2">
-          <li className="flex items-center gap-3 rounded-lg bg-stone-50 p-2">
-            <RealIcon className="size-16 shrink-0" />
+          <li className="flex items-center gap-3 rounded-lg bg-teal-50 text-teal-950 p-2">
+            <RealIcon className="size-12 shrink-0" />
             <p className="leading-snug">
               <strong className="block">It&apos;s real</strong>
               There&apos;s a move that wins something. Find it and play it.
             </p>
           </li>
-          <li className="flex items-center gap-3 rounded-lg bg-stone-50 p-2">
-            <GhostIcon className="size-16 shrink-0" />
+          <li className="flex items-center gap-3 rounded-lg bg-violet-50 text-violet-950 p-2">
+            <GhostIcon className="size-12 shrink-0" />
             <p className="leading-snug">
               <strong className="block">It&apos;s a ghost</strong>
               Something looks tempting, but it doesn&apos;t work. Play a safe move instead.
             </p>
           </li>
         </ul>
-        <p className="mt-3">
-          Some ghosts fooled real players. Others are practice variations. You need the right call and a good move.
-        </p>
         {progress && !rating && (
           <StartingPoint>Pick one, and we&apos;ll find positions your size. The rating adjusts as you play.</StartingPoint>
         )}
@@ -138,17 +134,16 @@ export function TacticsRoom() {
           {status === "loading" ? "Loading…" : tactics?.attempts.length ? "Keep going" : "Start"}
         </ActionButton>
       </Panel>
-      <div className="grid gap-6 lg:gap-8">
-        <Panel className="p-5">
+      <div className="grid gap-4">
+        <Panel className="bg-harbor! p-5 text-white">
           <h2 className="font-display text-2xl">Short challenges</h2>
           <Link className="action-quiet mt-3" href="/tactics/daily">Daily Five · Share your score</Link>
           <Link className="action-quiet mt-3" href="/tactics/twins">Spot the difference · Twin positions</Link>
         </Panel>
-        <Panel className="p-5">
+        <Panel className="bg-amber-50! p-5">
           <h2 className="font-display text-2xl">Famous positions: would you win?</h2>
           <p className="mt-2">
-            Take over a winning position from a legendary game, and finish it yourself against the computer. Then see how
-            it really ended.
+            Finish a winning position against the computer, then compare your moves with the original game.
           </p>
           {won > 0 && (
             <p className="mt-2 font-bold">

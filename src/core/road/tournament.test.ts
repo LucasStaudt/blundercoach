@@ -3,9 +3,11 @@ import { DUEL_IDS, type StoryDuelId } from "../chess/duel";
 import { BOARDS } from "./map";
 import { peopleIn } from "./residents";
 import { seedFor } from "./field";
-import { finishDuel, parseRoad, mergeRoad, ratingOf, nextDuel, chapterOfDuel, type Road } from "./road";
+import { talkWith, personIn } from "./people";
+import { standingOf } from "./rankings";
+import { enterEvent, formatOf, goldOf, purse, finishDuel, parseRoad, mergeRoad, ratingOf, nextDuel, chapterOfDuel, type Road } from "./road";
 import { STORY } from "./story";
-import { roundOf, roundsPlayed, standingsAfter, TOURNAMENTS, writePoints, type Tournament } from "./tournament";
+import { lostTournament, roundOf, roundsPlayed, standingsAfter, TOURNAMENTS, writePoints, type Tournament } from "./tournament";
 
 const roadBefore = (duel: StoryDuelId): Road => ({ hero: null, won: DUEL_IDS.slice(0, DUEL_IDS.indexOf(duel)) });
 const total = (tournament: Tournament, rounds: number) =>
@@ -16,11 +18,37 @@ describe.each([2, 3, 4])("torneio do capítulo %i", (chapter) => {
   const tournament = TOURNAMENTS[chapter]!;
   const { rounds, entrants, duels } = tournament;
 
-  it("uses seven distinct archived opponents even for small federations", () => {
+  it("reserves grandmasters for the world event even for small federations", () => {
     for (const country of ["BR", "US", ""]) {
-      const field = entrants.slice(0,7).map(id => seedFor(tournament,id,country)!.name);
-      expect(new Set(field).size).toBe(7);
+      const field = entrants.flatMap(id => id === "you" ? [] : [
+        seedFor(tournament,id,country) ?? {name:personIn(id,chapter).name, ...standingOf(id,chapter)!}
+      ]);
+      expect(new Set(field.map(player => player.name)).size).toBe(7);
+      expect(field.filter(player => player.letters === "GM").length).toBe(chapter === 4 ? 7 : 0);
+      if (chapter === 2) expect(Math.max(...field.map(player => player.rating))).toBeLessThan(1600);
+      if (chapter === 3) {
+        expect(field[2].rating).toBe(1780);
+        if (country === "BR") expect(field.slice(0,2).map(player => player.rating)).toEqual([2290,2187]);
+      }
     }
+  });
+
+  it("locks the format after round one and pays only improvements", () => {
+    const start = roadBefore(duels[0] as StoryDuelId);
+    const balance = goldOf(start);
+    let road = enterEvent(start,duels[0],"open",1);
+    road = parseRoad(finishDuel(road,duels[0],"win",2));
+    expect(formatOf(road,duels[1])).toBe("open");
+    expect(enterEvent(road,duels[0],"story",3)).toBe(road);
+    road = finishDuel(road,duels[1],"win",4);
+    road = finishDuel(road,duels[2],"loss",5);
+    const place = standingsAfter(tournament,3,road).findIndex(row=>row.id==="you")+1;
+    expect(goldOf(road)).toBe(balance+purse(duels[0],place));
+    const retry = parseRoad(enterEvent(road,duels[0],"story",6));
+    expect(formatOf(retry,duels[0])).toBe("story");
+    expect(goldOf(retry)).toBe(goldOf(road));
+    const winner = duels.reduce((run,id,i)=>finishDuel(run,id,"win",7+i), retry);
+    expect(goldOf(mergeRoad(winner,road))).toBe(balance+purse(duels[0],1));
   });
 
   it("scores all results and restarts only a lost tournament", () => {
@@ -31,6 +59,7 @@ describe.each([2, 3, 4])("torneio do capítulo %i", (chapter) => {
         const result = Math.floor(n / 3 ** index) % 3;
         points += result / 2;
         expect(nextDuel(road)).toBe(id);
+        expect(talkWith(STORY[id].rival,road,chapter).challenge).toBe(id);
         const before = road;
         road = mergeRoad(parseRoad(finishDuel(road,id,(["loss","draw","win"] as const)[result],index+1)),before);
         if (!result) expect(ratingOf(road)).toBe(ratingOf(before)-20);
@@ -38,7 +67,13 @@ describe.each([2, 3, 4])("torneio do capítulo %i", (chapter) => {
       }
       const champion = standingsAfter(tournament,3,road)[0].id === "you";
       expect(nextDuel(road) !== duels[0]).toBe(champion);
-      if (!champion) expect(nextDuel(finishDuel(road,duels[0],"draw",4))).toBe(duels[1]);
+      expect(lostTournament(tournament,road)).toBe(!champion);
+      if (!champion) {
+        const retry = finishDuel(road,duels[0],"draw",4);
+        expect(nextDuel(retry)).toBe(duels[1]);
+        expect(lostTournament(tournament,retry)).toBe(false);
+        expect(standingsAfter(tournament,1,retry).find(row => row.id === "you")?.points).toBe(0.5);
+      }
     }
   });
 
@@ -87,7 +122,7 @@ describe("tabelas", () => {
   it("terminam na ordem que as falas contam", () => {
     expect(finalOrder(2)).toEqual(["you", "champion", "theory", "gwen", "speed", "tom", "kit", "carl"]);
     expect(finalOrder(3)).toEqual(["you", "vance", "gwen", "presto", "tom", "penny", "victor", "speed"]);
-    expect(finalOrder(4)).toEqual(["you", "sylvie", "fortuna", "decimal", "bea", "kit", "carl", "hugo"]);
+    expect(finalOrder(4)).toEqual(["you", "sylvie", "victor", "decimal", "bea", "kit", "carl", "hugo"]);
   });
 
   it("não têm rodada para um duelo de fora", () => {

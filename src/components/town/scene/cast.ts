@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { personIn, type PersonId } from "@/core/road/people";
 import type { Look } from "@/core/road/looks";
 import type { Resident } from "@/core/road/residents";
-import { peakOf, replayOf, type Road } from "@/core/road/road";
+import { seasonOf, peakOf, replayOf, type Road } from "@/core/road/road";
 import { TITLES, titleAt } from "@/core/road/titles";
 import { ageOf, type Age } from "../ages";
 import { figure, residentArt, type Figure } from "./adventurer";
@@ -72,10 +72,12 @@ export function regalia(model:THREE.Group,road:Road,look:Look) {
   const veteran = replayOf(road)?.active;
   const rank = veteran ? 7 : TITLES.indexOf(titleAt(peakOf(road)));
   if (rank<2 && look.accent!=="#2fa877") costume(model,look.accent);
+  const saffron=seasonOf(road).equipped.includes("coat");
+  if (saffron) costume(model,"#ecac3a");
   if (!rank) return;
   const chest = model.getObjectByName("Chest")!;
   const metal = rank<2?"#c17746":rank<4?"#cadfe5":"#ffcf53";
-  if(rank>=2) costume(model,["","","#285481","#387062","#814431","#483697","#1d496b","#83263f"][rank]);
+  if(rank>=2 && !saffron) costume(model,["","","#285481","#387062","#814431","#483697","#1d496b","#83263f"][rank]);
   const badge = new THREE.Shape();
   const points = veteran ? 5 : rank+3;
   for(let i=0;i<points*2;i++){

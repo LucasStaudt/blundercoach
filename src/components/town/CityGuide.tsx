@@ -67,7 +67,7 @@ export function CityGuide({page,country,chapter,here,visit,inHall,unlocked,close
           {unlocked ? <p>Open ticket · Travel anytime. Your campaign stays where you left it.</p>
             : <div className="rounded border border-dashed border-[#85693c] bg-[#f3e4be] p-3">
               <strong>Win the regional tournament to travel</strong>
-              <p>Beat Nana in the final to earn an open ticket. You can scout destinations now.</p>
+              <p>Finish first at the harbor club to earn an open ticket. You can scout destinations now.</p>
             </div>}
           <CountryMap country={code} onChoose={choose}/>
           <label className="flex min-h-10 items-center gap-2 text-sm font-bold">

@@ -22,7 +22,7 @@ export default function ProfilePage() {
   return (
     <>
       <h1 className="font-display text-3xl text-paper sm:text-4xl">Your profile</h1>
-      <div className="mt-6 grid gap-6">
+      <div className="mt-4 grid gap-4">
         <ChessDNA full />
         <LevelCard />
         <Ratings />

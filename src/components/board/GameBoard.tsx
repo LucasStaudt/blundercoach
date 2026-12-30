@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { seasonOf } from "@/core/road/road";
 import { BOARDS, DEFAULT_BOARD, equippedBoard } from "@/core/skins/boards";
 import { useProgress } from "@/components/play/useProgress";
 import { MoveEffect } from "@/components/skins/MoveEffect";
@@ -42,6 +43,7 @@ const CURSOR = "inset 0 0 0 4px var(--color-ink), inset 0 0 0 8px var(--color-go
 const CAPTURE: CSSProperties = { boxShadow: "inset 0 0 0 5px var(--color-ink)" };
 
 interface GameBoardProps {
+  campaign?: boolean;
   fen: string;
   orientation: Color;
   /** Lances que dá para escolher agora. Vazio deixa o tabuleiro parado. */
@@ -67,6 +69,7 @@ interface GameBoardProps {
 }
 
 export function GameBoard({
+  campaign = false,
   fen,
   orientation,
   moves,
@@ -108,8 +111,11 @@ export function GameBoard({
     setSelection(movable && selected !== square ? square : null);
   }
 
-  const set = useChosenSet();
+  const preferred = useChosenSet();
   const progress = useProgress();
+  const gear = campaign && progress ? seasonOf(progress.road).equipped : [];
+  const set = gear.includes("pieces") ? "ink" : preferred;
+  const palette = gear.includes("board") ? {light:"#f8e1b5",dark:"#ae734e"} : colors;
   const board = progress ? equippedBoard(progress.road,progress.board) : DEFAULT_BOARD;
   const keys = useBoardKeys(orientation, handleSquare);
   const notes = useBoardNotes(fen, orientation);
@@ -165,8 +171,8 @@ export function GameBoard({
           position: fen,
           boardOrientation: orientation,
           pieces: PIECES_OF[set],
-          lightSquareStyle: { backgroundColor: colors?.light ?? BOARDS[board.id].light },
-          darkSquareStyle: { backgroundColor: colors?.dark ?? BOARDS[board.id].dark },
+          lightSquareStyle: { backgroundColor: palette?.light ?? BOARDS[board.id].light },
+          darkSquareStyle: { backgroundColor: palette?.dark ?? BOARDS[board.id].dark },
           lightSquareNotationStyle: NOTATION,
           darkSquareNotationStyle: NOTATION,
           alphaNotationStyle: { ...NOTATION, position: "absolute", bottom: 0, right: 2 },
@@ -196,7 +202,7 @@ export function GameBoard({
         }}
       />
       {notes.drawing && <div className="absolute inset-0 z-10 touch-none cursor-crosshair" />}
-      {board.effects && lastMove && !powers && <MoveEffect key={fen} id={board.id} to={lastMove.to} side={orientation}/>}
+      {(gear.includes("effect") || board.effects) && lastMove && !powers && <MoveEffect key={fen} id={gear.includes("effect")?"medium":board.id} to={lastMove.to} side={orientation}/>}
       {children}
       {promotion && (
         <div

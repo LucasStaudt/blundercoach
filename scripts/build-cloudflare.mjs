@@ -16,13 +16,13 @@ execFileSync(process.execPath, [process.env.npm_execpath, "run", "build"], {
   },
 });
 
-for (const file of ["index.html", "404.html", "play.html", "profile.html", "road-to-gm/town.html",
+for (const file of ["index.html", "404.html", "play.html", "play/online.html", "profile.html", "road-to-gm/town.html",
   "road-to-gm/duel/kid.html", "engine/stockfish-19-lite-single.wasm"]) {
   if (!existsSync("out/" + file)) throw new Error("Missing export: " + file);
 }
 if (existsSync("out/api") || existsSync("out/auth")) throw new Error("Unexpected server routes");
 const policy = readFileSync("out/privacidade.html", "utf8");
-if (!policy.includes("Beta individual")) throw new Error("Solo policy missing");
+if (!policy.includes("Partidas casuais online")) throw new Error("Online privacy notice missing");
 
 const headers = securityHeaders().map(({ key, value }) => "  " + key + ": " + value);
 writeFileSync("out/_headers", [
